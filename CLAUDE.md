@@ -130,10 +130,13 @@ punch press, Wed Cossack squat (replaced leg extension), Thu heavy farmer's carr
 Fri overhead slam + push press first + neck. Power work always goes first, 3-5 fast reps, full rest. Then ONE heavy strength lift a day,
 4 × 3-5, 3 min rest, 1-2 reps in reserve (never to failure): Mon bench (now before incline), Wed trap bar, Thu weighted
 pull-up, Fri push press. Everything after it stays 8-20 reps for size. LiftTracker's ranges match (push press was added);
-a lift whose range changed carries `since` (2026-11-30); sets before it, or >2 reps over the range, are "old range"
-(`oldRange`) and are excluded from best/stall/gain, so a range change never reads as getting weaker. A set above the
-range's top converts the next target from its e1RM (rounded down, at the BOTTOM of the range, never below last+step).
-When you change a lift's range again, update its `since`. The Push detail page also
+a lift whose range changed carries `since` (2026-11-30); sets before it are "old range" (`oldRange`) and are excluded
+from best/stall/gain, so a range change never reads as getting weaker. When you change a lift's range again, update its
+`since`. Each entry logs every set (`sets`, optional — older entries only have kg/reps, which stay as the best set);
+`advise()` turns the last session's working sets (those at its heaviest weight) into a plain "next session" verdict:
+set 1 at the top + every set in range → add weight (an old higher-rep set converts from its e1RM, at the BOTTOM of the
+range, never below last+step); otherwise same weight +1 rep; two sessions under the range at one weight → drop 10%.
+The owner usually trains 2 sets to failure: the tracker defaults to 2 set rows and endorses failure on size lifts only. The Push detail page also
 holds the Friday Shoulders & Arms session. Core is optional (not in the day cards). The plan was fixed for 8 weeks from
 2026-11-30 — do not reshuffle exercises before then unless the owner asks. The theory
 lives in Combat → Strength & Power (`/combat?tab=gym`); The Plan links there rather than repeating it.
@@ -174,7 +177,8 @@ anything else repeats; the log is `gymforge_fight_log`. Tuesday's session on Com
 ### Mind → 🔒 Game Plan
 
 Password-locked (`gymforge_secret_unlocked`). Holds the dating content and an **In the bedroom** guide
-(`src/data/bedroom.ts`: consent, foreplay, hands, positions incl. pillow/height tips, lasting longer, aftercare,
+(`src/data/bedroom.ts`, coach-style: consent, anatomy map, the make-her-finish order, fingering and oral step by step,
+condom how-to, sex technique, positions in depth incl. pillow/height tips and CAT, lasting longer, aftercare,
 sexual health). It is deliberately NOT in the SearchBar index. Keep the consent framing and the hard no on
 choking/neck pressure — the owner once asked for that and it was declined (dangerous; no consent defence in UK law).
 
@@ -231,7 +235,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v75`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v76`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
