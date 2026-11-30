@@ -21,7 +21,7 @@ type Group = 'plan' | 'bulk' | 'sessions' | 'care' | 'ai' | 'food' | 'physique';
 const GROUPS: { id: Group; label: string; subs: { id: Tab; label: string }[] }[] = [
   { id: 'plan', label: '★ The Plan', subs: [{ id: 'plan', label: 'This week' }, { id: 'rules', label: 'How to run it' }] },
   { id: 'bulk', label: 'Lean Bulk', subs: [{ id: 'bulk', label: 'The build' }, { id: 'meals', label: 'Meal plan' }] },
-  { id: 'sessions', label: 'Sessions', subs: [{ id: 'push', label: 'Push' }, { id: 'pull', label: 'Pull' }, { id: 'legs', label: 'Legs + Athletic' }, { id: 'core', label: 'Core & Abs' }] },
+  { id: 'sessions', label: 'Sessions', subs: [{ id: 'push', label: 'Push + Shoulders' }, { id: 'pull', label: 'Pull' }, { id: 'legs', label: 'Legs + Athletic' }, { id: 'core', label: 'Core & Abs' }] },
   { id: 'care', label: 'Mobility & Recovery', subs: [{ id: 'posture', label: 'Daily routine' }, { id: 'recovery', label: 'Recovery' }] },
   { id: 'ai', label: 'AI Plan', subs: [{ id: 'ai', label: 'AI Plan' }] },
   { id: 'food', label: 'Fuel Log', subs: [{ id: 'food', label: 'Fuel Log' }] },
@@ -249,7 +249,8 @@ export default function Programs() {
               'Legs once a week is fine for this look — kickboxing and football train them too. Make that one session count: heavy, hard and never skipped.',
               'Shoulders and arms get hit twice a week (Push or Pull, then Friday). That is where the Hemsworth look comes from.',
               'Eat for the sport: kickboxing, matches and big nights out all need more food — the Lean Bulk tab has the numbers.',
-              'Every lifting day now has fight power built in: throws and explosive presses for punches, Cossack squats for kicks, carries and neck work for the clinch.',
+              'Every lifting day opens with fight power, then ONE heavy lift for 3-5 reps (bench, trap bar, weighted pull-up, push press), then the size work. Heavy and low-rep builds strength; 8-15 reps builds size. You need both.',
+              'This plan is fixed for 8 weeks. Change the numbers on the bar, not the exercises.',
             ]} />
             <div className="bg-gradient-to-br from-orange-500/15 to-[#111] border border-orange-500/30 rounded-2xl p-5">
               <h3 className="font-black text-orange-300 mb-2">Push, Pull, Legs, Shoulders — around your kickboxing</h3>
@@ -313,11 +314,32 @@ export default function Programs() {
               <Link to="/combat?tab=gym" className="inline-flex items-center gap-1 text-xs text-red-300 mt-2">Why it works: Combat → Strength &amp; Power <ChevronRight size={12} /></Link>
             </div>
 
+            <div className="bg-[#111] border border-orange-500/30 rounded-2xl p-4" data-testid="strength-lifts">
+              <p className="font-black text-orange-300">Real strength — one heavy lift a day</p>
+              <div className="mt-2 space-y-1.5">
+                {[
+                  ['Mon', 'Bench press', '4 × 3-5'],
+                  ['Wed', 'Trap bar deadlift', '4 × 3-5'],
+                  ['Thu', 'Weighted pull-up', '4 × 3-5'],
+                  ['Fri', 'Push press', '4 × 3-5'],
+                ].map(([d, what, sets]) => (
+                  <p key={d} className="text-xs text-gray-300 leading-relaxed flex"><span className="font-bold text-orange-300 w-8 flex-shrink-0">{d}</span><span className="flex-1">{what}</span><span className="text-orange-200 font-semibold">{sets}</span></p>
+                ))}
+              </div>
+              <p className="text-xs text-gray-400 leading-relaxed mt-2.5">
+                Straight after the power work, 3 minutes' rest, stop each set with 1-2 reps left — never grind to failure. All four sets
+                hit 5? Add the smallest jump next week and go back to 3s. The tracker in Lean Bulk sets the number. Everything after it
+                stays 8-15 reps for size. The trade-off: one fewer moderate set on bench and pull-ups, so a little less chest and lat
+                volume, in exchange for strength you can actually feel. Deload every 6-8 weeks.
+              </p>
+              <button onClick={() => setTab('bulk')} className="inline-flex items-center gap-1 text-xs text-orange-300 mt-2">Lifts still not moving? Lean Bulk → why your lifts have stalled <ChevronRight size={12} /></button>
+            </div>
+
             <DayCard day="MON" name="Push" focus="Chest, triceps — and punching power" detailTab="push" setTab={setTab}
               exercises={[
                 ['Med ball rotational shot-put throw', '3 × 4/side'],
-                ['Incline DB press', '4 × 8-10'],
-                ['Bench press (barbell or machine)', '3 × 6-10'],
+                ['Bench press — heavy', '4 × 3-5'],
+                ['Incline DB press', '3 × 8-10'],
                 ['Weighted dips', '3 × 8-10'],
                 ['Landmine punch press', '3 × 6/side'],
                 ['Lateral raise', '3 × 12-15'],
@@ -325,7 +347,7 @@ export default function Programs() {
                 ['+ Posture: band pull-aparts + doorway stretch', '2 × 15 · 2 × 30s'],
                 ['+ Ankle finisher', '5 min'],
               ]}
-              note="The throw and the landmine punch press are the fight work: fast, full rest, stop the set when speed drops. Throw from your stance — back foot drives, hip turns, then the arm, exactly like a cross. Chest gets its whole week here, so the two presses are both heavy. Shoulder pressing waits until Friday — doing it today as well would leave your front delts and triceps tired for both days. Pressing pulls the shoulders forward, so the pull-aparts and doorway stretch balance it out."
+              note="The throw and the landmine punch press are the fight work: fast, full rest, stop the set when speed drops. Throw from your stance — back foot drives, hip turns, then the arm, exactly like a cross. Bench is the strength lift: heavy, 3 minutes' rest, 1-2 reps left. Incline after it is the size work for the upper chest. Shoulder pressing waits until Friday — doing it today as well would leave your front delts and triceps tired for both days. Pressing pulls the shoulders forward, so the pull-aparts and doorway stretch balance it out."
             />
 
             <DayCard day="TUE" name="Kickboxing" focus="Your class — this is your conditioning" detailTab="recovery" setTab={setTab}
@@ -342,7 +364,7 @@ export default function Programs() {
                 ['Warm-up + build-up runs', '10 min'],
                 ['Box jump or broad jump', '3 × 3'],
                 ['Acceleration sprints', '4 × 20m'],
-                ['Trap bar deadlift', '4 × 5'],
+                ['Trap bar deadlift — heavy', '4 × 3-5'],
                 ['Bulgarian split squat', '3 × 8/leg'],
                 ['Cossack squat', '2 × 8/side'],
                 ['Nordic hamstring curl', '2 × 5'],
@@ -356,7 +378,7 @@ export default function Programs() {
             <DayCard day="THU" name="Pull" focus="Back, biceps — and clinch strength" detailTab="pull" setTab={setTab}
               exercises={[
                 ['Explosive pull-up', '3 × 3'],
-                ['Weighted pull-up', '4 × 6-8'],
+                ['Weighted pull-up — heavy', '4 × 3-5'],
                 ['Chest-supported row', '4 × 8-10'],
                 ['Face pull', '3 × 15'],
                 ['Incline DB curl', '3 × 10-12'],
@@ -371,7 +393,7 @@ export default function Programs() {
             <DayCard day="FRI" name="Shoulders & Arms" focus="The Hemsworth day — width, arms and power" detailTab="push" setTab={setTab}
               exercises={[
                 ['Med ball overhead slam', '3 × 5'],
-                ['Push press', '3 × 5'],
+                ['Push press — heavy', '4 × 3-5'],
                 ['Seated DB shoulder press', '3 × 8-10'],
                 ['Lateral raise', '4 × 12-20'],
                 ['Rear delt fly / reverse pec deck', '3 × 15'],
@@ -562,21 +584,33 @@ export default function Programs() {
             <Session
               title="Monday — Push"
               tag="Chest, shoulders, triceps · explosive first"
-              block="Bodybuilding day: 6-12 reps, 1-2 reps left in the tank on most sets, 90-120s rest on compounds and 60s on isolation. Take the last set of each isolation exercise to genuine failure."
+              block="Power first, then the heavy bench (3-5 reps, 3 min rest, 1-2 reps left — never to failure), then size work at 8-15 reps with 90-120s rest on compounds and 60s on isolation. Take the last set of each isolation exercise to genuine failure."
               exercises={[
                 { name: 'Med ball rotational shot-put throw', sets: '3 × 4/side', targets: 'Hips · obliques · chest · triceps — punching power', how: "Side-on to a wall in your fighting stance, 3-5kg ball held at your rear shoulder like a shot-put. Drive off the back foot, turn the hip, then the shoulder, and throw it into the wall as hard as you can. Catch, reset, full rest. Both sides.", why: 'This is a cross with a ball: floor, hip, trunk, then arm, in that order. Throwing it as hard as you can, fresh, trains the speed and sequencing that make a punch hit hard — bench press builds the engine, this teaches you to use it.' },
                 { name: 'Landmine punch press', sets: '3 × 6/side', targets: 'Chest · shoulders · triceps · obliques — explosive pressing', how: "Bar in a landmine or wedged in a corner. Stand in your stance holding the end at your rear shoulder. Drive it up and out explosively with one arm, turning the hip like a cross. Moderate weight, every rep fast.", why: 'Single-arm, from your stance, with rotation — it builds pressing strength in the same line a straight punch travels, and it works the side of the trunk that transfers force from your legs.' },
-                { name: 'Incline DB press', sets: '4 × 8-10', targets: 'Upper chest · front delts · triceps', how: "Bench at 30 degrees — steeper turns it into a shoulder press. Dumbbells start at chest level with wrists stacked over elbows. Lower under control until you feel a stretch across the upper chest, then press up and slightly together without clanging them. Shoulder blades pulled back and down into the bench the whole set.", why: 'Upper chest first while you are freshest — it is the region that most decides how a chest looks in clothes, and the one that lags when you always start flat.' },
-                { name: 'Seated DB shoulder press', sets: '4 × 8-10', targets: 'Front and side delts · triceps · upper traps', how: "Back supported, dumbbells starting at ear height with elbows slightly in front of the body rather than flared straight out to the sides. Press up and slightly in until they nearly touch. Do not lock out and rest at the top — keep tension and come straight back down.", why: 'Overhead pressing for front delt mass and overhead strength. Seated removes leg drive so the delts do the work.' },
+                { name: 'Bench press — heavy', sets: '4 × 3-5', targets: 'Chest · front delts · triceps — pressing strength', how: "Eyes under the bar, shoulder blades pinched together and down, feet planted, slight arch. Grip just wider than shoulders. Lower under control to the lower chest with elbows about 45 degrees from your body, touch, and drive up and slightly back. Same setup every rep. Use a spotter or safety pins — you are working close to your limit.", why: 'Your main upper-body strength lift and the base of punching power: more force from the chest and triceps for the hip turn to pass through. Heavy and low-rep is what builds strength; the incline after it builds the size.' },
+                { name: 'Incline DB press', sets: '3 × 8-10', targets: 'Upper chest · front delts · triceps', how: "Bench at 30 degrees — steeper turns it into a shoulder press. Dumbbells start at chest level with wrists stacked over elbows. Lower under control until you feel a stretch across the upper chest, then press up and slightly together without clanging them. Shoulder blades pulled back and down into the bench the whole set.", why: 'The size lift for the upper chest — the region that most decides how a chest looks in clothes. Straight after bench, moderate weight, full stretch at the bottom.' },
                 { name: 'Weighted dips', sets: '3 × 8-10', targets: 'Lower chest · triceps · front delts', how: "Lean the torso forward about 30 degrees to bias the chest — staying upright shifts it to triceps. Lower until your upper arms are roughly parallel to the floor, no deeper if your shoulders complain. Elbows tucked in, not flaring wide. Add weight via a dip belt.", why: 'Lower chest and triceps under a big stretch. Lean forward about 30 degrees to bias the chest rather than sitting upright.' },
-                { name: 'DB lateral raise', sets: '4 × 12-15', targets: 'Side delts — the width builder', how: "Very light. Slight forward lean, tiny bend in the elbows, lead with the elbows rather than the hands as if pouring a jug. Raise to shoulder height only. Lower slowly over 2-3 seconds — most people get nothing from this exercise because they drop the weight.", why: 'THE width exercise. Side delts create the shoulder-to-waist silhouette. Light, strict, no swinging — this is the one lift where ego costs you the most.' },
-                { name: 'Triceps pushdown', sets: '3 × 12-15', targets: 'Triceps — lateral and medial heads', how: "Elbows glued to your ribs, torso upright, no leaning in to cheat the weight down. Push down until the arms are fully locked, spread the rope at the bottom, then control the way back up until the triceps are stretched.", why: 'Finishes the lateral head with high-rep work. Elbows pinned, last set to failure.' },
+                { name: 'DB lateral raise', sets: '3 × 12-15', targets: 'Side delts — the width builder', how: "Very light. Slight forward lean, tiny bend in the elbows, lead with the elbows rather than the hands as if pouring a jug. Raise to shoulder height only. Lower slowly over 2-3 seconds — most people get nothing from this exercise because they drop the weight.", why: 'THE width exercise. Side delts create the shoulder-to-waist silhouette. Light, strict, no swinging — this is the one lift where ego costs you the most.' },
+                { name: 'Triceps pushdown', sets: '3 × 12', targets: 'Triceps — lateral and medial heads', how: "Elbows glued to your ribs, torso upright, no leaning in to cheat the weight down. Push down until the arms are fully locked, spread the rope at the bottom, then control the way back up until the triceps are stretched.", why: 'Finishes the lateral head with high-rep work. Elbows pinned, last set to failure.' },
+              ]}
+            />
+            <Session
+              title="Friday — Shoulders & Arms"
+              tag="Width, arms and overhead power"
+              block="Slam and push press first, fresh and fast. The push press is the heavy lift (3-5 reps, 3 min rest, 1-2 reps left). Everything after it is size work at 8-20 reps, last isolation set to failure."
+              exercises={[
+                { name: 'Med ball overhead slam', sets: '3 × 5', targets: 'Lats · abs · hips — downward power', how: "Ball overhead, up on your toes, then slam it into the floor as hard as you can, hinging at the hips and finishing in a half squat. Pick it up, reset, go again. Use a ball that does not bounce.", why: 'Teaches the whole body to fire at once, at full speed. Fast and fresh, stop the set if speed drops.' },
+                { name: 'Push press — heavy', sets: '4 × 3-5', targets: 'Shoulders · triceps · legs — overhead strength and power', how: "Bar on the front of the shoulders, grip just outside them, elbows slightly forward. Dip by bending the knees 10-15cm with the chest up — no forward lean — then drive hard through the legs and punch the bar overhead, finishing with the head through. Lower to the shoulders under control and reset each rep.", why: 'Legs, trunk and arms in one fast line — the same floor-to-hand transfer a punch uses — and it lets you press more than a strict press, so it builds strength the dumbbell press cannot.' },
+                { name: 'Seated DB shoulder press', sets: '3 × 8-10', targets: 'Front and side delts · triceps · upper traps', how: "Back supported, dumbbells starting at ear height with elbows slightly in front of the body rather than flared straight out to the sides. Press up and slightly in until they nearly touch. Do not lock out and rest at the top — keep tension and come straight back down.", why: 'The size work for the delts after the heavy press. Seated removes leg drive so the shoulders do the work.' },
+                { name: 'Lateral raise', sets: '4 × 12-20', targets: 'Side delts — the width builder', how: "Same as Monday: light, slight lean, lead with the elbows, 2-3 seconds down.", why: 'Second hit of the week on the muscle that most decides the Hemsworth look.' },
+                { name: 'Neck flexion + extension', sets: '2 × 15 each', targets: 'Neck — taking shots', how: "Lying on a bench, plate on a folded towel on your forehead (face up) or the back of your head (face down), or a neck harness. Slow, full range, no jerking. Start with no weight or 2.5kg for the first month.", why: 'A stronger neck helps keep your head steady when you get hit, and makes a frame look bigger in a T-shirt. Go absurdly light at first — ego here causes real injury.' },
               ]}
             />
             <Block title="Push day notes" items={[
-              ['Why incline leads', 'Whatever you do first gets your best effort. Almost everyone has a flat-dominant chest because flat bench is always exercise one — leading with incline fixes that over months.'],
+              ['Why bench leads now', 'Whatever you do first gets your best effort, and real strength needs the heaviest lift fresh. Incline straight after still gets plenty of effort, so the upper chest keeps growing.'],
               ['Full range beats heavy partials', 'Chest growth is strongly driven by the stretched position. Control the eccentric, get a real stretch at the bottom, and do not bounce.'],
-              ['Progression', 'Add reps within the range first, then weight. When you hit the top of the range on all sets, add the smallest increment available and start again at the bottom.'],
+              ['Progression', 'Heavy lifts: all sets hit 5 → add 2.5kg and go back to 3s. Size work: add reps within the range, then weight. Log both in Lean Bulk.'],
             ]} />
           </div>
         )}
@@ -591,7 +625,7 @@ export default function Programs() {
               block="Width first, then thickness, then arms. Back responds well to high volume — do not be afraid of the set count here. Neck and grip at the end are the combat-specific pieces almost nobody trains."
               exercises={[
                 { name: 'Explosive pull-up', sets: '3 × 3', targets: 'Lats · biceps · upper back — pulling power', how: "From a dead hang with shoulders set, pull as fast as you can, aiming to get your chest to the bar. Lower under control, reset fully, then go again. Speed is the point — stop the set the moment a rep slows down.", why: 'Pulling power for duels and grappling without any hinge, so your lower back gets the day off the day after Wednesday\'s deadlifts.' },
-                { name: 'Weighted pull-ups', sets: '4 × 6-8', targets: 'Lats · teres major · biceps · mid back', how: "Slightly wider than shoulder-width, full hang at the bottom with shoulders active rather than dead. Think about pulling your elbows down into your back pockets rather than pulling your chin up. Chest to the bar, controlled descent to a full stretch every rep.", why: 'The best lat width builder there is. Add weight once you can do 10 clean bodyweight reps. Lats are also your clinch and grappling strength.' },
+                { name: 'Weighted pull-ups — heavy', sets: '4 × 3-5', targets: 'Lats · teres major · biceps · mid back', how: "Slightly wider than shoulder-width, full hang at the bottom with shoulders active rather than dead. Think about pulling your elbows down into your back pockets rather than pulling your chin up. Chest to the bar, controlled descent to a full stretch every rep.", why: 'The strength lift for your back and the best lat builder there is. Heavy for 3-5 with 3 minutes\' rest; the rows after it do the volume. Add weight once you can do 10 clean bodyweight reps. Lats are also your clinch and grappling strength.' },
                 { name: 'Chest-supported row', sets: '4 × 8-10', targets: 'Mid back · lats · rear delts', how: "Lie face-down on a bench set to about 30-45 degrees with a dumbbell in each hand (or use a chest-pad T-bar or machine row). Let the shoulder blades stretch forward at the bottom, then drive the elbows back toward your hips and squeeze for a beat. Chest stays on the pad the whole time — no heaving.", why: 'All of the back thickness of a barbell row with none of the lower-back load. A bent-over row two days after heavy deadlifts is the classic way to overload the lower back; this removes it.' },
                 { name: 'Face pulls', sets: '3 × 15-20', targets: 'Rear delts · external rotators · mid and lower traps', how: "Rope set at roughly face height. Pull the rope apart and toward your forehead, finishing with hands beside your ears and elbows high. Externally rotate at the end so your knuckles face the ceiling. Light weight and a two-second squeeze beats heavy.", why: 'Rear delts and external rotators. This is both a posture exercise and the thing that keeps your shoulders healthy under all the pressing.' },
                 { name: 'Incline DB curl', sets: '3 × 10-12', targets: 'Biceps — long head, under stretch', how: "Bench at 45-60 degrees, arms hanging straight down behind the body line — that stretch is the whole point of the exercise. Curl without letting the elbows drift forward, squeeze at the top, lower slowly to a full stretch.", why: 'Incline puts the biceps long head on stretch, which is where the growth is. Biceps also assist every pull and underhook.' },
@@ -619,7 +653,7 @@ export default function Programs() {
               ['Chin-up vs pull-up — use both', 'Pull-up (overhand, wider) biases the lats and upper back, so it is the width builder. Chin-up (underhand, shoulder-width) lets the biceps contribute, so you can move more weight and it hits the lats lower plus the arms hard. Neither is superior — alternate them across blocks, or lead with weighted pull-ups and finish with bodyweight chin-ups.'],
               ['Earn the right to load', 'Do not add weight until you can do 10-12 clean bodyweight reps: full hang at the bottom with shoulders active, chest to the bar, no kipping, controlled descent. Adding plates to a sloppy half-rep just loads the sloppiness and your elbows will tell you about it.'],
               ['How to add it', 'A dip belt is the best option — the weight hangs between your legs and does not affect your position. A dumbbell between the feet works but is easy to drop and shifts your balance. A weighted vest is convenient but caps out low. Start at 5kg, not 20.'],
-              ['The rep ranges that work', 'Weighted: 4 sets of 5-8. That is the strength/size sweet spot for a loaded vertical pull. Once you hit 8 clean reps on all four sets, add the smallest increment available (2.5kg) and drop back to 5s. Slow, boring, and it works for years.'],
+              ['The rep ranges that work', 'In this plan: 4 sets of 3-5, heavy — it is Thursday\'s strength lift. Once you hit 5 clean reps on all four sets, add 2.5kg and drop back to 3s. Rows carry the higher-rep volume. Slow, boring, and it works for years.'],
               ['The descent is where the growth is', 'Take 2-3 seconds to lower yourself, all the way to a full hang with the shoulders stretched. Most people drop under control on the first rep and freefall the rest, which throws away the most productive half of the movement.'],
               ['If you cannot do 10 yet', 'Do not jump to bands and never progress. Best progression: negatives (jump up, lower for 5 seconds) for 4-5 sets, plus heavy lat pulldowns in the 6-8 range, plus dead hangs for grip. Three weeks of that moves most people several reps.'],
               ['Where it sits in the session', 'First, always, before rows and before any arm work. It is the most technically demanding pull you do and it deserves your freshest effort — doing it after rows guarantees you under-perform it.'],
@@ -649,7 +683,7 @@ export default function Programs() {
                 { name: 'Thorough warm-up', sets: '10-12 min', targets: 'Whole body · nervous system prep', how: "5 min easy jog, then leg swings front-to-back and side-to-side, walking lunges, A-skips and high knees. Finish with 3-4 build-up runs of about 40m at 60, 70, 80 then 90 percent. You should feel warm and springy before the first real sprint.", why: 'Non-negotiable before sprinting. Easy jog, leg swings, A-skips, then 3-4 build-up runs at 60, 70, 80 and 90%. Cold hamstrings plus max sprints is how you tear something.' },
                 { name: 'Box jump or broad jump', sets: '3 × 3', targets: 'Glutes · quads · calves — triple extension', how: "Box: quarter squat, swing the arms, explode up and land softly in the same quarter-squat position on top. Step down, never jump down. Broad: same swing, jump forward for distance and stick the landing. Full reset between reps — this is quality work, not conditioning.", why: 'Pure triple extension — ankle, knee and hip firing together. Step down from box jumps, never jump down. Full reset between reps.' },
                 { name: 'Acceleration sprints', sets: '4 × 20m', targets: 'Glutes · hamstrings · quads — starting power', how: "Start from a staggered stance, torso leaning forward around 45 degrees. Drive the knees and push the ground back behind you, rising gradually to upright over 15-20m rather than popping up immediately. Walk back slowly for full recovery between reps.", why: 'Football is won in the first 5-20 metres. Vary the start — standing, side-on, rolling — and walk back slowly for full recovery.' },
-                { name: 'Trap bar deadlift', sets: '4 × 5', targets: 'Glutes · hamstrings · quads · spinal erectors · grip', how: "Stand inside the bar, feet hip-width. Hips slightly higher than a squat but lower than an RDL, chest up, lats tight, arms straight. Push the floor away rather than pulling with the back — the bar should leave the ground with your hips and chest rising together. Reset your brace between reps rather than bouncing them off the floor.", why: 'Your main strength lift. It loads the whole posterior chain plus the quads in one movement, with far less spinal cost than a conventional pull and less technical demand than a heavy squat — which is exactly what you want on a day that also has sprints in it.' },
+                { name: 'Trap bar deadlift — heavy', sets: '4 × 3-5', targets: 'Glutes · hamstrings · quads · spinal erectors · grip', how: "Stand inside the bar, feet hip-width. Hips slightly higher than a squat but lower than an RDL, chest up, lats tight, arms straight. Push the floor away rather than pulling with the back — the bar should leave the ground with your hips and chest rising together. Reset your brace between reps rather than bouncing them off the floor.", why: 'Your main strength lift. It loads the whole posterior chain plus the quads in one movement, with far less spinal cost than a conventional pull and less technical demand than a heavy squat — which is exactly what you want on a day that also has sprints in it.' },
                 { name: 'Bulgarian split squat', sets: '3 × 8/leg', targets: 'Quads · glutes · adductors · balance', how: "Rear foot on a bench behind you, front foot far enough forward that your front shin stays near vertical. Drop straight down until the back knee is just off the floor. More forward lean hits glutes, more upright hits quads. The front leg does everything — the back leg is only balance.", why: 'Football happens on one leg. Single-leg strength transfers more directly to cutting, kicking and planting than any bilateral lift.' },
                 { name: 'Nordic hamstring curl', sets: '2 × 5', targets: 'Hamstrings — eccentric strength', how: "Kneel with your ankles anchored under something solid or held by a partner. Body straight from knees to head, squeeze the glutes. Lower yourself forward as slowly as you possibly can, resisting the whole way, then catch with your hands and push back up. Even lowering 20-30 degrees under control is a working rep at the start.", why: 'The single most evidence-backed hamstring injury prevention exercise there is. Now only once a week rather than twice, so the extra sets here make up part of the difference — see the note below.' },
                 { name: 'Cossack squat', sets: '2 × 8/side', targets: 'Adductors · glutes · quads — kick range and lateral power', how: "Wide stance, sit down into one hip with the other leg straight and toes up. Heel down, chest tall, go only as deep as you control. Bodyweight first, then hold a dumbbell at your chest.", why: 'Kicks need strength at the end of your hip range, and strong adductors protect against the groin strains kickboxing and football both cause. It replaces the leg extension in the plan.' },
@@ -661,7 +695,7 @@ export default function Programs() {
               ['One heavy hinge a week, and this is it', 'The trap bar deadlift on Wednesday is the only exercise in the plan that loads your lower back heavily. Pull day uses chest-supported rows and pull-ups, so your lower back recovers between Wednesday and Saturday\'s football.'],
               ['Why the trap bar, not a straight bar', 'You stand inside the weight, so your torso stays more upright and the load sits closer to your spine. It is the most back-friendly way to lift heavy from the floor.'],
               ['Brace before every rep', 'Big breath into your belly, tighten as if someone is about to punch you in the stomach, then lift. Reset the brace on the floor between reps — no bouncing.'],
-              ['Leave two reps in the tank', 'Every set of 5 should feel like you could have done 7. Grinding out the last rep is where backs round and get hurt.'],
+              ['Leave one or two reps in the tank', 'Heavy 3-5s, but every set should end with 1-2 clean reps left. Grinding out the last rep is where backs round and get hurt.'],
               ['If your back feels it the next day', 'Normal muscle soreness in the lower back for a day is fine. Stiffness past 48 hours means the load or the form is off: drop the weight 10-15% for two weeks and film a set from the side.'],
               ['Swaps if your back is sore', 'Trap bar deadlift → leg press or belt squat for the same sets. Bulgarian split squat → hold one dumbbell in front (goblet) instead of two at your sides. Ab wheel on core day → dead bugs.'],
               ['When to see someone', 'Pain that travels down your leg, numbness or tingling, or pain that wakes you at night is not a gym problem. See a GP or physio before lifting heavy again.'],
@@ -707,21 +741,21 @@ export default function Programs() {
         {/* ===== CORE ===== */}
         {tab === 'core' && (
           <div className="fade-up stagger space-y-4">
-            <OneThing points={["Ten minutes at the end of each session, a different job each day.", "Visible abs are made by body fat, not crunches. The core work is for strength and sport."]} />
+            <OneThing points={["Optional, not in the day cards: the throws, carries and heavy lifts already train your trunk. Add one block at the end of a session when you have ten spare minutes.", "Visible abs are made by body fat, not crunches. The core work is for strength and sport."]} />
             <div className="card-premium p-5">
               <h3 className="font-bold mb-2">Core — a different job each session</h3>
               <p className="text-gray-400 text-sm leading-relaxed">
                 Your trunk has four jobs: resist extension, resist rotation, resist sideways bend, and produce rotation.
-                Football and fighting need all four, and visible abs need loaded reps rather than endless crunches. Each of
-                your three sessions ends with ten minutes covering a different job, so the week covers everything without
-                an extra day. Rotational power beyond this is in Combat → Strength &amp; Power.
+                Football and fighting need all four, and visible abs need loaded reps rather than endless crunches. The main
+                plan already covers a lot of it (shot-put throws, slams, carries, heavy lifts), so these blocks are an optional
+                ten-minute add-on — one per session, a different job each. Rotational power beyond this is in Combat → Strength &amp; Power.
               </p>
             </div>
             <Session
               title="Mon (Push) — Rotational power + ab growth"
               tag="Produce rotation"
               open={false}
-              block="End of Push day, before the ankle finisher. 12 minutes. The cable crunch is the growth slot: load it and progress the weight like any other muscle."
+              block="Optional, end of Push day, before the ankle finisher. 12 minutes. The cable crunch is the growth slot: load it and progress the weight like any other muscle."
               exercises={[
                 { name: 'Cable woodchop', sets: '3 × 10/side', targets: 'Obliques · rotational chain', how: "Cable set high (or low for the reverse). Feet planted, pivot the back foot and rotate through the hips while the arms stay relatively straight. Pull across and down to the opposite hip. Rotate from the trunk and hips, not by yanking with the arms.", why: 'Loaded rotation through a full range. This is the pattern behind a punch, a kick and a shot.' },
                 { name: 'Pallof press', sets: '3 × 30s/side', targets: 'Deep core · obliques — anti-rotation', how: "Stand side-on to a cable at chest height, hands at your sternum. Press straight out and hold — the cable is trying to twist you and your job is to not let it. Ribs down, glutes tight, breathe normally through the hold.", why: 'Anti-rotation to finish. Teaches the trunk to transmit force rather than leak it — you cannot punch hard through a soft midsection.' },
@@ -729,7 +763,7 @@ export default function Programs() {
               ]}
             />
             <Session
-              title="Tue (Legs + Speed) — Anti-extension + anti-lateral flexion"
+              title="Wed (Legs + Speed) — Anti-extension + anti-lateral flexion"
               tag="Resist arching, resist sideways bend"
               open={false}
               block="After the lifting, before the ankle finisher. Keeps the lower back out of work that belongs to the abs."
@@ -909,11 +943,12 @@ export default function Programs() {
             <OneThing points={["Explosive first, heavy second, accessories last.", "Write every session down. If nothing has moved in a month, the problem is sleep, food or effort — not the programme.", "Give it 8-12 weeks before judging it."]} />
             <Block title="The rules that make this work" items={[
               ['Explosive work first and fresh, always', 'Jumps, throws and sprints go at the START of a session, never at the end. Power trained tired is conditioning with injury risk attached.'],
+              ['Strength: one heavy lift a day', 'Bench (Mon), trap bar (Wed), weighted pull-up (Thu), push press (Fri): 4 × 3-5 straight after the power work, 3 min rest, 1-2 reps left, never to failure. All four sets hit 5 → add the smallest jump and go back to 3s.'],
               ['Hypertrophy: 1-2 reps in reserve', 'Stop most sets when you could have done 1-2 more clean reps. Take the last set of isolation exercises to genuine failure. Training everything to failure wrecks recovery for marginal extra growth.'],
               ['Progressive overload, written down', 'Every session, try to beat the logbook by a rep or the smallest weight increment. If nothing has moved in a month, the problem is recovery, food or effort — not the programme.'],
               ['Rest properly', '2-3 min on heavy compounds and all power work, 60-90s on isolation. Cutting rest to feel worked costs you load, and load is what drives growth.'],
               ['Keep legs away from match day and kickboxing', 'Legs + Speed on Wednesday is the day after kickboxing and three days before Saturday football. If either moves, keep legs the day after kickboxing and at least 48 hours before kick-off.'],
-              ['Deload every 6-8 weeks', 'One week at roughly 60% of normal volume, keeping intensity. Not optional. This is when your body catches up and the next block goes better.'],
+              ['Deload every 6-8 weeks', 'One week at roughly 60% of normal volume, keeping intensity — on the heavy lifts, 2 sets of 3 at the usual weight. Not optional. This is when your body catches up and the next block goes better.'],
             ]} />
             <Block title="How to adjust it" items={[
               ['If you are always sore or run down', 'Drop one set from every exercise for a week before changing anything else. Three days plus football is already a full week.'],

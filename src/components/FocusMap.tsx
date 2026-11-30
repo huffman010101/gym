@@ -14,7 +14,7 @@ interface Goal { id: string; label: string; dests: Dest[] }
 
 const GOALS: Goal[] = [
   { id: 'size', label: 'Bigger & stronger', dests: [
-    { to: '/programs?tab=plan', label: 'Gym → The Plan', why: 'Push, Pull, Legs, Shoulders around kickboxing. Start here, every week.' },
+    { to: '/programs?tab=plan', label: 'Gym → The Plan', why: 'Push, Pull, Legs, Shoulders around kickboxing — one heavy 3-5 rep lift a day for strength. Start here, every week.' },
     { to: '/looksmax?tab=diet', label: 'Aura → Diet', why: 'Swappable meal plan with full recipes' },
     { to: '/programs?tab=bulk', label: 'Gym → Lean Bulk', why: 'The Hemsworth build: lift standards, weigh-ins, keeping your jawline' },
     { to: '/programs?tab=meals', label: 'Gym → Meal plan', why: '3,400 kcal lean bulk: recipes and shopping list' },

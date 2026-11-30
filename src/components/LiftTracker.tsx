@@ -7,6 +7,12 @@ import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus } from 'lucide-rea
  * smallest jump and drop to the bottom). Flags a lift as stalled when its
  * estimated 1RM has not beaten its previous best in 3 sessions across 2+
  * weeks. Stored in gymforge_lifts, so it syncs.
+ *
+ * Rep ranges can change (the main lifts moved to heavy 3-5s). Sets logged
+ * well above the current range — more than 2 reps over the top — are "old
+ * range": they still show in the history, but the next target is converted
+ * from their estimated max, and they do not count toward best/stall/gain, so
+ * a switch to heavier, lower-rep sets never reads as getting weaker.
  */
 
 const K = 'gymforge_lifts';
@@ -16,13 +22,14 @@ interface Lift { id: string; name: string; day: string; lo: number; hi: number; 
 
 export const LIFTS: Lift[] = [
   { id: 'incline', name: 'Incline DB press', day: 'Mon', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
-  { id: 'bench', name: 'Bench press', day: 'Mon', lo: 6, hi: 10, step: 2.5, unit: 'kg', goal: [110, 6] },
+  { id: 'bench', name: 'Bench press', day: 'Mon', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6] },
   { id: 'dips', name: 'Weighted dips', day: 'Mon', lo: 8, hi: 10, step: 2.5, unit: 'kg added', bw: true, goal: [40, 8] },
-  { id: 'trap', name: 'Trap bar deadlift', day: 'Wed', lo: 4, hi: 6, step: 5, unit: 'kg', goal: [200, 5] },
+  { id: 'trap', name: 'Trap bar deadlift', day: 'Wed', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5] },
   { id: 'bss', name: 'Bulgarian split squat', day: 'Wed', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [32, 8] },
-  { id: 'pullup', name: 'Weighted pull-up', day: 'Thu', lo: 6, hi: 8, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6] },
+  { id: 'pullup', name: 'Weighted pull-up', day: 'Thu', lo: 3, hi: 5, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6] },
   { id: 'row', name: 'Chest-supported row', day: 'Thu', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
   { id: 'curl', name: 'Incline DB curl', day: 'Thu', lo: 10, hi: 12, step: 1, unit: 'kg per hand', goal: [18, 10] },
+  { id: 'pushpress', name: 'Push press', day: 'Fri', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [80, 5] },
   { id: 'ohp', name: 'Seated DB shoulder press', day: 'Fri', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [34, 8] },
 ];
 
@@ -57,15 +64,24 @@ function e1rm(l: Lift, e: Entry, bw: number) {
   return load * (1 + e.reps / 30);
 }
 
-export function nextTarget(l: Lift, last?: Entry): { kg: number; reps: number; up: boolean } | null {
+/** A set logged more than 2 reps above the current range — from before the range changed. */
+export const oldRange = (l: Lift, e: Entry) => e.reps > l.hi + 2;
+
+export function nextTarget(l: Lift, last: Entry | undefined, bw: number): { kg: number; reps: number; up: boolean } | null {
   if (!last) return null;
+  if (oldRange(l, last)) {
+    // Convert the estimated max to the weight for the top of the new range, rounded down.
+    const load = e1rm(l, last, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0);
+    return { kg: Math.max(0, Math.floor(load / l.step) * l.step), reps: l.hi, up: false };
+  }
   if (last.reps >= l.hi) return { kg: last.kg + l.step, reps: l.lo, up: true };
   if (last.reps < l.lo) return { kg: last.kg, reps: l.lo, up: false };
   return { kg: last.kg, reps: last.reps + 1, up: false };
 }
 
 /** Stalled = 3+ sessions over 14+ days without beating the previous best e1RM. */
-export function liftStatus(l: Lift, hist: Entry[], bw: number): 'new' | 'moving' | 'holding' | 'stalled' {
+export function liftStatus(l: Lift, all: Entry[], bw: number): 'new' | 'moving' | 'holding' | 'stalled' {
+  const hist = all.filter(e => !oldRange(l, e));
   if (hist.length < 4) return 'new';
   const sorted = [...hist].sort((a, b) => a.d.localeCompare(b.d));
   const recent = sorted.slice(-3);
@@ -80,15 +96,17 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
   const [open, setOpen] = useState(false);
   const sorted = [...hist].sort((a, b) => b.d.localeCompare(a.d));
   const last = sorted[0];
-  const t = nextTarget(l, last);
+  const t = nextTarget(l, last, bw);
   const status = liftStatus(l, hist, bw);
   const [kg, setKg] = useState('');
   const [reps, setReps] = useState('');
-  const first = sorted[sorted.length - 1];
+  // Best, gain and goal compare only sets in the current range (see oldRange).
+  const cur = sorted.filter(e => !oldRange(l, e));
+  const first = cur[cur.length - 1];
   const goalPct = last ? Math.min(100, Math.round((e1rm(l, last, bw) / e1rm(l, { d: '', kg: l.goal[0], reps: l.goal[1] }, bw)) * 100)) : 0;
-  const gain = last && first && last !== first ? e1rm(l, last, bw) - e1rm(l, first, bw) : 0;
+  const gain = cur[0] && first && cur[0] !== first ? Math.round((e1rm(l, cur[0], bw) - e1rm(l, first, bw)) * 10) / 10 : 0;
   // A new best = the latest session beats every earlier one. Worth banking in the evidence log.
-  const newBest = sorted.length > 1 && e1rm(l, last, bw) > Math.max(...sorted.slice(1).map(e => e1rm(l, e, bw))) + 0.01;
+  const newBest = cur.length > 1 && cur[0] === last && e1rm(l, last, bw) > Math.max(...cur.slice(1).map(e => e1rm(l, e, bw))) + 0.01;
 
   const submit = () => {
     const k = parseFloat(kg), r = parseInt(reps, 10);
@@ -107,6 +125,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
           <span className="block text-[11px] text-gray-500">
             {last ? <>Last {fmt(last.kg)} × {last.reps}{newBest && <span className="text-emerald-300 font-semibold"> · ★ new best</span>}</> : <>{l.lo}-{l.hi} reps · not logged yet</>}
             {t && <> · <span className={t.up ? 'text-emerald-300 font-semibold' : 'text-orange-200'}>Next {fmt(t.kg)} × {t.reps}{t.up ? ' ↑' : ''}</span></>}
+            {last && oldRange(l, last) && <> · <span className="text-gray-400">new {l.lo}-{l.hi} range</span></>}
           </span>
         </span>
         {status === 'stalled' && <AlertTriangle size={14} className="text-amber-300 flex-shrink-0" aria-label="Stalled" />}
@@ -115,7 +134,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
       </button>
       {open && (
         <div className="px-3 pb-3 space-y-2.5">
-          <p className="text-[11px] text-gray-500">Log your best set ({l.unit}). Hit {l.hi} reps and the next target adds {fmt(l.step)}kg.</p>
+          <p className="text-[11px] text-gray-500">Log your best set ({l.unit}). Range {l.lo}-{l.hi}: hit {l.hi} reps and the next target adds {fmt(l.step)}kg.{l.hi <= 5 ? ' Heavy lift: 3 min rest, stop with 1-2 reps left — never grind to failure.' : ''}</p>
           <div>
             <div className="flex justify-between text-[11px]"><span className="text-gray-400">Hemsworth standard: <span className="text-orange-200 font-semibold">{fmt(l.goal[0])} × {l.goal[1]}</span></span><span className="text-gray-500">{last ? `${goalPct}%` : '—'}</span></div>
             <div className="h-1.5 rounded-full bg-white/5 mt-1 overflow-hidden"><div className="h-full rounded-full bg-orange-400/80" style={{ width: `${goalPct}%` }} /></div>
@@ -132,7 +151,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
           )}
           {sorted.length > 0 && (
             <div className="space-y-1">
-              {gain !== 0 && <p className={`text-[11px] font-semibold ${gain > 0 ? 'text-emerald-300' : 'text-red-300'}`}>Estimated max {gain > 0 ? '+' : ''}{fmt(Math.round(gain * 10) / 10)}kg since {first.d.slice(5)}</p>}
+              {gain !== 0 && <p className={`text-[11px] font-semibold ${gain > 0 ? 'text-emerald-300' : 'text-red-300'}`}>Estimated max {gain > 0 ? '+' : ''}{fmt(gain)}kg since {first.d.slice(5)}</p>}
               {sorted.slice(0, 6).map(e => (
                 <div key={e.d + e.kg + e.reps} className="flex items-center justify-between text-xs text-gray-400">
                   <span>{e.d.slice(5)} · {fmt(e.kg)} × {e.reps}</span>
@@ -181,7 +200,7 @@ export default function LiftTracker() {
       <div className="space-y-1.5">
         {LIFTS.map(l => <Row key={l.id} l={l} hist={log[l.id] ?? []} bw={bw} onAdd={e => add(l.id, e)} onDel={i => del(l.id, i)} />)}
       </div>
-      <p className="text-[11px] text-gray-600">A lift needs 4 logged sessions before it can show as moving or stalled. The estimated max uses the Epley formula and includes your bodyweight on dips and pull-ups.</p>
+      <p className="text-[11px] text-gray-600">A lift needs 4 logged sessions before it can show as moving or stalled. The estimated max uses the Epley formula and includes your bodyweight on dips and pull-ups. Sets logged under an old, higher rep range stay in the history but are not compared, so moving to heavy 3-5s never shows as a drop.</p>
     </div>
   );
 }
