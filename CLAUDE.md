@@ -121,8 +121,9 @@ the Rebuild buttons or a retaken quiz (which clears them) — do not reintroduce
 `TabBar` scrolls the active tab into view. Gym's 13 pages are grouped into 7 tabs (`GROUPS` in
 Programs.tsx; groups with several pages show a second pill switch) — `?tab=` still takes the page id.
 The plan is the owner's own split: Mon Push, Tue kickboxing (no lifting), Wed Legs + Speed (the only leg
-day — after kickboxing, 72h before Saturday's game), Thu Pull, Fri Shoulders & Arms (the "Hemsworth"
-day), Sat football, Sun rest. `todaysSession()` in whoop.ts and the `day` on each LiftTracker lift mirror
+day — the day after kickboxing, never the day before), Thu Pull, Fri Shoulders & Arms (the "Hemsworth"
+day), Sat optional fight conditioning (30 min intervals or bag rounds) that doubles as the catch-up day, Sun rest.
+The owner has NO weekend football (said 2026-11-30) — do not plan around a Saturday match. `todaysSession()` in whoop.ts and the `day` on each LiftTracker lift mirror
 it, so change all three together. Mobility and posture are ONE daily routine on the `posture` page
 (`?tab=mobility` aliases to it); the lifting days keep their own two-move posture finishers on top.
 Fight power is built into the lifting days, not a separate session: Mon rotational med ball shot-put + landmine
@@ -235,7 +236,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v76`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v77`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

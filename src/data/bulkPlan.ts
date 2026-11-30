@@ -147,10 +147,10 @@ export const WEEK: { day: string; training: string; ids: string[] }[] = [
   { day: 'Wed', training: 'Legs', ids: ['B1', 'L3', 'D6', 'S5', 'S6', 'S7'] },
   { day: 'Thu', training: 'Pull', ids: ['B1', 'L5', 'D1', 'S5', 'S6', 'S7'] },
   { day: 'Fri', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D3', 'S3', 'S5', 'S6'] },
-  { day: 'Sat', training: 'Football', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
+  { day: 'Sat', training: 'Conditioning or rest', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
   { day: 'Sun', training: 'Rest', ids: ['B1', 'L6', 'D5', 'S3', 'S5', 'S6'] },
 ];
-export const SPORT_EXTRA = 'Kickboxing (Tue) and match day (Sat): add a shake on top — Banana Oat Mass Shake (+735 kcal) or Berry Yoghurt Shake (+362) — to cover the extra burn. Protein runs a little over 190g on those days — that is fine.';
+export const SPORT_EXTRA = 'Kickboxing (Tue), and a big night out: add a shake on top — Banana Oat Mass Shake (+735 kcal) or Berry Yoghurt Shake (+362) — to cover the extra burn. Protein runs a little over 190g on those days — that is fine.';
 
 export const PREP: { when: string; time: string; steps: [string, string][] }[] = [
   { when: 'Sunday', time: '≈60 min', steps: [

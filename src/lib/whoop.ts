@@ -142,7 +142,7 @@ export function todaysSession(zone: Zone | null, date = new Date()): TodaySessio
     3: { title: 'Legs + Speed', to: '/programs?tab=legs' },
     4: { title: 'Pull', to: '/programs?tab=pull' },
     5: { title: 'Shoulders & Arms', to: '/programs?tab=plan' },
-    6: { title: 'Football', to: '/football?tab=warmup' },
+    6: { title: 'Fight conditioning (optional)', to: '/programs?tab=plan' },
   };
   const p = plan[dow];
   if (!p) {

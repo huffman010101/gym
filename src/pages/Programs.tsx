@@ -193,16 +193,6 @@ function Fold({ title, tag, items }: { title: string; tag: string; items: [strin
   );
 }
 
-const DAYS: [string, string, string][] = [
-  ['Mon', 'Push', 'Chest, triceps, front delts'],
-  ['Tue', 'Kickboxing', 'No lifting'],
-  ['Wed', 'Legs + Speed', 'Sprints and jumps first, then heavy'],
-  ['Thu', 'Pull', 'Back and biceps'],
-  ['Fri', 'Shoulders & Arms', 'Width and arms'],
-  ['Sat', 'Football', 'Your match'],
-  ['Sun', 'Rest', 'Full rest — this is where it all happens'],
-];
-
 export default function Programs() {
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => resolveTab(params.get('tab')) ?? 'plan');
@@ -245,10 +235,10 @@ export default function Programs() {
         {tab === 'plan' && (
           <div className="fade-up stagger space-y-4">
             <OneThing points={[
-              'Your split, set up properly: Push Monday, kickboxing Tuesday, Legs Wednesday, Pull Thursday, Shoulders & Arms Friday, football Saturday, Sunday off.',
-              'Legs once a week is fine for this look — kickboxing and football train them too. Make that one session count: heavy, hard and never skipped.',
+              'Your split, set up properly: Push Monday, kickboxing Tuesday, Legs Wednesday, Pull Thursday, Shoulders & Arms Friday. Saturday is optional fight conditioning (or a catch-up day), Sunday off.',
+              'Legs once a week is fine for this look — kickboxing trains them too. Make that one session count: heavy, hard and never skipped.',
               'Shoulders and arms get hit twice a week (Push or Pull, then Friday). That is where the Hemsworth look comes from.',
-              'Eat for the sport: kickboxing, matches and big nights out all need more food — the Lean Bulk tab has the numbers.',
+              'Eat for the sport: kickboxing and big nights out both need more food — the Lean Bulk tab has the numbers.',
               'Every lifting day opens with fight power, then ONE heavy lift for 3-5 reps (bench, trap bar, weighted pull-up, push press), then the size work. Heavy and low-rep builds strength; 8-15 reps builds size. You need both.',
               'This plan is fixed for 8 weeks. Change the numbers on the bar, not the exercises.',
             ]} />
@@ -257,7 +247,7 @@ export default function Programs() {
               <p className="text-gray-400 text-sm leading-relaxed">
                 Your split was already the right idea: four lifting days, legs once, and a whole day for shoulders. The
                 order is what makes it work. Legs goes the day after kickboxing, not the day before, so your kicks are
-                not on dead legs, and it stays three days clear of Saturday's game. Shoulders goes on Friday, four days
+                not on dead legs, and they are fully recovered by the next class. Shoulders goes on Friday, four days
                 after Push, so the presses are fresh both times. Every session still starts with one explosive movement
                 and ends with five minutes on your ankle.
               </p>
@@ -274,7 +264,7 @@ export default function Programs() {
                   ['Wed', 'Legs + Speed', 'The one leg day'],
                   ['Thu', 'Pull', 'Back · biceps · rear delts'],
                   ['Fri', 'Shoulders & Arms', 'The Hemsworth day'],
-                  ['Sat', 'Football', 'Your match'],
+                  ['Sat', 'Conditioning', 'Optional — or catch-up day'],
                   ['Sun', 'Rest', 'Daily routine, a walk'],
                 ].map(([d, n, f]) => (
                   <div key={d} className={`flex items-center gap-3 px-4 py-2 ${n === 'Rest' ? 'bg-emerald-500/5' : ''}`}>
@@ -402,7 +392,16 @@ export default function Programs() {
                 ['+ Neck: plate or harness flexion + extension', '2 × 15 each'],
                 ['+ Posture: chin tucks + wall slides', '2 × 10 · 2 × 10'],
               ]}
-              note="About 65 minutes. Slams and push press first, fresh and fast — the push press drives the bar with your legs, the same floor-to-hand power a punch uses. Side delts get two hits a week (Monday and Friday) because width is the biggest part of the look and they recover fast. Upper body only, so Saturday's game is unaffected. Friday is also the most likely night out — train first, and see Lean Bulk for the clubbing rules."
+              note="About 65 minutes. Slams and push press first, fresh and fast — the push press drives the bar with your legs, the same floor-to-hand power a punch uses. Side delts get two hits a week (Monday and Friday) because width is the biggest part of the look and they recover fast. Friday or Saturday is the night out that fits — train first, and see Lean Bulk for the clubbing rules."
+            />
+
+            <DayCard day="SAT" name="Fight conditioning" focus="Optional — your gas tank, 30 minutes" detailTab="posture" setTab={setTab}
+              exercises={[
+                ['Bike or rower intervals', '8 × 30s hard / 90s easy'],
+                ['— or heavy-bag rounds', '6 × 3 min, 1 min rest'],
+                ['+ Daily routine', '10 min'],
+              ]}
+              note="Optional. Hard, never to exhaustion — this is for lasting in a fight, not a second leg day. Missed a lifting day this week? Do that instead. Skip it if you are hungover or run down: Sunday is full rest and Monday is heavy bench."
             />
 
             <div className="bg-gradient-to-br from-amber-500/12 to-[#111] border border-amber-500/30 rounded-2xl overflow-hidden">
@@ -433,22 +432,21 @@ export default function Programs() {
               </p>
             </div>
 
-            <Fold title="Fitting it around kickboxing and games" tag="Short version: legs never the day before a kick or a kick-off" items={[
-              ['The two rules', 'No heavy legs the day before kickboxing (you kick on dead legs and your technique goes), and none within 48 hours of a game. Wednesday is the only day that clears both.'],
-              ['Saturday game', 'Mon Push · Tue Kickboxing · Wed Legs · Thu Pull · Fri Shoulders & Arms · Sat game. The default above.'],
-              ['Sunday game', 'Same week works — legs are four days clear. Rest Saturday instead.'],
-              ['No game that week', 'Keep the same days. Saturday becomes a rest day or a long walk.'],
+            <Fold title="Saturday, and fitting it around kickboxing" tag="Short version: legs never the day before a kick" items={[
+              ['Saturday — optional fight conditioning, 30 min', 'Bike or rower 8 × 30s hard / 90s easy, OR 6 × 3-min heavy-bag rounds with 1 min rest. Then the daily routine. Hard but never to exhaustion — it is for your gas tank in a fight, not a second leg day. Skip it if you are hungover, run down or your lifts are dropping.'],
+              ['Saturday is also your catch-up day', 'Missed a lifting day in the week? Do it Saturday instead of the conditioning. Never do both, and never stack two sessions in one day.'],
+              ['The one rule', 'No heavy legs the day before kickboxing — you kick on dead legs and your technique goes. Legs the day AFTER kickboxing is ideal.'],
               ['Kickboxing moves day', 'Keep legs the day AFTER it, and keep two days between Push and Shoulders & Arms. Pull can go anywhere.'],
-              ['Two games that week', 'Skip leg day. Two matches plus kickboxing is already more leg work than a session would give you.'],
+              ['If you start playing football again', 'Keep legs at least 48 hours before a game, and the game replaces Saturday\'s conditioning.'],
               ['If you only get one session', 'Make it Wednesday. One-a-week legs is the session you can least afford to miss.'],
             ]} />
 
             <Fold title="Is it optimal? The honest version" tag="What your split does well, and what it trades" items={[
               ['What it does well', 'Shoulders and arms twice a week, chest and back hit hard once, and every session short enough to actually finish. For the Hemsworth look — width up top, athletic legs — that is the right priority.'],
-              ['What legs-once trades', 'Legs will grow slower than on twice a week. With kickboxing and football also training them, that is a fair trade for this goal. If you ever want bigger legs, add a second, lighter leg session on Monday after Push — not before kickboxing.'],
+              ['What legs-once trades', 'Legs will grow slower than on twice a week. With kickboxing also training them, that is a fair trade for this goal. If you ever want bigger legs, add a second, lighter leg session on Monday after Push — not before kickboxing.'],
               ['Chest and back once a week', 'Fine while every session is hard and progressing. If chest lags, add 3 sets of incline press to Friday; if back lags, add 3 sets of pulldowns.'],
-              ['Six hard sessions is the ceiling', 'Four lifting days, kickboxing and a match is a lot — add nights out and recovery is the limit, not the plan. Sunday stays completely off.'],
-              ['Heavy week? Drop Friday first', 'Exams, two matches or poor sleep: drop Shoulders & Arms that week and keep the rest. Never drop legs — it only comes round once.'],
+              ['Six hard sessions is the ceiling', 'Four lifting days, kickboxing and nights out is a lot — recovery is the limit, not the plan. That is why Saturday is optional and Sunday stays completely off.'],
+              ['Heavy week? Drop Friday first', 'Exams, illness or poor sleep: drop Saturday first, then Shoulders & Arms and keep the rest. Never drop legs — it only comes round once.'],
               ['If a session feels too easy', 'Add weight, not exercises. The programme stays the same for months; the numbers on it go up.'],
             ]} />
           </div>
@@ -458,7 +456,7 @@ export default function Programs() {
         {tab === 'bulk' && (
           <div className="fade-up stagger space-y-4">
             <OneThing points={[
-              'Stuck lifts are almost always food, not the programme. Football, padel and combat burn far more than the calorie number assumes — weigh in, and let the trend below tell you to eat more.',
+              'Stuck lifts are almost always food, not the programme. Kickboxing and nights out burn more than the calorie number assumes — weigh in, and let the trend below tell you to eat more.',
               'Gain 0.1-0.35kg a week. Faster than that is mostly fat, and it shows on your face first.',
               'Log your best set on every main lift and beat it next time. Hit the top of the rep range, then add weight.',
               'For the Hemsworth build, Friday is Shoulders & Arms. Shoulders and arms get trained twice a week, chest and back once, legs once.',
@@ -484,14 +482,14 @@ export default function Programs() {
 
 
             <Block title="The honest timeline" items={[
-              ['What his build took', 'Years of training, a full-time trainer, a chef and a film schedule built around it. You are building the same look naturally, around uni and football, so it takes longer — and that is normal.'],
+              ['What his build took', 'Years of training, a full-time trainer, a chef and a film schedule built around it. You are building the same look naturally, around uni and kickboxing, so it takes longer — and that is normal.'],
               ['6 months', 'Visibly bigger shoulders and arms, around 4-6kg up, lifts clearly heavier. People start to notice.'],
               ['1-2 years', 'Clearly built in a T-shirt. Most of the standards above 70%.'],
               ['3-4 years', 'The full look on a 6ft 4 frame. Tall builds take longer to fill out — that is the frame, not a lack of progress.'],
             ]} />
 
             <Block title="Lock in — the weekly non-negotiables" items={[
-              ['Lift Mon, Wed, Thu, Fri — kickboxing Tuesday, football Saturday', 'Missed a day? Do it the next day. Never miss two in a row, and never miss legs.'],
+              ['Lift Mon, Wed, Thu, Fri — kickboxing Tuesday', 'Missed a day? Do it the next day or on Saturday. Never miss two in a row, and never miss legs.'],
               ['Log every main lift, weigh in 3-4 mornings', 'Two minutes a day. It is the only way to know whether you are progressing or just turning up.'],
               ['Protein at every meal, 8 hours in bed, 8-10k steps', 'The three things that decide whether the work turns into muscle.'],
               ['Sunday review, 5 minutes', 'Check the bulk-check verdict and any stalled lifts, take your progress photo in Physique, and make ONE change for the week. Then plan the week on Command.'],
@@ -502,13 +500,13 @@ export default function Programs() {
             <LiftTracker />
 
             <Block title="Why your lifts have stalled — most likely first" items={[
-              ['1. You are not actually in a surplus', 'A 90-minute match burns 800-1,000 kcal, kickboxing 500-800 and a big night of dancing several hundred more. The AI Plan calorie number counts gym days only, so it is probably below your real maintenance. If the bulk check says you are not gaining, this is the reason — no programme fixes it.'],
+              ['1. You are not actually in a surplus', 'Kickboxing burns 500-800 kcal and a big night of dancing several hundred more. The AI Plan calorie number counts gym days only, so it is probably below your real maintenance. If the bulk check says you are not gaining, this is the reason — no programme fixes it.'],
               ['2. Nothing is written down', 'Without a logbook most people lift the same weights for months without noticing. The tracker above sets the number to beat every session.'],
               ['3. Sets stop too far from failure', 'If you could have done 4-5 more reps, the set barely counts. Finish most working sets with 1-2 reps left, and take the last set of each isolation exercise to failure.'],
               ['4. Sessions that are not hard enough to need four days', 'With legs, chest and back trained once a week, every one of those sessions has to be heavy and progressing. A once-a-week session done at 70% effort barely counts.'],
               ['5. Sleep under 8 hours', 'Strength recovery and testosterone both run on sleep. Six-hour nights stall lifts on their own, and they make the surplus go to fat.'],
               ['6. The exercise keeps changing', 'A different machine, grip, depth or tempo every week makes progress impossible to see. Keep the setup identical and the same exercise for at least 8 weeks.'],
-              ['7. Nights out and fatigue on lifting days', 'Drinking the night before a session costs you reps, and a hangover costs you the session. Keep nights out away from the night before legs (Tuesday) and the night before a game (Friday after training is the one that fits).'],
+              ['7. Nights out and fatigue on lifting days', 'Drinking the night before a session costs you reps, and a hangover costs you the session. Keep nights out away from the night before legs (Tuesday) and heavy bench (Sunday). Friday after training or Saturday are the ones that fit.'],
             ]} />
 
 
@@ -521,7 +519,7 @@ export default function Programs() {
                 {[
                   ['Lifting day (Mon, Wed, Thu, Fri)', 'base', 'The AI Plan number already counts these.'],
                   ['Kickboxing (Tue)', '+500-800', 'A hard 60-90 min class. Carbs before, protein after.'],
-                  ['Match day (Sat)', '+600-900', 'More if you play the full 90. Carbs the night before and the morning.'],
+                  ['Saturday conditioning', '+200-300', 'Only if you do it. Rest Saturday = base.'],
                   ['Big night out, dancing', '+300-500 food', 'Dancing for hours burns several hundred, but the drinks usually cover it — 4 pints is about 800 kcal. Eat a proper protein meal before you go, not just after.'],
                   ['Sunday rest', 'base', 'Do not cut it — rest days are when the growing happens.'],
                 ].map(([d, k, n]) => (
@@ -542,7 +540,7 @@ export default function Programs() {
 
             <Block title="Clubbing and the build — the honest version" items={[
               ['The burn is real, the drinks cancel it', 'A few hours of dancing burns a lot, but alcohol is the bigger effect: heavy drinking after training measurably cuts muscle building for that day, wrecks deep sleep, and holds water in your face for 2-3 days.'],
-              ['Pick the night', 'Saturday after the game, or Friday after Shoulders & Arms when there is no game the next day. Never the night before legs (Tuesday) or a match.'],
+              ['Pick the night', 'Friday after Shoulders & Arms, or Saturday. Never the night before legs (Tuesday) or heavy bench (Sunday).'],
               ['Before you go', 'A proper meal with 40g+ protein and carbs. You drink less, you feel better, and the night still counts toward your protein.'],
               ['While you are out', 'Spirits with a diet mixer instead of pints, and a water between drinks. Same night, roughly half the calories and half the hangover.'],
               ['After', 'Water and something with protein before bed. A takeaway is fine now and then on a bulk — just expect a puffier face for a day or two from the salt.'],
@@ -666,19 +664,19 @@ export default function Programs() {
         {/* ===== LEGS ===== */}
         {tab === 'legs' && (
           <div className="fade-up stagger space-y-4">
-            <OneThing points={["Fast first, then heavy: jumps and sprints while fresh, trap bar deadlift, split squats, Nordics, calves.", "Your ankle is not fully healed — step down from boxes, no depth jumps yet, and do the finisher every session.", "Keep legs at least 48 hours before a game.", "The trap bar is your one heavy back exercise of the week: brace hard and leave two reps in the tank. Pull day uses chest-supported rows so your lower back recovers."]} />
+            <OneThing points={["Fast first, then heavy: jumps and sprints while fresh, trap bar deadlift, split squats, Nordics, calves.", "Your ankle is not fully healed — step down from boxes, no depth jumps yet, and do the finisher every session.", "Legs the day after kickboxing, never the day before.", "The trap bar is your one heavy back exercise of the week: brace hard and leave two reps in the tank. Pull day uses chest-supported rows so your lower back recovers."]} />
             <div className="card-premium p-5">
               <h3 className="font-bold mb-2">One leg day: fast first, then heavy</h3>
               <p className="text-gray-400 text-sm leading-relaxed">
                 Wednesday opens with jumps and sprints while you are fresh, which is what makes you quicker, then the trap bar
-                and single-leg work for strength, then Nordics and calves. The ankle finisher closes it. Everything a footballer
-                needs from legs, in one session, four days clear of Saturday.
+                and single-leg work for strength, then Nordics and calves. The ankle finisher closes it. Speed, strength and
+                injury-proofing in one session, six days clear of the next kickboxing class.
               </p>
             </div>
             <Session
               title="Wednesday — Legs + Athletic"
               tag="Explosive first · then heavy · one session"
-              block="ORDER MATTERS: jumps, throws and sprints first while the nervous system is fresh, then the trap bar heavy with full recovery (3 min), then the short accessory block. Deliberately lean — about 11 lifting sets on top of the jumps and sprints. You are training legs once a week alongside football, so this is about quality and recovery, not volume. It is the longest session of the week by design, because it is the only leg day."
+              block="ORDER MATTERS: jumps, throws and sprints first while the nervous system is fresh, then the trap bar heavy with full recovery (3 min), then the short accessory block. Deliberately lean — about 11 lifting sets on top of the jumps and sprints. You are training legs once a week alongside kickboxing, so this is about quality and recovery, not volume. It is the longest session of the week by design, because it is the only leg day."
               exercises={[
                 { name: 'Thorough warm-up', sets: '10-12 min', targets: 'Whole body · nervous system prep', how: "5 min easy jog, then leg swings front-to-back and side-to-side, walking lunges, A-skips and high knees. Finish with 3-4 build-up runs of about 40m at 60, 70, 80 then 90 percent. You should feel warm and springy before the first real sprint.", why: 'Non-negotiable before sprinting. Easy jog, leg swings, A-skips, then 3-4 build-up runs at 60, 70, 80 and 90%. Cold hamstrings plus max sprints is how you tear something.' },
                 { name: 'Box jump or broad jump', sets: '3 × 3', targets: 'Glutes · quads · calves — triple extension', how: "Box: quarter squat, swing the arms, explode up and land softly in the same quarter-squat position on top. Step down, never jump down. Broad: same swing, jump forward for distance and stick the landing. Full reset between reps — this is quality work, not conditioning.", why: 'Pure triple extension — ankle, knee and hip firing together. Step down from box jumps, never jump down. Full reset between reps.' },
@@ -692,7 +690,7 @@ export default function Programs() {
               ]}
             />
             <Block title="Your back — how the week protects it" items={[
-              ['One heavy hinge a week, and this is it', 'The trap bar deadlift on Wednesday is the only exercise in the plan that loads your lower back heavily. Pull day uses chest-supported rows and pull-ups, so your lower back recovers between Wednesday and Saturday\'s football.'],
+              ['One heavy hinge a week, and this is it', 'The trap bar deadlift on Wednesday is the only exercise in the plan that loads your lower back heavily. Pull day uses chest-supported rows and pull-ups, so your lower back gets the rest of the week to recover.'],
               ['Why the trap bar, not a straight bar', 'You stand inside the weight, so your torso stays more upright and the load sits closer to your spine. It is the most back-friendly way to lift heavy from the floor.'],
               ['Brace before every rep', 'Big breath into your belly, tighten as if someone is about to punch you in the stomach, then lift. Reset the brace on the floor between reps — no bouncing.'],
               ['Leave one or two reps in the tank', 'Heavy 3-5s, but every set should end with 1-2 clean reps left. Grinding out the last rep is where backs round and get hurt.'],
@@ -838,7 +836,7 @@ export default function Programs() {
             </div>
 
             <Block title="Around your sessions" items={[
-              ['Carbs before and after training', 'Glycogen is the fuel for both lifting and sprinting. Training depleted is why some sessions feel inexplicably heavy. Carbs before, carbs after, and more of them on leg day and match day.'],
+              ['Carbs before and after training', 'Glycogen is the fuel for both lifting and sprinting. Training depleted is why some sessions feel inexplicably heavy. Carbs before, carbs after, and more of them on leg day and kickboxing day.'],
               ['Protein timing matters less than total', 'The "anabolic window" is far wider than the old 30-minute rule. Getting your daily total is what counts — though protein within a couple of hours either side of training is a sensible default.'],
               ['Hydration the day before, not just during', 'Even mild dehydration reduces strength output and makes everything feel harder. Turning up already low is a self-inflicted bad session.'],
               ['Walk on rest days', '20-40 minutes of easy walking increases blood flow without adding fatigue. It genuinely speeds recovery, unlike lying completely still all day.'],
@@ -947,11 +945,11 @@ export default function Programs() {
               ['Hypertrophy: 1-2 reps in reserve', 'Stop most sets when you could have done 1-2 more clean reps. Take the last set of isolation exercises to genuine failure. Training everything to failure wrecks recovery for marginal extra growth.'],
               ['Progressive overload, written down', 'Every session, try to beat the logbook by a rep or the smallest weight increment. If nothing has moved in a month, the problem is recovery, food or effort — not the programme.'],
               ['Rest properly', '2-3 min on heavy compounds and all power work, 60-90s on isolation. Cutting rest to feel worked costs you load, and load is what drives growth.'],
-              ['Keep legs away from match day and kickboxing', 'Legs + Speed on Wednesday is the day after kickboxing and three days before Saturday football. If either moves, keep legs the day after kickboxing and at least 48 hours before kick-off.'],
+              ['Keep legs away from kickboxing', 'Legs + Speed on Wednesday is the day after kickboxing, never the day before. If kickboxing moves, legs moves with it.'],
               ['Deload every 6-8 weeks', 'One week at roughly 60% of normal volume, keeping intensity — on the heavy lifts, 2 sets of 3 at the usual weight. Not optional. This is when your body catches up and the next block goes better.'],
             ]} />
             <Block title="How to adjust it" items={[
-              ['If you are always sore or run down', 'Drop one set from every exercise for a week before changing anything else. Three days plus football is already a full week.'],
+              ['If you are always sore or run down', 'Drop one set from every exercise for a week before changing anything else. Four lifting days plus kickboxing is already a full week.'],
               ['If a muscle is lagging', 'Add 2-4 sets a week to it before adding anything else, and put it first in its session after the explosive movement. Do not add whole exercises.'],
               ['If you miss a day', 'Do not stack two sessions together. Do the missed one next, and keep the explosive movement at the start of it — that is the part that makes you faster.'],
               ['If your sport volume spikes', 'Pre-season or two games in a week: keep the jumps and sprints on leg day, halve the lifting sets. Your sport is training; count it as such.'],
