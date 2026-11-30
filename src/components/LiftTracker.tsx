@@ -1,29 +1,33 @@
 import { useState } from 'react';
-import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus } from 'lucide-react';
+import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus, ArrowUp, ArrowDown, Minus } from 'lucide-react';
 
 /*
- * Gym → Lean Bulk: log the top set of each main lift and get the next
- * target from double progression (hit the top of the rep range → add the
- * smallest jump and drop to the bottom). Flags a lift as stalled when its
- * estimated 1RM has not beaten its previous best in 3 sessions across 2+
- * weeks. Stored in gymforge_lifts, so it syncs.
+ * Gym → Lean Bulk: log every working set of each main lift (weight × reps per
+ * set) and get a plain verdict for next session — add weight, same weight and
+ * beat a rep, or drop it. Double progression: set 1 hits the top of the rep
+ * range and every set stays in the range → add the smallest jump. Flags a lift
+ * as stalled when its estimated 1RM has not beaten its previous best in 3
+ * sessions across 2+ weeks. Stored in gymforge_lifts, so it syncs.
+ *
+ * Each entry keeps kg/reps as its best set (for e1RM, history and older
+ * entries without `sets`) plus the optional full `sets` list.
  *
  * Rep ranges can change (the main lifts moved to heavy 3-5s on 2026-11-30).
- * A lift whose range changed carries `since`; sets logged before it — or any
- * set more than 2 reps over the top of the range — are "old range": they stay
+ * A lift whose range changed carries `since`; sets logged before it (or on that
+ * day but >2 reps over the new top) are "old range": they stay
  * in the history but do not count toward best/stall/gain, so a switch to
- * heavier, lower-rep sets never reads as getting weaker. A set above the top
- * of the range converts to the next target from its estimated max.
+ * heavier, lower-rep sets never reads as getting weaker.
  */
 
 const K = 'gymforge_lifts';
-type Entry = { d: string; kg: number; reps: number };
+type Set = { kg: number; reps: number };
+type Entry = { d: string; kg: number; reps: number; sets?: Set[] };
 type Log = Record<string, Entry[]>;
-interface Lift { id: string; name: string; day: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal: [number, number]; since?: string }
+interface Lift { id: string; name: string; day: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string }
 
 export const LIFTS: Lift[] = [
-  { id: 'incline', name: 'Incline DB press', day: 'Mon', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
   { id: 'bench', name: 'Bench press', day: 'Mon', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6], since: '2026-11-30' },
+  { id: 'incline', name: 'Incline DB press', day: 'Mon', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
   { id: 'dips', name: 'Weighted dips', day: 'Mon', lo: 8, hi: 10, step: 2.5, unit: 'kg added', bw: true, goal: [40, 8] },
   { id: 'trap', name: 'Trap bar deadlift', day: 'Wed', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5], since: '2026-11-30' },
   { id: 'bss', name: 'Bulgarian split squat', day: 'Wed', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [32, 8] },
@@ -32,14 +36,18 @@ export const LIFTS: Lift[] = [
   { id: 'curl', name: 'Incline DB curl', day: 'Thu', lo: 10, hi: 12, step: 1, unit: 'kg per hand', goal: [18, 10] },
   { id: 'pushpress', name: 'Push press', day: 'Fri', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [80, 5] },
   { id: 'ohp', name: 'Seated DB shoulder press', day: 'Fri', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [34, 8] },
+  { id: 'lateral', name: 'Lateral raise', day: 'Fri', lo: 12, hi: 20, step: 1, unit: 'kg per hand' },
+  { id: 'ohtri', name: 'Overhead triceps extension', day: 'Fri', lo: 10, hi: 12, step: 2.5, unit: 'kg (cable)' },
 ];
 
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const daysBetween = (a: string, b: string) => Math.round((new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 86400000);
-const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''));
+const heavy = (l: Lift) => l.hi <= 5;
 
 /** Latest bodyweight from quick weigh-ins, Physique, or the quiz — for dips and pull-ups. */
 export function latestBodyweight(): number | null {
@@ -60,26 +68,67 @@ export function latestBodyweight(): number | null {
   return null;
 }
 
-function e1rm(l: Lift, e: Entry, bw: number) {
+function e1rm(l: Lift, e: Set, bw: number) {
   const load = l.bw ? bw + e.kg : e.kg;
   return load * (1 + e.reps / 30);
 }
 
-/** A set from before this lift's rep range changed, or far above the current range. */
-export const oldRange = (l: Lift, e: Entry) => (!!l.since && e.d < l.since) || e.reps > l.hi + 2;
+const setsOf = (e: Entry): Set[] => (e.sets && e.sets.length ? e.sets : [{ kg: e.kg, reps: e.reps }]);
 
-export function nextTarget(l: Lift, last: Entry | undefined, bw: number): { kg: number; reps: number; up: boolean } | null {
+/** A set from before this lift's rep range changed, or far above the current range. */
+export const oldRange = (l: Lift, e: Entry) =>
+  !!l.since && (e.d < l.since || (e.d === l.since && e.reps > l.hi + 2));
+
+export type Advice = { kg: number; reps: number; dir: 'up' | 'same' | 'down'; msg: string };
+
+/**
+ * What to do next session, from the last session's working sets (the sets at its heaviest weight).
+ * hist must be sorted newest first.
+ */
+export function advise(l: Lift, hist: Entry[], bw: number): Advice | null {
+  const last = hist[0];
   if (!last) return null;
-  if (last.reps >= l.hi) {
-    // Top of the range → add the smallest jump. Well above it (an old, higher-rep set) → the weight its
-    // estimated max says you could do for the top of the range, rounded down, taken for the BOTTOM of
-    // the range so the set ends with reps in reserve. Never below the last weight.
-    const conv = Math.floor((e1rm(l, last, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0)) / l.step) * l.step;
-    const kg = Math.max(last.kg + l.step, conv);
-    return { kg, reps: l.lo, up: true };
+  const all = setsOf(last);
+  const W = Math.max(...all.map(s => s.kg));
+  const work = all.filter(s => s.kg === W);
+  const first = work[0].reps;
+  const minR = Math.min(...work.map(s => s.reps));
+  const weakest = work.findIndex(s => s.reps === minR) + 1;
+  const n = work.length;
+  const w = `${fmt(W)}kg`;
+
+  if (first >= l.hi && minR >= l.lo) {
+    // Well above the top (an old, higher-rep set) → the weight its estimated max supports for the top of the
+    // range, rounded down and given for the BOTTOM of the range so it ends with reps in reserve. Never below +1 step.
+    const conv = Math.floor((e1rm(l, { kg: W, reps: first }, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0)) / l.step) * l.step;
+    const kg = Math.max(W + l.step, conv);
+    const msg = oldRange(l, last)
+      ? `New ${l.lo}-${l.hi} rep range. Start at ${fmt(kg)}kg for ${l.lo}+ reps a set and build to ${l.hi}.`
+      : `Add weight. ${n > 1 ? `Set 1 hit ${first} and every set stayed at ${l.lo}+` : `You hit ${first}`} — go ${fmt(kg)}kg next session and aim for ${l.lo}+ reps.`;
+    return { kg, reps: l.lo, dir: 'up', msg };
   }
-  if (last.reps < l.lo) return { kg: last.kg, reps: l.lo, up: false };
-  return { kg: last.kg, reps: last.reps + 1, up: false };
+  if (first >= l.hi) {
+    return { kg: W, reps: l.hi, dir: 'same', msg: `Nearly. Set 1 hit ${first}, but set ${weakest} dropped to ${minR}. Stay at ${w}, rest a minute longer between sets, and get every set to ${l.lo}+ before adding weight.` };
+  }
+  if (first < l.lo) {
+    const prev = hist[1];
+    const prevSame = prev ? setsOf(prev).filter(s => s.kg === W) : [];
+    if (prevSame.length && prevSame[0].reps < l.lo) {
+      const kg = Math.max(0, Math.floor((W * 0.9) / l.step) * l.step);
+      return { kg, reps: l.lo, dir: 'down', msg: `Two sessions under ${l.lo} reps at ${w}. Drop to ${fmt(kg)}kg and build back up — and check sleep and food first, they are usually why.` };
+    }
+    return { kg: W, reps: l.lo, dir: 'same', msg: `Heavy day — only ${first} on set 1. Same ${w} next time and aim for ${l.lo}. Miss it again and drop 10%.` };
+  }
+  // In range → same weight, beat it.
+  const prev = hist.slice(1).find(e => setsOf(e).some(s => s.kg === W));
+  let vs = '';
+  if (prev) {
+    const tot = (e: Entry) => setsOf(e).filter(s => s.kg === W).reduce((a, s) => a + s.reps, 0);
+    const d = work.reduce((a, s) => a + s.reps, 0) - tot(prev);
+    vs = d > 0 ? ` That was +${d} rep${d > 1 ? 's' : ''} on last time at this weight — it is working.` : d < 0 ? ` ${-d} rep${d < -1 ? 's' : ''} down on last time at this weight — sleep, food, or rest longer between sets.` : ' Same reps as last time — beat it by one.';
+  }
+  const next = Math.min(first + 1, l.hi);
+  return { kg: W, reps: next, dir: 'same', msg: `Same ${w}, one more rep: aim for ${next} on set 1.${vs} Once set 1 hits ${l.hi} with every set at ${l.lo}+, you add weight.` };
 }
 
 /** Stalled = 3+ sessions over 14+ days without beating the previous best e1RM. */
@@ -95,40 +144,55 @@ export function liftStatus(l: Lift, all: Entry[], bw: number): 'new' | 'moving' 
   return daysBetween(recent[0].d, recent[recent.length - 1].d) >= 14 ? 'stalled' : 'holding';
 }
 
+const DirIcon = ({ dir }: { dir: Advice['dir'] }) =>
+  dir === 'up' ? <ArrowUp size={13} className="text-emerald-300 flex-shrink-0 mt-0.5" /> : dir === 'down' ? <ArrowDown size={13} className="text-amber-300 flex-shrink-0 mt-0.5" /> : <Minus size={13} className="text-orange-300 flex-shrink-0 mt-0.5" />;
+const dirText = (dir: Advice['dir']) => (dir === 'up' ? 'text-emerald-300 font-semibold' : dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200');
+const arrow = (dir: Advice['dir']) => (dir === 'up' ? ' ↑' : dir === 'down' ? ' ↓' : '');
+
 function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number; onAdd: (e: Entry) => void; onDel: (i: number) => void }) {
   const [open, setOpen] = useState(false);
   const sorted = [...hist].sort((a, b) => b.d.localeCompare(a.d));
   const last = sorted[0];
-  const t = nextTarget(l, last, bw);
+  const a = advise(l, sorted, bw);
   const status = liftStatus(l, hist, bw);
-  const [kg, setKg] = useState('');
-  const [reps, setReps] = useState('');
+  const [rows, setRows] = useState<{ kg: string; reps: string }[]>([{ kg: '', reps: '' }, { kg: '', reps: '' }]);
   // Best, gain and goal compare only sets in the current range (see oldRange).
   const cur = sorted.filter(e => !oldRange(l, e));
   const first = cur[cur.length - 1];
-  const goalPct = last ? Math.min(100, Math.round((e1rm(l, last, bw) / e1rm(l, { d: '', kg: l.goal[0], reps: l.goal[1] }, bw)) * 100)) : 0;
+  const goalPct = last && l.goal ? Math.min(100, Math.round((e1rm(l, last, bw) / e1rm(l, { kg: l.goal[0], reps: l.goal[1] }, bw)) * 100)) : 0;
   const gain = cur[0] && first && cur[0] !== first ? Math.round((e1rm(l, cur[0], bw) - e1rm(l, first, bw)) * 10) / 10 : 0;
   // A new best = the latest session beats every earlier one. Worth banking in the evidence log.
   const newBest = cur.length > 1 && cur[0] === last && e1rm(l, last, bw) > Math.max(...cur.slice(1).map(e => e1rm(l, e, bw))) + 0.01;
 
+  const setRow = (i: number, k: 'kg' | 'reps', v: string) => setRows(r => r.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const submit = () => {
-    const k = parseFloat(kg), r = parseInt(reps, 10);
-    if (isNaN(k) || k < 0 || isNaN(r) || r < 1 || r > 50) return;
-    onAdd({ d: today(), kg: k, reps: r });
-    setKg(''); setReps('');
+    const fallbackKg = a?.kg ?? last?.kg;
+    const sets: Set[] = [];
+    let prevKg: number | undefined;
+    for (const r of rows) {
+      const reps = parseInt(r.reps, 10);
+      if (isNaN(reps)) continue;
+      const kg = r.kg.trim() === '' ? (prevKg ?? fallbackKg) : parseFloat(r.kg);
+      if (kg === undefined || isNaN(kg) || kg < 0 || reps < 1 || reps > 50) return;
+      sets.push({ kg, reps });
+      prevKg = kg;
+    }
+    if (!sets.length) return;
+    const best = sets.reduce((b, s) => (e1rm(l, s, bw) > e1rm(l, b, bw) ? s : b));
+    onAdd({ d: today(), kg: best.kg, reps: best.reps, sets });
+    setRows([{ kg: '', reps: '' }, { kg: '', reps: '' }]);
   };
   const input = 'w-full bg-black/40 border border-white/10 rounded-lg px-2.5 py-2 text-sm text-gray-100 outline-none focus:border-orange-400/50';
 
   return (
-    <div className={`rounded-xl border ${status === 'stalled' ? 'border-amber-400/35 bg-amber-500/[0.04]' : 'border-white/8 bg-black/25'}`}>
+    <div className={`rounded-xl border ${status === 'stalled' ? 'border-amber-400/35 bg-amber-500/[0.04]' : 'border-white/8 bg-black/25'}`} data-lift={l.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left">
         <span className="text-[10px] font-black text-orange-400 w-7 flex-shrink-0">{l.day}</span>
         <span className="flex-1 min-w-0">
-          <span className="block text-[13px] font-semibold text-gray-100 truncate">{l.name}</span>
+          <span className="block text-[13px] font-semibold text-gray-100 truncate">{l.name}{heavy(l) && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/80">heavy</span>}</span>
           <span className="block text-[11px] text-gray-500">
-            {last ? <>Last {fmt(last.kg)} × {last.reps}{newBest && <span className="text-emerald-300 font-semibold"> · ★ new best</span>}</> : <>{l.lo}-{l.hi} reps · not logged yet</>}
-            {t && <> · <span className={t.up ? 'text-emerald-300 font-semibold' : 'text-orange-200'}>Next {fmt(t.kg)} × {t.reps}{t.up ? ' ↑' : ''}</span></>}
-            {last && oldRange(l, last) && <> · <span className="text-gray-400">new {l.lo}-{l.hi} range</span></>}
+            {last ? <>Last {setsOf(last).map(s => `${fmt(s.kg)}×${s.reps}`).join(', ')}{newBest && <span className="text-emerald-300 font-semibold"> · ★ new best</span>}</> : <>{l.lo}-{l.hi} reps · not logged yet</>}
+            {a && <> · <span className={dirText(a.dir)}>Next {fmt(a.kg)} × {a.reps}{arrow(a.dir)}</span></>}
           </span>
         </span>
         {status === 'stalled' && <AlertTriangle size={14} className="text-amber-300 flex-shrink-0" aria-label="Stalled" />}
@@ -137,19 +201,43 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
       </button>
       {open && (
         <div className="px-3 pb-3 space-y-2.5">
-          <p className="text-[11px] text-gray-500">Log your best set ({l.unit}). Range {l.lo}-{l.hi}: hit {l.hi} reps and the next target adds {fmt(l.step)}kg.{l.hi <= 5 ? ' Heavy lift: 3 min rest, stop with 1-2 reps left — never grind to failure.' : ''}</p>
-          <div>
-            <div className="flex justify-between text-[11px]"><span className="text-gray-400">Hemsworth standard: <span className="text-orange-200 font-semibold">{fmt(l.goal[0])} × {l.goal[1]}</span></span><span className="text-gray-500">{last ? `${goalPct}%` : '—'}</span></div>
-            <div className="h-1.5 rounded-full bg-white/5 mt-1 overflow-hidden"><div className="h-full rounded-full bg-orange-400/80" style={{ width: `${goalPct}%` }} /></div>
-          </div>
-          <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
-            <input inputMode="decimal" value={kg} onChange={e => setKg(e.target.value)} placeholder={last ? fmt(t?.kg ?? last.kg) : 'kg'} className={input} aria-label={`${l.name} weight`} />
-            <input inputMode="numeric" value={reps} onChange={e => setReps(e.target.value)} onKeyDown={e => e.key === 'Enter' && submit()} placeholder={t ? String(t.reps) : 'reps'} className={input} aria-label={`${l.name} reps`} />
-            <button onClick={submit} className="rounded-lg px-3 text-xs font-hud font-bold uppercase tracking-wider border border-orange-300/40 text-orange-100 bg-orange-400/10 inline-flex items-center gap-1"><Plus size={12} /> Log</button>
+          {a && (
+            <div className={`flex gap-2 rounded-lg px-2.5 py-2 text-xs leading-relaxed ${a.dir === 'up' ? 'bg-emerald-500/10 text-emerald-100' : a.dir === 'down' ? 'bg-amber-500/10 text-amber-100' : 'bg-orange-500/10 text-orange-100'}`} data-testid="advice">
+              <DirIcon dir={a.dir} /><span><span className="font-bold">Next session: </span>{a.msg}</span>
+            </div>
+          )}
+          <p className="text-[11px] text-gray-500 leading-relaxed">
+            {l.lo}-{l.hi} reps · {l.unit}.{' '}
+            {heavy(l)
+              ? 'Heavy lift: stop each set with 1-2 reps left — failure on a heavy bench or trap bar is where people get hurt. 3 min rest.'
+              : 'Size lift: 2 hard sets to failure works well here — log both.'}
+          </p>
+          {l.goal && (
+            <div>
+              <div className="flex justify-between text-[11px]"><span className="text-gray-400">Hemsworth standard: <span className="text-orange-200 font-semibold">{fmt(l.goal[0])} × {l.goal[1]}</span></span><span className="text-gray-500">{last ? `${goalPct}%` : '—'}</span></div>
+              <div className="h-1.5 rounded-full bg-white/5 mt-1 overflow-hidden"><div className="h-full rounded-full bg-orange-400/80" style={{ width: `${goalPct}%` }} /></div>
+            </div>
+          )}
+          <div className="space-y-1.5">
+            {rows.map((r, i) => (
+              <div key={i} className="grid grid-cols-[2.6rem_1fr_1fr] gap-2 items-center">
+                <span className="text-[11px] font-bold text-gray-500">Set {i + 1}</span>
+                <input inputMode="decimal" value={r.kg} onChange={e => setRow(i, 'kg', e.target.value)}
+                  placeholder={i > 0 && rows[0].kg ? rows[0].kg : a ? `${fmt(a.kg)} kg` : 'kg'} className={input} aria-label={`${l.name} set ${i + 1} weight`} />
+                <input inputMode="numeric" value={r.reps} onChange={e => setRow(i, 'reps', e.target.value)} onKeyDown={e => e.key === 'Enter' && i === rows.length - 1 && submit()}
+                  placeholder={a ? `${a.reps} reps` : 'reps'} className={input} aria-label={`${l.name} set ${i + 1} reps`} />
+              </div>
+            ))}
+            <div className="flex gap-2">
+              {rows.length < 6 && <button onClick={() => setRows(r => [...r, { kg: '', reps: '' }])} className="flex-1 rounded-lg py-2 text-[11px] font-semibold border border-white/10 text-gray-400">+ Set</button>}
+              {rows.length > 1 && <button onClick={() => setRows(r => r.slice(0, -1))} className="rounded-lg px-3 py-2 text-[11px] font-semibold border border-white/10 text-gray-500">− Set</button>}
+              <button onClick={submit} className="flex-[2] rounded-lg py-2 text-xs font-hud font-bold uppercase tracking-wider border border-orange-300/40 text-orange-100 bg-orange-400/10 inline-flex items-center justify-center gap-1"><Plus size={12} /> Log session</button>
+            </div>
+            <p className="text-[10px] text-gray-600">Blank weight = same as the set above (or the target). Empty sets are skipped. Logging again today replaces today's entry.</p>
           </div>
           {status === 'stalled' && (
             <p className="text-xs text-amber-100/90 leading-relaxed border-l-2 border-amber-400/50 pl-2.5">
-              No new best in 3 sessions over 2+ weeks. Work through these in order: check the bodyweight trend below and add 200 kcal a day if it is flat · sleep 8h+ the night before this session · take the last set to 1 rep from failure · still stuck after 2 more weeks? Drop 10% and build back up over 3 weeks, or swap to a close variation.
+              No new best in 3 sessions over 2+ weeks. Work through these in order: check the bodyweight trend below and add 200 kcal a day if it is flat · sleep 8h+ the night before this session · still stuck after 2 more weeks? Drop 10% and build back up over 3 weeks, or swap to a close variation.
             </p>
           )}
           {sorted.length > 0 && (
@@ -157,7 +245,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
               {gain !== 0 && <p className={`text-[11px] font-semibold ${gain > 0 ? 'text-emerald-300' : 'text-red-300'}`}>Estimated max {gain > 0 ? '+' : ''}{fmt(gain)}kg since {first.d.slice(5)}</p>}
               {sorted.slice(0, 6).map(e => (
                 <div key={e.d + e.kg + e.reps} className="flex items-center justify-between text-xs text-gray-400">
-                  <span>{e.d.slice(5)} · {fmt(e.kg)} × {e.reps}</span>
+                  <span>{e.d.slice(5)} · {setsOf(e).map(s => `${fmt(s.kg)}×${s.reps}`).join(', ')}{oldRange(l, e) && <span className="text-gray-600"> · old range</span>}</span>
                   <button onClick={() => onDel(hist.indexOf(e))} className="text-gray-600 hover:text-red-300 p-1" aria-label="Delete entry"><Trash2 size={12} /></button>
                 </div>
               ))}
@@ -185,12 +273,15 @@ export default function LiftTracker() {
   const moving = statuses.filter(s => s === 'moving').length;
   const stalled = statuses.filter(s => s === 'stalled').length;
   const logged = LIFTS.filter(l => (log[l.id] ?? []).length > 0).length;
+  const day = DAYS[new Date().getDay()];
+  const todays = LIFTS.filter(l => l.day === day);
+  const sortedOf = (id: string) => [...(log[id] ?? [])].sort((a, b) => b.d.localeCompare(a.d));
 
   return (
     <div className="bg-[#111] border border-orange-500/30 rounded-2xl p-4 space-y-3" data-testid="lift-tracker">
       <div>
         <h3 className="font-black text-orange-300 flex items-center gap-2"><TrendingUp size={16} /> Lift tracker</h3>
-        <p className="text-xs text-gray-500 mt-0.5">Log your best set after each lift and it tells you what to beat next time. It flags any lift that stops moving.</p>
+        <p className="text-xs text-gray-500 mt-0.5">Log every working set — weight and reps — and it tells you exactly what to do next session: add weight, beat a rep, or drop back. It flags any lift that stops moving.</p>
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[['Logged', `${logged}/${LIFTS.length}`, 'text-gray-200'], ['Moving', String(moving), 'text-emerald-300'], ['Stalled', String(stalled), stalled ? 'text-amber-300' : 'text-gray-500']].map(([k, v, c]) => (
@@ -200,10 +291,24 @@ export default function LiftTracker() {
           </div>
         ))}
       </div>
+      {todays.length > 0 && (
+        <div className="rounded-xl border border-orange-400/30 bg-orange-500/[0.06] px-3 py-2.5" data-testid="today-targets">
+          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-300/90 mb-1">Today's targets · {day}</p>
+          {todays.map(l => {
+            const a = advise(l, sortedOf(l.id), bw);
+            return (
+              <p key={l.id} className="text-xs text-gray-300 flex justify-between gap-3 py-0.5">
+                <span>{l.name}</span>
+                <span className={a ? dirText(a.dir) : 'text-gray-500'}>{a ? `${fmt(a.kg)} × ${a.reps}${arrow(a.dir)}` : `log it · ${l.lo}-${l.hi} reps`}</span>
+              </p>
+            );
+          })}
+        </div>
+      )}
       <div className="space-y-1.5">
         {LIFTS.map(l => <Row key={l.id} l={l} hist={log[l.id] ?? []} bw={bw} onAdd={e => add(l.id, e)} onDel={i => del(l.id, i)} />)}
       </div>
-      <p className="text-[11px] text-gray-600">A lift needs 4 logged sessions before it can show as moving or stalled. The estimated max uses the Epley formula and includes your bodyweight on dips and pull-ups. Sets logged under an old, higher rep range stay in the history but are not compared, so moving to heavy 3-5s never shows as a drop.</p>
+      <p className="text-[11px] text-gray-600">How it decides: set 1 hits the top of the range and every set stays in it → add weight. Otherwise same weight, one more rep. Two sessions under the range at the same weight → drop 10%. A lift needs 4 logged sessions before it can show as moving or stalled. The estimated max uses the Epley formula and includes your bodyweight on dips and pull-ups. Sets from before a rep-range change stay in the history but are not compared.</p>
     </div>
   );
 }
