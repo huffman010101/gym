@@ -5,6 +5,7 @@ import { OneThing, SectionHeader, TabBar } from '../components/Hud';
 import { suggestLayering, isValidLayering } from '../lib/generators';
 import type { LayeringResult } from '../lib/generators';
 import FaceDossier from '../components/FaceDossier';
+import BarberCard from '../components/BarberCard';
 import { LOOKS_TIERS, LOOKS_SCHEDULE, LOOKS_MEDICAL, LOOKS_IGNORE, HAIR_DEPTH } from '../data/looksBlueprint';
 import MealPlanner from '../components/MealPlanner';
 import MealUpgrader from '../components/MealUpgrader';
@@ -311,7 +312,7 @@ export default function LooksMax() {
 
             <Tldr points={[
               'Body fat is the biggest face changer there is. At 10-14% the jaw and cheekbones appear; nothing else on this page competes.',
-              'A haircut chosen for your face shape, kept fresh every 3-4 weeks, is the fastest visible upgrade. The J.A.R.V.I.S. Scan names yours.',
+              'A haircut chosen for your face shape, kept fresh every 3-4 weeks, is the fastest visible upgrade. Hair → "Your cut & beard" gives you exact lengths and a script for the barber.',
               'Clothes that fit beat clothes that cost. At 6ft 4, buy tall ranges or everything will look borrowed.',
               'Posture lives in Gym → Posture. Skin lives in the Skin tab. This tab is structure, hair, grooming and clothes.',
             ]} />
@@ -343,7 +344,7 @@ export default function LooksMax() {
                   ['The honest part', 'Its position is mostly genetic, and no exercise moves the bone itself in a way that has been shown to last. Anyone selling a "hyoid lift" routine is overselling.'],
                   ['What you can change', 'Fat under the chin (getting leaner shows the angle you already have). Forward head posture, which opens the angle; chin tucks fix it. And the muscles under the chin: a firm resting tongue posture keeps them tight.'],
                   ['The tongue press', 'Press the whole tongue, including the back third, flat against the roof of your mouth, lips closed, for 10 seconds. Ten reps, twice a day. You should feel the area under the chin tighten. That is also correct mewing posture.'],
-                  ['Use your beard', 'A beard kept fuller under the jaw and tight on the neck draws a crisp line where the jaw should be. Clean the neckline one finger above the Adam’s apple, never at the jawbone.'],
+                  ['Use your beard', 'A beard kept fuller under the jaw and tight on the neck draws a crisp line where the jaw should be. Clean the neckline one to two fingers above the Adam’s apple, never at the jawbone.'],
                   ['In photos', 'Push your head slightly forward and tip the chin a touch down. It tightens the under-chin instantly. Shooting from slightly above helps; from below always hurts.'],
                   ['If it really bothers you', 'Fat under the chin that will not shift when you are lean can be treated by a doctor (fat-dissolving injections or liposuction). A low hyoid can only be changed surgically. Get lean first and decide after.'],
                 ]} />
@@ -419,7 +420,8 @@ export default function LooksMax() {
             {/* ---------- HAIR ---------- */}
             <section id="look-hair" className="scroll-mt-16 space-y-3">
               <h2 className="font-orbitron text-lg uppercase tracking-[0.12em] text-cyan-200 pt-4">Hair</h2>
-              <GFold title="The right cut" tag="The single biggest style lever" defaultOpen>
+              <BarberCard />
+              <GFold title="The right cut — the principles" tag="Why the card above says what it says">
                 <GPairs items={[
                   ['Choose for your face', 'Longer face: keep height low and add width at the sides, a fringe helps. Round face: height and texture on top, shorter sides. Square: a textured crop or soft side part. Oval: almost anything. Your scan names the exact cuts.'],
                   ['Cuts that suit most guys', 'Textured crop with a mid taper. Side part with a low taper. Mid-length flow if you have thick wavy hair. Messy fringe (French crop) if your hairline is not perfect. A high skin fade only if your head shape is good at the back.'],
@@ -459,8 +461,8 @@ export default function LooksMax() {
               </GFold>
               <GFold title="Beard">
                 <GPairs items={[
-                  ['Pick the length for your face', 'The scan names it. Stubble at 3-5mm suits most faces and sharpens the jaw.'],
-                  ['Lines', 'Neckline two fingers above the Adam’s apple, curved ear to ear. Leave the cheek line natural, only clean up strays.'],
+                  ['Pick the length for your face', 'Hair → "Your cut & beard" gives exact millimetres for cheeks, jaw, chin and moustache for your face shape. Stubble at 3-5mm suits most faces and sharpens the jaw.'],
+                  ['Lines', 'Neckline one to two fingers above the Adam’s apple, curved ear to ear. Leave the cheek line natural, only clean up strays.'],
                   ['Upkeep', 'Trim weekly, beard oil daily once it is past stubble. Patchy? Grow it 6 weeks before judging.'],
                 ]} />
               </GFold>
