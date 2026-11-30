@@ -174,7 +174,9 @@ lives in Combat → Strength & Power (`/combat?tab=gym`); The Plan links there r
 `BarberCard.tsx` sits at the top of the Hair section (`/looksmax?tab=hair`). Face shape, hair type, thickness,
 hairline and beard growth (prefilled from `gymforge_face_dossier` when a scan exists; saved in `gymforge_barber`)
 → haircut with fade verdict and lengths per area (UK guard numbers), beard mm per area with cheek line and neckline,
-and a copyable barber script. Neckline is "one to two fingers above the Adam's apple" everywhere — keep it consistent.
+a copyable barber script, and `diyPlan()` — a Philips OneBlade fade (360 comb = 1-5mm; settings capped at 5) with
+sideburn bands that get shorter going up when the sides are skin/#0.5/#1 and longer otherwise. A "Cutting your own
+hair with scissors" fold sits under it (home trims only; fades stay with the barber). Neckline is "one to two fingers above the Adam's apple" everywhere — keep it consistent.
 
 ### Combat
 
@@ -243,7 +245,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v78`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v79`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

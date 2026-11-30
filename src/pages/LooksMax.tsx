@@ -421,6 +421,21 @@ export default function LooksMax() {
             <section id="look-hair" className="scroll-mt-16 space-y-3">
               <h2 className="font-orbitron text-lg uppercase tracking-[0.12em] text-cyan-200 pt-4">Hair</h2>
               <BarberCard />
+              <GFold title="Cutting your own hair with scissors" tag="Trims between barber visits — the honest way to do it at home">
+                <GPairs items={[
+                  ['What home scissors are for', 'Keeping a good cut good: trimming the top, fringe and around the ears every 2 weeks so you can stretch the barber to 5-6 weeks. A fade on the sides and back needs clippers and a second pair of eyes — leave that to the barber.'],
+                  ['Kit', 'Proper hairdressing scissors (around £10-15 — kitchen scissors crush the hair and leave blunt lines), a fine-tooth comb, two clips, a spray bottle, and a hand mirror to use with the bathroom mirror. Towel round your shoulders.'],
+                  ['Wet or dry', 'Straight hair: slightly damp. Wavy or curly: DRY, styled how you wear it — curls shrink when they dry, so a wet cut always ends up shorter than you meant.'],
+                  ['The golden rule', 'Take half what you think, 0.5cm at a time. Dry and style it, look again, then take more if you need to. You can always cut more, never less.'],
+                  ['The top', 'Work front to back. Comb a 2cm strip straight up, pinch it between your index and middle finger, slide your fingers up until the hair left below them is the length on your card (e.g. 5-7cm), and cut what sticks out above. Use each strip as the guide for the next.'],
+                  ['Point cut, never blunt', 'Hold the scissors vertically and snip INTO the ends in small cuts, rather than cutting straight across. It leaves a soft, textured edge that looks like a barber cut, not a bowl.'],
+                  ['The fringe', 'Comb it forward and point cut, leaving it 0.5-1cm longer than you want — it springs up when dry. Keep it a little uneven so it looks natural.'],
+                  ['Around the ears', 'Fold the ear down with one hand and use the tips of the scissors to snip a curved line just clear of it. Small snips, both sides, then compare in the mirror.'],
+                  ['Too bulky?', 'Twist a small section and snip lightly along the twist, or one or two cuts with thinning scissors per section. Sparingly — over-thinned hair looks wispy for weeks.'],
+                  ['Sideburns and neckline', 'Use the OneBlade, not scissors — the "Do it yourself" box in the card above has your exact lengths.'],
+                  ['If it goes wrong', 'Stop, style it, and book the barber — one uneven patch is an easy fix for them. Do not keep "evening it out" yourself; that is how a trim becomes a buzz cut.'],
+                ]} />
+              </GFold>
               <GFold title="The right cut — the principles" tag="Why the card above says what it says">
                 <GPairs items={[
                   ['Choose for your face', 'Longer face: keep height low and add width at the sides, a fringe helps. Round face: height and texture on top, shorter sides. Square: a textured crop or soft side part. Oval: almost anything. Your scan names the exact cuts.'],

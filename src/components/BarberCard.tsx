@@ -138,6 +138,55 @@ function beard(p: Pick): Beard {
   return { ...B[p.shape], cheekLine: p.shape === 'round' ? 'Slightly lower and angled down toward the mouth corners — it slims the cheeks. Keep it natural, not razor-sharp.' : cheekLine, neckline, upkeep: 'Trim weekly with guards set to the lengths above; neckline and cheek strays every 2-3 days. Beard oil once it is past 5mm.' };
 }
 
+// ---------- Doing it yourself: OneBlade fade plan ----------
+// OneBlade 360's 5-in-1 comb clicks 1-5mm (the standard OneBlade has 1, 3 and 5mm combs); no comb = near-shave.
+const MAXC = 5;
+/** Top of a "4-5mm" style range → the comb setting to START at (always start long; you can go shorter). */
+function setting(s: string): { mm: number; over: boolean; raw: number } {
+  const m = s.match(/(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?mm/);
+  if (!m) return { mm: 0, over: false, raw: 0 };
+  const top = Math.ceil(parseFloat(m[2] ?? m[1]));
+  return { mm: Math.min(MAXC, Math.max(1, top)), over: top > MAXC, raw: top };
+}
+const comb = (x: { mm: number; over: boolean }) => (x.over ? `${MAXC}mm (max)` : `${x.mm}mm`);
+
+export function diyPlan(p: Pick, c: Cut, b: Beard): [string, string][] {
+  // Sides cut very short (skin/#0.5/#1) → sideburns get SHORTER going up; otherwise they get longer to meet #2+ hair.
+  const shortSides = /skin|#0\.5|#1 /.test(c.sides);
+  const cheek = setting(b.cheeks), jaw = setting(b.jaw), chin = setting(b.chin);
+  if (p.growth === 'little') return [
+    ['Whole face', 'No comb (or the 1mm comb for a shadow) every 2-3 days, against the grain.'],
+    ['Sideburns', `Level with the middle of your ear, at ${shortSides ? '1mm' : '3mm'} — just tidy, no fade needed.`],
+    ['Neckline', 'No comb, blade flat: everything below one to two fingers above the Adam\'s apple.'],
+  ];
+  const longest = [cheek, jaw, chin].reduce((a, x) => (x.raw > a.raw ? x : a));
+  const steps: [string, string][] = [
+    ['1. Prep', 'Dry, clean beard, combed out. Work in good light with a hand mirror. Comb flat on the skin, move AGAINST the grain (upwards on the neck, slightly down-and-back on the cheeks).'],
+    ...([cheek, jaw, chin].some(x => x.over) ? [['Heads up — your lengths go past 5mm', 'The comb tops out at 5mm, so "(max)" below means: grow that area past 5mm and only tidy its shape with scissors, or use a beard trimmer with longer guards for it. Everything 5mm and under, the OneBlade does perfectly.'] as [string, string]] : []),
+    ['2. Whole beard at the longest length', `Comb on ${comb(longest)}, go over everything. This evens it out before you start shaping.`],
+  ];
+  if (jaw.raw > cheek.raw || chin.raw > cheek.raw) {
+    const parts = [`Comb on ${comb(cheek)}: cheeks and the upper part of the sides.`];
+    if (jaw.raw > cheek.raw && jaw.mm > cheek.mm) parts.push(`Then ${comb(jaw)} along the jaw.`);
+    if (chin.raw > jaw.raw) parts.push(`Leave the chin longest${chin.over ? ' — over 5mm it is simply not trimmed shorter; tidy its shape with scissors' : ` at ${comb(chin)}`}.`);
+    parts.push('At each border, flick the blade away from the face (a scooping "C" motion) so there is no line.');
+    steps.push(['3. Cheeks shorter, chin longest', parts.join(' ')]);
+  } else if (jaw.raw < cheek.raw || chin.raw < cheek.raw) {
+    steps.push(['3. Jaw and chin shorter', `Cheeks stay at ${comb(cheek)}. Jaw at ${comb(jaw)}, chin at ${comb(chin)} — your face wants width at the sides, not length. Scoop out at each border.`]);
+  } else {
+    steps.push(['3. Even all over', `Everything at ${comb(cheek)} — your style is one even length.`]);
+  }
+  const top = shortSides ? 1 : Math.min(MAXC, Math.max(cheek.mm + 2, 3));
+  const mid = shortSides ? Math.max(1, Math.min(2, cheek.mm - 1)) : Math.min(MAXC, cheek.mm + 1);
+  steps.push(['4. Sideburns — the fade into your hair', shortSides
+    ? `Your sides are cut very short, so the sideburn gets SHORTER going up. Ear lobe level: ${cheek.mm}mm (same as cheeks). Middle of the ear: ${mid}mm. Top of the ear, where it meets the hair: 1mm. Each band about 1.5cm tall, scooping out at the top of each.`
+    : `Your sides are left longer (#2+ = 6mm+), so the sideburn gets LONGER going up. Ear lobe level: ${cheek.mm}mm (same as cheeks). Middle of the ear: ${mid}mm. Top of the ear: ${top}mm — anything above that is the barber's job, or scissors.`]);
+  steps.push(['5. Under the jaw — the jawline fade', `From the jawbone down: the first two finger-widths at ${Math.min(jaw.mm, 3)}mm, the last finger-width above the neckline at 1mm, then no comb on the neckline and everything below it. This band of fading is what draws the jaw in photos.`]);
+  steps.push(['6. Lines', 'Comb off. Neckline: one to two fingers above the Adam\'s apple, a U up to behind each earlobe — blade flat, everything below. Cheek line: only remove strays above your natural line. Moustache: comb it down and use the blade\'s edge to clear the lip line.']);
+  steps.push(['7. Check and repeat', 'Look at both sides in two mirrors, side-on as well as front-on. Redo the fade every 4-7 days; lines every 2-3 days. Start longer than you think — you can always go shorter, never back.']);
+  return steps;
+}
+
 function Chips<T extends string>({ value, opts, onPick }: { value: T; opts: [T, string][]; onPick: (v: T) => void }) {
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -174,6 +223,7 @@ export default function BarberCard() {
   // First sentence only — split on '. ' so guard numbers like #0.5 survive.
   const first = (t: string) => t.split(/\.\s/)[0].replace(/\.$/, '');
   const script = `${c.name}. Top: ${first(c.top)}. Sides: ${c.sides}. Back: ${c.back}. ${first(c.fade)}. Tapered neckline, not squared. Fringe: ${first(c.fringe).toLowerCase()}.${p.growth === 'little' ? '' : ` Beard: cheeks ${b.cheeks}, jaw ${b.jaw}, chin ${b.chin}, neckline one to two fingers above the Adam's apple.`}`;
+  const diy = diyPlan(p, c, b);
   const copy = () => { navigator.clipboard?.writeText(script).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {}); };
 
   return (
@@ -230,6 +280,16 @@ export default function BarberCard() {
         <p className="text-[11px] text-cyan-100/80 bg-cyan-500/[0.07] rounded-lg px-2.5 py-2 mt-2 leading-relaxed">
           For the jawline: the neckline is the trick. A clean line one to two fingers above the Adam&apos;s apple, with the hair just above it faded shorter, draws a shadow exactly where the jaw should be — in person and in photos. Set it too high (on the jawbone) and it shrinks your jaw.
         </p>
+      </div>
+
+      <div className="rounded-xl border border-white/8 bg-black/25 p-3" data-testid="barber-diy">
+        <p className="text-[10px] font-black uppercase tracking-[0.15em] text-cyan-300/90">Do it yourself — Philips OneBlade</p>
+        <p className="text-xs text-gray-400 leading-relaxed mt-1">Built from your lengths above. The OneBlade 360&apos;s 5-in-1 comb clicks 1-5mm (the basic OneBlade has 1, 3 and 5mm combs); no comb is a near-shave.</p>
+        <ol className="mt-2 space-y-2">
+          {diy.map(([t, d]) => (
+            <li key={t}><p className="text-[13px] font-semibold text-gray-100">{t}</p><p className="text-xs text-gray-400 leading-relaxed">{d}</p></li>
+          ))}
+        </ol>
       </div>
 
       <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.05] p-3">
