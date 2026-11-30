@@ -8,25 +8,26 @@ import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus } from 'lucide-rea
  * estimated 1RM has not beaten its previous best in 3 sessions across 2+
  * weeks. Stored in gymforge_lifts, so it syncs.
  *
- * Rep ranges can change (the main lifts moved to heavy 3-5s). Sets logged
- * well above the current range — more than 2 reps over the top — are "old
- * range": they still show in the history, but the next target is converted
- * from their estimated max, and they do not count toward best/stall/gain, so
- * a switch to heavier, lower-rep sets never reads as getting weaker.
+ * Rep ranges can change (the main lifts moved to heavy 3-5s on 2026-11-30).
+ * A lift whose range changed carries `since`; sets logged before it — or any
+ * set more than 2 reps over the top of the range — are "old range": they stay
+ * in the history but do not count toward best/stall/gain, so a switch to
+ * heavier, lower-rep sets never reads as getting weaker. A set above the top
+ * of the range converts to the next target from its estimated max.
  */
 
 const K = 'gymforge_lifts';
 type Entry = { d: string; kg: number; reps: number };
 type Log = Record<string, Entry[]>;
-interface Lift { id: string; name: string; day: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal: [number, number] }
+interface Lift { id: string; name: string; day: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal: [number, number]; since?: string }
 
 export const LIFTS: Lift[] = [
   { id: 'incline', name: 'Incline DB press', day: 'Mon', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
-  { id: 'bench', name: 'Bench press', day: 'Mon', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6] },
+  { id: 'bench', name: 'Bench press', day: 'Mon', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6], since: '2026-11-30' },
   { id: 'dips', name: 'Weighted dips', day: 'Mon', lo: 8, hi: 10, step: 2.5, unit: 'kg added', bw: true, goal: [40, 8] },
-  { id: 'trap', name: 'Trap bar deadlift', day: 'Wed', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5] },
+  { id: 'trap', name: 'Trap bar deadlift', day: 'Wed', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5], since: '2026-11-30' },
   { id: 'bss', name: 'Bulgarian split squat', day: 'Wed', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [32, 8] },
-  { id: 'pullup', name: 'Weighted pull-up', day: 'Thu', lo: 3, hi: 5, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6] },
+  { id: 'pullup', name: 'Weighted pull-up', day: 'Thu', lo: 3, hi: 5, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6], since: '2026-11-30' },
   { id: 'row', name: 'Chest-supported row', day: 'Thu', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
   { id: 'curl', name: 'Incline DB curl', day: 'Thu', lo: 10, hi: 12, step: 1, unit: 'kg per hand', goal: [18, 10] },
   { id: 'pushpress', name: 'Push press', day: 'Fri', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [80, 5] },
@@ -64,17 +65,19 @@ function e1rm(l: Lift, e: Entry, bw: number) {
   return load * (1 + e.reps / 30);
 }
 
-/** A set logged more than 2 reps above the current range — from before the range changed. */
-export const oldRange = (l: Lift, e: Entry) => e.reps > l.hi + 2;
+/** A set from before this lift's rep range changed, or far above the current range. */
+export const oldRange = (l: Lift, e: Entry) => (!!l.since && e.d < l.since) || e.reps > l.hi + 2;
 
 export function nextTarget(l: Lift, last: Entry | undefined, bw: number): { kg: number; reps: number; up: boolean } | null {
   if (!last) return null;
-  if (oldRange(l, last)) {
-    // Convert the estimated max to the weight for the top of the new range, rounded down.
-    const load = e1rm(l, last, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0);
-    return { kg: Math.max(0, Math.floor(load / l.step) * l.step), reps: l.hi, up: false };
+  if (last.reps >= l.hi) {
+    // Top of the range → add the smallest jump. Well above it (an old, higher-rep set) → the weight its
+    // estimated max says you could do for the top of the range, rounded down, taken for the BOTTOM of
+    // the range so the set ends with reps in reserve. Never below the last weight.
+    const conv = Math.floor((e1rm(l, last, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0)) / l.step) * l.step;
+    const kg = Math.max(last.kg + l.step, conv);
+    return { kg, reps: l.lo, up: true };
   }
-  if (last.reps >= l.hi) return { kg: last.kg + l.step, reps: l.lo, up: true };
   if (last.reps < l.lo) return { kg: last.kg, reps: l.lo, up: false };
   return { kg: last.kg, reps: last.reps + 1, up: false };
 }
