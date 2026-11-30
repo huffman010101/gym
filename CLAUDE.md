@@ -130,8 +130,10 @@ punch press, Wed Cossack squat (replaced leg extension), Thu heavy farmer's carr
 Fri overhead slam + push press first + neck. Power work always goes first, 3-5 fast reps, full rest. Then ONE heavy strength lift a day,
 4 × 3-5, 3 min rest, 1-2 reps in reserve (never to failure): Mon bench (now before incline), Wed trap bar, Thu weighted
 pull-up, Fri push press. Everything after it stays 8-20 reps for size. LiftTracker's ranges match (push press was added);
-sets logged >2 reps above a lift's current range are "old range" (`oldRange`): the next target converts from their e1RM
-and they are excluded from best/stall/gain, so a range change never reads as getting weaker. The Push detail page also
+a lift whose range changed carries `since` (2026-11-30); sets before it, or >2 reps over the range, are "old range"
+(`oldRange`) and are excluded from best/stall/gain, so a range change never reads as getting weaker. A set above the
+range's top converts the next target from its e1RM (rounded down, at the BOTTOM of the range, never below last+step).
+When you change a lift's range again, update its `since`. The Push detail page also
 holds the Friday Shoulders & Arms session. Core is optional (not in the day cards). The plan was fixed for 8 weeks from
 2026-11-30 — do not reshuffle exercises before then unless the owner asks. The theory
 lives in Combat → Strength & Power (`/combat?tab=gym`); The Plan links there rather than repeating it.
@@ -229,7 +231,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v74`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v75`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
