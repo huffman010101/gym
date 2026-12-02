@@ -25,6 +25,7 @@ const GOALS: Goal[] = [
   { id: 'speed', label: 'Faster & explosive', dests: [
     { to: '/programs?tab=legs', label: 'Gym → Legs + Athletic', why: 'Jumps, sprints, trap bar' },
     { to: '/football?tab=speed', label: 'Football → Speed', why: 'Acceleration and change of direction' },
+    { to: '/combat?tab=manual', label: 'Combat → Every strike', why: 'Every punch and kick for power and speed, the guard, hook wrist pain' },
     { to: '/combat?tab=gym', label: 'Combat → Strength & Power', why: 'Rotational power for fighting' },
   ] },
   { id: 'ankle', label: 'Fix my ankle', dests: [

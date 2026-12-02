@@ -4,16 +4,17 @@ import { ArrowLeft, Shield, Swords, Hand, AlertTriangle, Target, Users, Zap, Che
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { STRIKING, COMBAT_POWER, STREET_ESCAPES } from '../data/docNotes';
+import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN } from '../data/strikeManual';
 import FightFocus from '../components/FightFocus';
 
-type Tab = 'focus' | 'fundamentals' | 'striking' | 'hips' | 'takedowns' | 'ground' | 'chokes' | 'drills' | 'strategy' | 'gym' | 'tough';
+type Tab = 'focus' | 'manual' | 'fundamentals' | 'striking' | 'hips' | 'takedowns' | 'ground' | 'chokes' | 'drills' | 'strategy' | 'gym' | 'tough';
 
 // Twelve pages in six tabs: a group with several pages shows a second pill
 // switch. ?tab= still takes the page id, so old links land exactly.
 type Group = 'focus' | 'stand' | 'grapple' | 'drills' | 'iq' | 'body';
 const GROUPS: { id: Group; label: string; subs: { id: Tab; label: string }[] }[] = [
   { id: 'focus', label: '★ This Session', subs: [{ id: 'focus', label: 'This Session' }] },
-  { id: 'stand', label: 'Striking', subs: [{ id: 'fundamentals', label: 'Stance & basics' }, { id: 'striking', label: 'Striking' }, { id: 'hips', label: 'Hips & power' }] },
+  { id: 'stand', label: 'Striking', subs: [{ id: 'manual', label: 'Every strike' }, { id: 'fundamentals', label: 'Stance & basics' }, { id: 'striking', label: 'Striking' }, { id: 'hips', label: 'Hips & power' }] },
   { id: 'grapple', label: 'Grappling', subs: [{ id: 'takedowns', label: 'Takedowns' }, { id: 'ground', label: 'Ground' }, { id: 'chokes', label: 'Submissions' }] },
   { id: 'drills', label: 'Drills', subs: [{ id: 'drills', label: 'Drills' }] },
   { id: 'iq', label: 'Fight IQ', subs: [{ id: 'strategy', label: 'Strategy' }] },
@@ -186,46 +187,13 @@ export default function Combat() {
                 { title: 'Move in steps, not jumps', desc: 'Push off the foot opposite your direction: going forward = push rear foot, lead foot steps first. Feet never come together.' },
               ]}
               keyDetail="Chin down + hands up is 80% of not getting knocked out. Film yourself shadowboxing — everyone drops their hands when they get tired without noticing." />
-            <Technique name="The Jab" tag="The most important punch in fighting"
-              steps={[
-                { title: 'Snap it straight from the guard', desc: 'No wind-up, no dropping the hand first. It leaves from your cheek and comes back to your cheek.' },
-                { title: 'Step with it', desc: 'Small lead-foot step as the jab lands adds range and power. Rotate the fist palm-down at full extension.' },
-                { title: 'Use it as a rangefinder', desc: 'The jab measures distance, blinds them, interrupts their rhythm and sets up everything else — the cross, the takedown, the low kick.' },
-              ]}
-              keyDetail="Double and triple the jab. One jab gets slipped; three jabs walks someone into the fence." />
-            <Technique name="The Cross (Rear Straight)" tag="Your power punch, thrown straight down the pipe"
-              steps={[
-                { title: 'Drive from the back foot', desc: 'Pivot your rear heel up and rotate it like stubbing out a cigarette — the power starts in the ground and travels up through the hip, not the arm.' },
-                { title: 'Rotate hip and shoulder together', desc: 'Rear hip and shoulder snap forward as one unit as the fist travels straight to the target. Arm-only crosses are slaps; hip-driven crosses are power.' },
-                { title: 'Non-throwing hand stays home', desc: 'Lead hand stays glued to your cheek while you throw — dropping it to "help" the punch is how the return jab/cross finds your chin.' },
-                { title: 'Snap back on the same line', desc: 'The fist returns the way it came, not looping wide. A punch that doesn\'t reset your guard immediately is an invitation.' },
-              ]}
-              keyDetail="Thrown right after a jab, the cross lands because the jab already occupied their guard and eyes — jab-cross is the single most reliable combo in boxing." />
-            <Technique name="The Hook" tag="The looping shot that ends fights"
-              steps={[
-                { title: 'Elbow at 90°, stay compact', desc: 'Bend the arm to roughly a right angle and keep it there through the whole punch — a straight, swinging hook telegraphs and loses power.' },
-                { title: 'Pivot the lead foot', desc: 'Rotate your lead heel outward as you throw, turning your whole hip and shoulder into the target. The rotation IS the power, not the arm swing.' },
-                { title: 'Level it to the body too', desc: 'A hook to the liver (their right side, your left hook) with the same mechanics dropped slightly lower ends fights faster than most head shots — and it\'s much harder for them to see coming.'},
-                { title: 'Chin down behind the shoulder', desc: 'As you rotate into a hook, tuck your chin behind your lead shoulder — this is what stops you eating a counter hook on the same beat.' },
-              ]}
-              keyDetail="Hooks work best off an angle change — step slightly off their centre line first, then hook, so it arrives from outside their vision." />
-            <Technique name="The Uppercut" tag="The close-range finisher, thrown up through the guard"
-              steps={[
-                { title: 'Drop the level slightly', desc: 'Bend your knees a touch to dip below the target line, then drive UP through your legs — the punch is powered by your legs extending, not your arm lifting.' },
-                { title: 'Short, tight arc', desc: 'The fist travels a short vertical line close to your own body, not a wide loop — a looping uppercut gets seen and countered from a mile away.' },
-                { title: 'Rotate the hip upward', desc: 'Same hip-drive principle as the cross and hook, just redirected vertically. Palm faces you at the start, rotates as it rises.' },
-                { title: 'Best at close range, in the pocket or clinch', desc: 'Uppercuts shine when an opponent is leaning forward or ducking to slip — exactly the position their chin drops into your punch\'s path.' },
-              ]}
-              keyDetail="The classic finishing combo: hook to draw the guard up and across, uppercut through the gap it leaves underneath." />
-            <Technique name="Kicks, Knees & Elbows" tag="For MMA / Muay Thai rulesets"
-              steps={[
-                { title: 'The low kick (round kick to the leg)', desc: 'Step slightly off-line with the lead foot, swing the rear leg through the target with the shin (not the foot/instep — that\'s how you break toes), hip fully rotating over. Repeated low kicks dead-leg an opponent\'s mobility within a few rounds.' },
-                { title: 'The teep (push kick)', desc: 'Snap the ball of your foot straight into their hip/stomach to create distance or stop their forward pressure — think of it as a kicking jab, not a power shot.' },
-                { title: 'Knees in the clinch', desc: 'From a collar tie or double-collar tie, drive your knee straight up into the thigh or body, pulling their head down onto it with your grip for extra impact. The clinch knee is one of the highest-damage exchanges in the sport.' },
-                { title: 'Elbows at close range', desc: 'Short, sharp elbow strikes (horizontal or downward) work inside punching range where fists have no room to wind up. Devastating for cuts, but check your ruleset — many gyms/competitions restrict elbows for sparring safety.' },
-                { title: 'Checking a kick', desc: 'Raise your shin/knee to meet an incoming low kick rather than absorbing it on soft tissue — a well-timed check often hurts the kicker more than the kickee.' },
-              ]}
-              keyDetail="Kicks committed from too close get caught and turned into takedowns — throw them at a range where you can retract before they close distance, or set them up behind hand combinations." />
+            <button onClick={() => setTab('manual')} className="w-full text-left bg-[#111] border border-red-500/30 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+              <span>
+                <span className="block text-sm font-bold text-red-300">Every punch and kick — for power and speed</span>
+                <span className="block text-[11px] text-gray-500 mt-0.5">Jab to head kick, step by step: the sequence, the power, the speed, the fault and the drill. Plus hook wrist pain and the knee-raise question.</span>
+              </span>
+              <ChevronDown size={16} className="text-red-300 -rotate-90 flex-shrink-0" />
+            </button>
             <Technique name="Defence: Blocking, Slipping, Frames" tag="Getting hit less is a skill you drill"
               steps={[
                 { title: 'Block', desc: 'Tight guard, forearms take the shot, eyes stay open on the target. Don\'t reach for punches — that opens the door.' },
@@ -397,6 +365,25 @@ export default function Combat() {
 
         {/* ============ STRATEGY ============ */}
         {/* ============ STRIKING — mechanics, defence, footwork, home sessions ============ */}
+        {tab === 'manual' && (
+          <div className="fade-up stagger space-y-3" data-testid="strike-manual">
+            <OneThing points={STRIKE_FIX} />
+            <Block title="Why the power is not there — most likely first" items={STRIKE_POWER_LEAKS} />
+            <Fold title="The guard — hands high and why they drop" tag="Rear hand on the cheek, elbows on the ribs, chin down" items={STRIKE_GUARD} />
+            <SectionTitle icon={Hand} title="Punches" sub="Orthodox stance (left foot forward). Southpaw: mirror everything." />
+            {PUNCHES.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
+            <Fold title="Hook hurting your wrist? The fix" tag="It is the wrist bending at impact — eight things that stop it" items={HOOK_WRIST} />
+            <SectionTitle icon={Zap} title="Kicks and knees" sub="The hip turns over; the leg just follows it." />
+            <Fold title="Lift the knee first? The answer, kick by kick" tag="No on the roundhouse; yes on the teep, knees and head kick" items={KNEE_QUESTION} />
+            {KICKS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
+            <SectionTitle icon={Target} title="Speed, the research, and putting it into class" />
+            <Fold title="How to get faster" tag="Relaxed, no telegraph, snap back, read the chest" items={SPEED} />
+            <Fold title="What the research says" tag="Power comes from the ground up — and relaxing makes you faster" items={RESEARCH} />
+            <Block title="Your 6-week plan to put it in" items={STRIKE_PLAN} />
+            <p className="text-[11px] text-gray-500 px-1">The gym side — throws, jumps and the heavy lifts that raise your power ceiling — is in Body → Strength &amp; Power and your Gym plan.</p>
+          </div>
+        )}
+
         {tab === 'striking' && (
           <div className="fade-up stagger space-y-3">
             <OneThing points={[
