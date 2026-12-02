@@ -180,7 +180,10 @@ hair with scissors" fold sits under it (home trims only; fades stay with the bar
 
 ### Combat
 
-Twelve pages in six tabs (same `GROUPS` pattern as Gym). The default tab is **★ This Session**
+Thirteen pages in six tabs (same `GROUPS` pattern as Gym). Striking opens on **Every strike** (`?tab=manual`, data in
+`src/data/strikeManual.ts`): power leaks, the guard, every punch and kick (sequence/power/speed/fault/drill), the
+knee-raise answer per kick, hook wrist pain, speed, cited research, a 6-week plan. Stance & basics links there instead of
+repeating the punches and kicks. The default tab is **★ This Session**
 (`FightFocus.tsx`): a 17-step kickboxing progression, one focus per class. Rating "nailed it" advances,
 anything else repeats; the log is `gymforge_fight_log`. Tuesday's session on Command links to it.
 
@@ -245,7 +248,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v79`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v80`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
