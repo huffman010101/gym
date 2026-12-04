@@ -509,6 +509,48 @@ export default function Programs() {
               ['7. Nights out and fatigue on lifting days', 'Drinking the night before a session costs you reps, and a hangover costs you the session. Keep nights out away from the night before legs (Tuesday) and heavy bench (Sunday). Friday after training or Saturday are the ones that fit.'],
             ]} />
 
+            <Block title="Rock hard when you tense — what your mate actually has" items={[
+              ['It is three things', 'Muscle size, low body fat, and the skill of contracting hard. "Hard" muscle is a big muscle with a thin layer over it, squeezed fully. You can train all three.'],
+              ['1. More muscle — the biggest part', 'At 6ft 4 your limbs are long, so the same muscle is spread over more length and looks flatter. You need more total mass than a shorter mate to look as full — that is what the lean bulk and the sets below are for.'],
+              ['2. Leaner', 'Fat sits between the skin and the muscle and softens it to the touch. Around 12-14% is where flexed muscle feels and looks hard. Bulk now, then a short mini-cut makes it show (see the lean bulk notes below).'],
+              ['3. The skill of squeezing', 'Contracting a muscle fully is a learned skill. Lifters who look rock-hard when they flex have practised it. Two ways: squeeze the target muscle hard for a second at the top of every size rep, and flex the muscle you just trained for 10-20 seconds after the set.'],
+              ['Does squeezing during reps build muscle?', 'Yes — on size and isolation lifts. In a study where lifters were told to "squeeze the muscle", biceps grew roughly twice as much as when they just focused on moving the weight. It did not help the legs, and it has no place on the heavy 3-5s or the power work: there you think about moving the bar fast.'],
+              ['The stretch matters even more', 'Recent studies favour training a muscle at its long, stretched position: overhead triceps extensions grew the triceps more than pushdowns did, for example. That is why your plan has incline curls and overhead extensions. Lower slowly (2-3 seconds), and pause for a beat at the stretch.'],
+              ['Flexing practice', '5 minutes a few times a week in a mirror: flex each muscle as hard as you can for 10 seconds. It builds the mind-muscle connection that makes the squeeze work in the gym, and it is what makes muscle look and feel hard when you tense. One small study even found hard no-load flexing grew muscle in beginners — a bonus, not a replacement for lifting.'],
+              ['The honest bit', 'Your mate may simply have trained longer or have different genetics. Compare yourself with your own photos every 4 weeks, not with him.'],
+            ]} />
+
+            <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-testid="weekly-sets">
+              <div className="px-4 py-3 border-b border-white/8">
+                <p className="font-black text-orange-300 text-sm">Your sets per muscle, per week</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">Hard sets straight from the plan. Muscle growth keeps rising with sets up to roughly 10-20 a week, so this is where your size comes from.</p>
+              </div>
+              <div className="divide-y divide-white/5">
+                {[
+                  ['Chest', '10', 'Bench 4 · incline 3 · dips 3'],
+                  ['Back', '8 + carries', 'Weighted pull-ups 4 · rows 4'],
+                  ['Side delts', '7 + presses', 'Lateral raises 3 Mon · 4 Fri'],
+                  ['Front delts', '7 + all pressing', 'Push press 4 · seated press 3'],
+                  ['Rear delts', '6', 'Face pulls 3 · rear delt fly 3'],
+                  ['Biceps', '6 + all pulling', 'Incline curl 3 · preacher 3'],
+                  ['Triceps', '6 + all pressing', 'Pushdown 3 · overhead extension 3'],
+                  ['Quads & glutes', '9 + kickboxing', 'Trap bar 4 · split squat 3 · Cossack 2'],
+                  ['Hamstrings', '2 + trap bar', 'Nordics 2'],
+                ].map(([m, n, from]) => (
+                  <div key={m} className="px-4 py-2 flex items-baseline gap-3">
+                    <span className="text-[13px] font-semibold text-gray-200 w-28 flex-shrink-0">{m}</span>
+                    <span className="text-[12px] font-bold text-orange-300 w-28 flex-shrink-0">{n}</span>
+                    <span className="text-[11px] text-gray-500">{from}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-orange-200/80 leading-relaxed px-4 py-2.5 bg-orange-500/5">
+                The catch: if you do 2 sets of everything, every number above roughly halves — most muscles drop to 3-5 hard sets
+                a week, which is maintenance territory, not growth. Do the sets written in the plan, take the LAST set of each size
+                exercise to failure, and stop the others 1-2 reps short. That alone is the biggest change you can make.
+              </p>
+            </div>
+
 
             <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-testid="day-calories">
               <div className="px-4 py-3 border-b border-white/8">
@@ -947,6 +989,14 @@ export default function Programs() {
               ['Rest properly', '2-3 min on heavy compounds and all power work, 60-90s on isolation. Cutting rest to feel worked costs you load, and load is what drives growth.'],
               ['Keep legs away from kickboxing', 'Legs + Speed on Wednesday is the day after kickboxing, never the day before. If kickboxing moves, legs moves with it.'],
               ['Deload every 6-8 weeks', 'One week at roughly 60% of normal volume, keeping intensity — on the heavy lifts, 2 sets of 3 at the usual weight. Not optional. This is when your body catches up and the next block goes better.'],
+            ]} />
+            <Block title="Every size rep — how to make it count" items={[
+              ['Lower it slowly', '2-3 seconds down on every size exercise. The lowering, under control, is where much of the growth stimulus is.'],
+              ['Pause in the stretch', 'A one-second pause at the bottom of curls, extensions, presses and rows — the stretched position grows muscle best.'],
+              ['Squeeze at the top', 'On isolation lifts and rows, squeeze the target muscle hard for a second. Think about the muscle, not the weight.'],
+              ['The plan\'s sets, last one to failure', '3-4 sets as written. The first ones stop 1-2 reps short; the last set goes to failure. Two sets total is half the plan.'],
+              ['Not on heavy or power work', 'Bench, trap bar, weighted pull-ups and push press: move the bar fast and stop 1-2 reps short. Throws and jumps: pure speed. No squeezing, no failure there.'],
+              ['Flex after the set', '10-20 seconds of hard flexing of the muscle you just trained. Free, and it teaches you to contract fully.'],
             ]} />
             <Block title="How to adjust it" items={[
               ['If you are always sore or run down', 'Drop one set from every exercise for a week before changing anything else. Four lifting days plus kickboxing is already a full week.'],

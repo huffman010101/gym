@@ -137,7 +137,10 @@ from best/stall/gain, so a range change never reads as getting weaker. When you 
 `advise()` turns the last session's working sets (those at its heaviest weight) into a plain "next session" verdict:
 set 1 at the top + every set in range → add weight (an old higher-rep set converts from its e1RM, at the BOTTOM of the
 range, never below last+step); otherwise same weight +1 rep; two sessions under the range at one weight → drop 10%.
-The owner usually trains 2 sets to failure: the tracker defaults to 2 set rows and endorses failure on size lifts only. The Push detail page also
+The owner used to train 2 sets to failure; the tracker now defaults to the plan's sets (`planSets`: 4 heavy, else 3 unless
+`sets` says) and endorses failure on the LAST size set only. Lean Bulk has "Rock hard when you tense" (size + leanness +
+contraction skill; squeeze/stretch research) and a weekly-sets-per-muscle table — update that table if day-card sets change.
+How to run it has "Every size rep" (tempo, stretch pause, squeeze, last set to failure, none of that on heavy/power work). The Push detail page also
 holds the Friday Shoulders & Arms session. Core is optional (not in the day cards). The plan was fixed for 8 weeks from
 2026-11-30 — do not reshuffle exercises before then unless the owner asks. The theory
 lives in Combat → Strength & Power (`/combat?tab=gym`); The Plan links there rather than repeating it.
@@ -248,7 +251,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v80`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v81`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
