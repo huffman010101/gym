@@ -111,25 +111,30 @@ Vite + React 18 + TypeScript SPA, **HashRouter** (required for GitHub Pages), Ta
 
 ### Gym is one section — condensed (2026-12-04, at the owner's request: "too much info")
 
-`/programs` (titled **Gym**) has FOUR tabs (`GROUPS` in Programs.tsx; ~250 lines, down from ~1,000):
+`/programs` (titled **Gym**) has FOUR tabs (`GROUPS` in Programs.tsx; page + session data ≈ a third of the old ~1,000 lines):
 **★ Plan** (the cycle + four session cards + "How to run it"), **Track** (`bulk`: LiftTracker, BulkCheck, "the bulk in
 six lines", sets-per-muscle line · `physique`), **Food** (`meals` BulkMealPlan · `food` FoodLog · `ai` Plan, all
 `embedded`) and **Daily routine** (`posture`). Old ids `push/pull/legs/core/rules/recovery` alias to `plan`, `mobility` to
 `posture` (`ALIAS` in resolveTab). Old routes `/plan`, `/food`, `/physique` are `<Navigate>` redirects to `?tab=ai|food|physique`.
-The AI workout and meals are cached in `gymforge_ai_workout` / `gymforge_ai_meals` and only regenerate on the Rebuild
-buttons or a retaken quiz — do not reintroduce generate-on-mount. **Keep it condensed: every rule stated once, each
+Embedded in Gym, the AI page (Food → Calories (AI)) shows only the calorie/macro targets and AI meals — its own AI
+workout, the Training customise block and workout generation are hidden, because the fixed plan is the training. The AI
+meals are cached in `gymforge_ai_meals` and only regenerate on Rebuild or a retaken quiz — do not reintroduce generate-on-mount. **Keep it condensed: every rule stated once, each
 session exists once (no separate detail pages), new detail goes behind a tap — not a new section.**
 
 **The cycle** (`src/lib/cycle.ts`): Push → Pull → Shoulders & Arms → Legs → repeat, in the owner's order. `nextSession()`
 reads the most recent session logged in `gymforge_lifts` (`LIFT_SESSION` maps lift ids → sessions) and returns the next;
-legs at most once in 7 days and never the day before kickboxing (Tue), otherwise skip to Push; nothing logged → the
+upper days rotate Push → Pull → Shoulders from the last upper session; legs is OWED once a Shoulders session is logged after
+the last legs, and is then next on the first allowed day (7+ days since the last legs, not the day before kickboxing, Tue) —
+so a missed legs day comes back rather than losing its turn. With today already logged the rules are judged for tomorrow,
+and the Plan keeps today's card highlighted ("today") rather than calling it done. Nothing logged → the
 default week Mon Push · Tue kickboxing · Wed Pull · Thu Shoulders · Fri Legs · Sat optional bag rounds/catch-up · Sun
 rest (2 days between Push and Shoulders, as the owner asked). `todaysSession()` in whoop.ts uses it for TODAY (Jarvis,
 WHOOP panel, accountability bot); future days in the DailyPlan strip show the default week. LiftTracker labels lifts by
 session and its "Next session" targets follow `nextSession()`. The meal plan's `WEEK` training labels follow the default week.
 The owner has NO weekend football (said 2026-11-30) — do not plan around a match.
 
-**Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `RULES`): exercises unchanged from the 2026-11-30 plan. Power
+**Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `RULES`): exercises unchanged from the 2026-11-30 plan, which is
+fixed for 8 weeks (until late January 2027) — do not swap exercises before then unless the owner asks. Power
 work first (Push shot-put throw + landmine punch press; Pull explosive pull-up + heavy carry + neck; Shoulders overhead
 slam + neck; Legs jumps + sprints + Cossack + ankle finisher). ONE `heavy` lift each: bench, weighted pull-up, push press,
 trap bar — 4 × 3-5, 3 min, 1-2 reps in reserve, never to failure. Size work: the written sets, slow lowering, stretch
@@ -258,7 +263,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v82`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v83`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

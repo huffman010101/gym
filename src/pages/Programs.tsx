@@ -61,14 +61,14 @@ function ExRow({ e, i }: { e: Ex; i: number }) {
   );
 }
 
-function SessionCard({ s, isNext }: { s: Session; isNext: boolean }) {
+function SessionCard({ s, isNext, today }: { s: Session; isNext: boolean; today?: boolean }) {
   const [open, setOpen] = useState(isNext);
   return (
     <div className={`bg-[#111] border rounded-2xl overflow-hidden ${isNext ? 'border-orange-400/45' : 'border-white/8'}`} data-session={s.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
         <span className="min-w-0">
           <span className="block font-black text-gray-100">
-            {s.name}{isNext && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-orange-300 bg-orange-500/15 rounded-full px-2 py-0.5 align-middle">next</span>}
+            {s.name}{isNext && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-orange-300 bg-orange-500/15 rounded-full px-2 py-0.5 align-middle">{today ? 'today' : 'next'}</span>}
           </span>
           <span className="block text-[11px] text-gray-500 mt-0.5">{s.focus}</span>
         </span>
@@ -162,12 +162,13 @@ export default function Programs() {
                 Sat bag rounds or catch-up (optional) · Sun rest.
               </p>
               <p className="text-[13px] text-orange-100 mt-2.5 bg-black/25 rounded-lg px-3 py-2" data-testid="next-up">
-                <span className="font-bold">{next.doneToday ? `${SESSION_NAME[next.doneToday]} done today. Next time: ` : 'Next: '}{SESSION_NAME[next.sess]}</span>
+                <span className="font-bold">{next.doneToday ? `Today: ${SESSION_NAME[next.doneToday]} (logging)` : `Next: ${SESSION_NAME[next.sess]}`}</span>
+                {next.doneToday && <span className="block text-[12px] text-orange-200/80">Next time: {SESSION_NAME[next.sess]}</span>}
                 <span className="block text-[11px] text-gray-400 mt-0.5">{next.why}</span>
               </p>
             </div>
 
-            {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === next.sess} />)}
+            {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === (next.doneToday ?? next.sess)} today={!!next.doneToday} />)}
 
             <Lines title="How to run it" items={RULES} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">

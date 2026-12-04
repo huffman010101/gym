@@ -297,7 +297,7 @@ export default function LiftTracker() {
       </div>
       {todays.length > 0 && (
         <div className="rounded-xl border border-orange-400/30 bg-orange-500/[0.06] px-3 py-2.5" data-testid="today-targets">
-          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-300/90 mb-1">{next.doneToday ? 'Done today' : 'Next session'} · {SESSION_NAME[upNext]}</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-300/90 mb-1">{next.doneToday ? 'Today' : 'Next session'} · {SESSION_NAME[upNext]}</p>
           {todays.map(l => {
             const a = advise(l, sortedOf(l.id), bw);
             return (
