@@ -12,7 +12,7 @@ export const LOOKS_TIERS: Tier[] = [
       ['Body fat at 10-14%', 'The single biggest face changer. The jaw, cheekbones and eyes appear as the fat layer comes off — nothing else on this list competes.', 'Body & Habits · Gym'],
       ['A haircut chosen for your face', 'The fastest visible upgrade, kept fresh every 3-4 weeks. The scan names your face shape and cuts.', 'Scan · Face, Hair & Style'],
       ['Clear, even skin', 'Cleanser, moisturiser and SPF every day; one active at night. Clear skin reads as health and youth before anything else.', 'Skin'],
-      ['Posture', 'Forward head and rounded shoulders make you look shorter, weaker and give you a weaker jawline in every photo. Ten minutes a day fixes it.', 'Gym → Posture'],
+      ['Posture', 'Forward head and rounded shoulders make you look shorter, weaker and give you a weaker jawline in every photo. Ten minutes a day fixes it.', 'Gym → Daily routine'],
       ['Sleep', '7.5-9 hours. Short sleep shows within a day as puffiness, dark circles and dull skin, and people rate it as less attractive.', 'Mind → Morning & Night'],
     ],
   },

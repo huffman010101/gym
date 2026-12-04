@@ -1,5 +1,5 @@
 /*
- * Gym → Lean Bulk → Meal plan. 3,400 kcal lean bulk for 6ft 4 / 86kg,
+ * Gym → Food → Meal plan. 3,400 kcal lean bulk for 6ft 4 / 86kg,
  * built from UK label values per 100g (raw/dry unless stated). Macros were
  * calculated from those values; UK labels count fibre at 2 kcal/g, so
  * P×4 + C×4 + F×9 sits slightly under the stated kcal (all within 5%).
@@ -144,9 +144,9 @@ export const SHAKES: PlanItem[] = [
 export const WEEK: { day: string; training: string; ids: string[] }[] = [
   { day: 'Mon', training: 'Push', ids: ['B1', 'L3', 'D1', 'S5', 'S6', 'S7'] },
   { day: 'Tue', training: 'Kickboxing', ids: ['B3', 'L3', 'D2', 'S1', 'S5', 'S6'] },
-  { day: 'Wed', training: 'Legs', ids: ['B1', 'L3', 'D6', 'S5', 'S6', 'S7'] },
-  { day: 'Thu', training: 'Pull', ids: ['B1', 'L5', 'D1', 'S5', 'S6', 'S7'] },
-  { day: 'Fri', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D3', 'S3', 'S5', 'S6'] },
+  { day: 'Wed', training: 'Pull', ids: ['B1', 'L3', 'D6', 'S5', 'S6', 'S7'] },
+  { day: 'Thu', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D1', 'S5', 'S6', 'S7'] },
+  { day: 'Fri', training: 'Legs', ids: ['B1', 'L5', 'D3', 'S3', 'S5', 'S6'] },
   { day: 'Sat', training: 'Conditioning or rest', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
   { day: 'Sun', training: 'Rest', ids: ['B1', 'L6', 'D5', 'S3', 'S5', 'S6'] },
 ];

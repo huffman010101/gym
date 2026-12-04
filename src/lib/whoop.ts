@@ -1,3 +1,4 @@
+import { nextSession, localDay, DEFAULT_WEEK, SESSION_NAME } from './cycle';
 /*
  * WHOOP data, the honest way for a static app: WHOOP's API needs a registered
  * developer app, a client secret and a server-side token exchange, none of
@@ -134,22 +135,22 @@ export async function importWhoopFile(file: File): Promise<number> {
 
 export interface TodaySession { title: string; to: string; detail: string }
 
+/**
+ * Today: Tuesday is kickboxing, Sunday rest, Saturday optional bag rounds (or a catch-up);
+ * any other day is the next session in the gym cycle (src/lib/cycle.ts). Future days in
+ * the week strip show the default week, since the cycle depends on what actually gets done.
+ */
 export function todaysSession(zone: Zone | null, date = new Date()): TodaySession {
   const dow = date.getDay(); // 0 Sun
-  const plan: Record<number, { title: string; to: string }> = {
-    1: { title: 'Push', to: '/programs?tab=push' },
-    2: { title: 'Kickboxing', to: '/combat' },
-    3: { title: 'Legs + Speed', to: '/programs?tab=legs' },
-    4: { title: 'Pull', to: '/programs?tab=pull' },
-    5: { title: 'Shoulders & Arms', to: '/programs?tab=plan' },
-    6: { title: 'Fight conditioning (optional)', to: '/programs?tab=plan' },
-  };
-  const p = plan[dow];
-  if (!p) {
-    return dow === 0
-      ? { title: 'Rest day', to: '/programs?tab=recovery', detail: 'Full rest. Walk, eat, sleep. Growth happens today.' }
-      : { title: 'Rest + ankle work', to: '/programs?tab=plan', detail: 'Five minutes of the ankle finisher, a walk, and mobility.' };
-  }
+  const isToday = localDay(date) === localDay();
+  const next = isToday ? nextSession(date) : null;
+  if (dow === 2) return { title: 'Kickboxing', to: '/combat', detail: 'No lifting today. Eat a proper carb meal 2-3 hours before and protein after.' };
+  if (dow === 0) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Full rest. Walk, eat, sleep, and the daily routine. Growth happens today.' };
+  if (dow === 6) return { title: 'Bag rounds (optional)', to: '/programs?tab=plan', detail: next ? `6 × 3-min heavy-bag rounds — or catch up: ${SESSION_NAME[next.sess]} is next.` : '6 × 3-min heavy-bag rounds, or catch up a missed session.' };
+  if (next?.doneToday) return { title: `${SESSION_NAME[next.doneToday]} done`, to: '/programs?tab=plan', detail: `Done for today. Next time: ${SESSION_NAME[next.sess]}.` };
+  const sess = next ? next.sess : DEFAULT_WEEK[dow];
+  if (!sess) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Rest, walk, and the daily routine.' };
+  const p = { title: SESSION_NAME[sess], to: '/programs?tab=plan' };
   if (zone === 'red') return { ...p, title: `${p.title} → swap for recovery`, detail: 'Red recovery. Mobility, zone 2 or a walk instead. Protect tomorrow; the session moves, it does not disappear.' };
   if (zone === 'yellow') return { ...p, detail: 'Yellow. Train as planned but leave two reps in the tank and skip any max efforts.' };
   if (zone === 'green') return { ...p, detail: 'Green. Push the top sets today — this is the day to beat the logbook.' };

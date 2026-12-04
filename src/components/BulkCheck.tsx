@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Scale, Trash2 } from 'lucide-react';
 
 /*
- * Gym → Lean Bulk: quick morning weigh-ins (gymforge_weighins, synced) plus
+ * Gym → Track: quick morning weigh-ins (gymforge_weighins, synced) plus
  * any weights logged in Physique. Fits a line through the last 28 days and
  * turns the slope into one instruction: eat more, hold, or eat less. Also
  * reads waist from Physique, because a fast-rising waist is what softens the

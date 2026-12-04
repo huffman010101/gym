@@ -142,7 +142,7 @@ export default function Padel() {
               ['Shoulder load is the thing to watch', 'Overheads in padel plus pressing in the gym plus any Muay Thai adds up on the same joint. Keep the face pulls and rear delt work in — that is what keeps this sustainable.'],
               ['Pick a priority per block', 'Trying to improve maximally at both at once splits your focus. Six weeks with football as the priority, then six with padel, beats permanently half-committing to each.'],
             ]} />
-            <Fold title="What padel needs from the gym" tag="The qualities — the lifting itself is in Gym → The Plan" items={[
+            <Fold title="What padel needs from the gym" tag="The qualities — the lifting itself is in Gym → ★ Plan" items={[
               ['Lateral quickness over straight-line speed', 'A small court is side-to-side and split-steps, not long sprints. Lateral bounds with a held landing, and side shuffles, matter more here than top speed.'],
               ['Rotational power for the smash and bandeja', 'The med ball rotational throws already in your gym plan are the exact pattern — hips leading, shoulders following.'],
               ['Shoulder health is the non-negotiable', 'Overheads are repetitive overhead load. Band external rotations and face pulls 2-3×/week. Face pulls are already on your Pull day; the external rotations are the padel-specific addition.'],

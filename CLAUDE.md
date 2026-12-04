@@ -109,41 +109,48 @@ Vite + React 18 + TypeScript SPA, **HashRouter** (required for GitHub Pages), Ta
   `DailyAffirmation` sits above that: one line a day from `DAILY_AFFIRMATIONS` (myNotes.ts), logged in
   `gymforge_affirm_log`.
 
-### Gym is one section
+### Gym is one section — condensed (2026-12-04, at the owner's request: "too much info")
 
-`/programs` (titled **Gym**) holds everything gym: the fixed plan, `Lean Bulk` (`LiftTracker` —
-double progression and stall detection in `gymforge_lifts`; `BulkCheck` — weigh-ins in
-`gymforge_weighins` merged with Physique weights, 28-day slope → eat more / hold / eat less), and the
-`AI Plan`, `Food Log` and `Physique` tabs. Those three pages render inside Gym with `embedded`; their old
-routes (`/plan`, `/food`, `/physique`) are `<Navigate>` redirects, so link to `/programs?tab=ai|food|physique`.
-The AI workout and meals are cached in `gymforge_ai_workout` / `gymforge_ai_meals` and only regenerate on
-the Rebuild buttons or a retaken quiz (which clears them) — do not reintroduce generate-on-mount.
-`TabBar` scrolls the active tab into view. Gym's 13 pages are grouped into 7 tabs (`GROUPS` in
-Programs.tsx; groups with several pages show a second pill switch) — `?tab=` still takes the page id.
-The plan is the owner's own split: Mon Push, Tue kickboxing (no lifting), Wed Legs + Speed (the only leg
-day — the day after kickboxing, never the day before), Thu Pull, Fri Shoulders & Arms (the "Hemsworth"
-day), Sat optional fight conditioning (30 min intervals or bag rounds) that doubles as the catch-up day, Sun rest.
-The owner has NO weekend football (said 2026-11-30) — do not plan around a Saturday match. `todaysSession()` in whoop.ts and the `day` on each LiftTracker lift mirror
-it, so change all three together. Mobility and posture are ONE daily routine on the `posture` page
-(`?tab=mobility` aliases to it); the lifting days keep their own two-move posture finishers on top.
-Fight power is built into the lifting days, not a separate session: Mon rotational med ball shot-put + landmine
-punch press, Wed Cossack squat (replaced leg extension), Thu heavy farmer's carry (replaced hammer curl) + neck,
-Fri overhead slam + push press first + neck. Power work always goes first, 3-5 fast reps, full rest. Then ONE heavy strength lift a day,
-4 × 3-5, 3 min rest, 1-2 reps in reserve (never to failure): Mon bench (now before incline), Wed trap bar, Thu weighted
-pull-up, Fri push press. Everything after it stays 8-20 reps for size. LiftTracker's ranges match (push press was added);
-a lift whose range changed carries `since` (2026-11-30); sets before it are "old range" (`oldRange`) and are excluded
-from best/stall/gain, so a range change never reads as getting weaker. When you change a lift's range again, update its
-`since`. Each entry logs every set (`sets`, optional — older entries only have kg/reps, which stay as the best set);
-`advise()` turns the last session's working sets (those at its heaviest weight) into a plain "next session" verdict:
-set 1 at the top + every set in range → add weight (an old higher-rep set converts from its e1RM, at the BOTTOM of the
-range, never below last+step); otherwise same weight +1 rep; two sessions under the range at one weight → drop 10%.
-The owner used to train 2 sets to failure; the tracker now defaults to the plan's sets (`planSets`: 4 heavy, else 3 unless
-`sets` says) and endorses failure on the LAST size set only. Lean Bulk has "Rock hard when you tense" (size + leanness +
-contraction skill; squeeze/stretch research) and a weekly-sets-per-muscle table — update that table if day-card sets change.
-How to run it has "Every size rep" (tempo, stretch pause, squeeze, last set to failure, none of that on heavy/power work). The Push detail page also
-holds the Friday Shoulders & Arms session. Core is optional (not in the day cards). The plan was fixed for 8 weeks from
-2026-11-30 — do not reshuffle exercises before then unless the owner asks. The theory
-lives in Combat → Strength & Power (`/combat?tab=gym`); The Plan links there rather than repeating it.
+`/programs` (titled **Gym**) has FOUR tabs (`GROUPS` in Programs.tsx; ~250 lines, down from ~1,000):
+**★ Plan** (the cycle + four session cards + "How to run it"), **Track** (`bulk`: LiftTracker, BulkCheck, "the bulk in
+six lines", sets-per-muscle line · `physique`), **Food** (`meals` BulkMealPlan · `food` FoodLog · `ai` Plan, all
+`embedded`) and **Daily routine** (`posture`). Old ids `push/pull/legs/core/rules/recovery` alias to `plan`, `mobility` to
+`posture` (`ALIAS` in resolveTab). Old routes `/plan`, `/food`, `/physique` are `<Navigate>` redirects to `?tab=ai|food|physique`.
+The AI workout and meals are cached in `gymforge_ai_workout` / `gymforge_ai_meals` and only regenerate on the Rebuild
+buttons or a retaken quiz — do not reintroduce generate-on-mount. **Keep it condensed: every rule stated once, each
+session exists once (no separate detail pages), new detail goes behind a tap — not a new section.**
+
+**The cycle** (`src/lib/cycle.ts`): Push → Pull → Shoulders & Arms → Legs → repeat, in the owner's order. `nextSession()`
+reads the most recent session logged in `gymforge_lifts` (`LIFT_SESSION` maps lift ids → sessions) and returns the next;
+legs at most once in 7 days and never the day before kickboxing (Tue), otherwise skip to Push; nothing logged → the
+default week Mon Push · Tue kickboxing · Wed Pull · Thu Shoulders · Fri Legs · Sat optional bag rounds/catch-up · Sun
+rest (2 days between Push and Shoulders, as the owner asked). `todaysSession()` in whoop.ts uses it for TODAY (Jarvis,
+WHOOP panel, accountability bot); future days in the DailyPlan strip show the default week. LiftTracker labels lifts by
+session and its "Next session" targets follow `nextSession()`. The meal plan's `WEEK` training labels follow the default week.
+The owner has NO weekend football (said 2026-11-30) — do not plan around a match.
+
+**Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `RULES`): exercises unchanged from the 2026-11-30 plan. Power
+work first (Push shot-put throw + landmine punch press; Pull explosive pull-up + heavy carry + neck; Shoulders overhead
+slam + neck; Legs jumps + sprints + Cossack + ankle finisher). ONE `heavy` lift each: bench, weighted pull-up, push press,
+trap bar — 4 × 3-5, 3 min, 1-2 reps in reserve, never to failure. Size work: the written sets, slow lowering, stretch
+pause, squeeze, LAST set to failure. The per-day posture finishers were dropped (the Daily routine covers them). Keep
+LiftTracker ranges and the Track sets-per-muscle line in step with `SESSIONS`.
+
+**LiftTracker** (`gymforge_lifts`): double progression + stall detection. A lift whose range changed carries `since`
+(2026-11-30); sets before it are "old range" (`oldRange`) and excluded from best/stall/gain. When you change a lift's range,
+update its `since`. Each entry logs every set (`sets`, optional; kg/reps stay as the best set). `advise()` turns the last
+session's working sets into a "next session" verdict: set 1 at the top + every set in range → add weight (old higher-rep
+sets convert from e1RM, at the BOTTOM of the range, never below last+step); otherwise same weight +1 rep; two sessions under
+the range at one weight → drop 10%. Rows default to the plan's sets (`planSets`: 4 heavy, else 3 unless `sets`). Lift ids
+are permanent — history is keyed on them.
+
+Cut in the condense (do not re-add as sections; the owner can ask for any back): the fight-power and strength cards, the
+weekday day cards, the separate Push/Pull/Legs/Core/Recovery/Rules pages and their notes and folds (back definition,
+weighted pull-up progression, back protection, weak-ankle ramp, Copenhagen guide, Pallof progression, lower-ab pooch,
+visible abs, recovery blocks), Lean Bulk's long blocks (timeline, lock-in, stalled list, rock-hard explainer, weekly-sets
+table, day-calories table, clubbing, lean-bulk setup, jawline — each now one line in Track), and the posture folds
+(hands-behind-back, wall test, chin-tuck progression, leaning forward, posture and the face). The theory behind fight
+power lives in Combat → Strength & Power (`/combat?tab=gym`).
 
 ### Look, measures and the meal plan
 
@@ -251,7 +258,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v81`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v82`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

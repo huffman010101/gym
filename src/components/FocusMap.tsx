@@ -14,23 +14,22 @@ interface Goal { id: string; label: string; dests: Dest[] }
 
 const GOALS: Goal[] = [
   { id: 'size', label: 'Bigger & stronger', dests: [
-    { to: '/programs?tab=plan', label: 'Gym → The Plan', why: 'Push, Pull, Legs, Shoulders around kickboxing — one heavy 3-5 rep lift a day for strength. Start here, every week.' },
+    { to: '/programs?tab=plan', label: 'Gym → ★ Plan', why: 'The cycle: Push → Pull → Shoulders & Arms → Legs, legs once a week. It shows what is next.' },
     { to: '/looksmax?tab=diet', label: 'Aura → Diet', why: 'Swappable meal plan with full recipes' },
-    { to: '/programs?tab=bulk', label: 'Gym → Lean Bulk', why: 'The Hemsworth build: lift standards, weigh-ins, keeping your jawline' },
-    { to: '/programs?tab=meals', label: 'Gym → Meal plan', why: '3,400 kcal lean bulk: recipes and shopping list' },
-    { to: '/programs?tab=ai', label: 'Gym → AI Plan', why: 'Your calorie number' },
-    { to: '/programs?tab=food', label: 'Gym → Fuel Log', why: 'Hit the protein number' },
-    { to: '/programs?tab=physique', label: 'Gym → Physique', why: 'Measurements and progress photos' },
+    { to: '/programs?tab=bulk', label: 'Gym → Track', why: 'Lift tracker, weigh-ins and the bulk in six lines' },
+    { to: '/programs?tab=meals', label: 'Gym → Food → Meal plan', why: '3,400 kcal lean bulk: recipes and shopping list' },
+    { to: '/programs?tab=ai', label: 'Gym → Food → Calories (AI)', why: 'Your calorie number' },
+    { to: '/programs?tab=food', label: 'Gym → Food → Fuel log', why: 'Hit the protein number' },
+    { to: '/programs?tab=physique', label: 'Gym → Track → Physique', why: 'Measurements and progress photos' },
   ] },
   { id: 'speed', label: 'Faster & explosive', dests: [
-    { to: '/programs?tab=legs', label: 'Gym → Legs + Athletic', why: 'Jumps, sprints, trap bar' },
+    { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Legs', why: 'Jumps, sprints, trap bar' },
     { to: '/football?tab=speed', label: 'Football → Speed', why: 'Acceleration and change of direction' },
     { to: '/combat?tab=manual', label: 'Combat → Every strike', why: 'Every punch and kick for power and speed, the guard, hook wrist pain' },
     { to: '/combat?tab=gym', label: 'Combat → Strength & Power', why: 'Rotational power for fighting' },
   ] },
   { id: 'ankle', label: 'Fix my ankle', dests: [
-    { to: '/programs?tab=plan', label: 'Gym → The Plan', why: 'The ankle finisher after every session' },
-    { to: '/programs?tab=legs', label: 'Gym → Legs + Athletic', why: 'Starting legs with a weak ankle' },
+    { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Legs', why: 'The ankle finisher, end of leg day' },
     { to: '/programs?tab=posture', label: 'Gym → Daily routine', why: 'Ankle and hip range, every day' },
     { to: '/football?tab=warmup', label: 'Football → Warm-Up', why: 'Your ankle on match day' },
   ] },
