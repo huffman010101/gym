@@ -1,0 +1,193 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Info, Plus, Minus, X, Timer } from 'lucide-react';
+import { SESSIONS, plannedReps, type Ex } from '../data/gymPlan';
+import { SESSION_NAME } from '../lib/cycle';
+import { LIFTS, advise, latestBodyweight } from './LiftTracker';
+import { previousSets, mmss, type ActiveWorkout, type DoneSet } from '../lib/workouts';
+
+/*
+ * Gym → ★ Plan → Start workout. One table per exercise — SET · PREVIOUS · KG · REPS · ✓ —
+ * pre-filled with last time and the tracker's target. Ticking a set starts the rest timer
+ * (3 min on heavy lifts). Everything is saved as you go (gymforge_workout_active), so
+ * leaving the page or refreshing loses nothing. Finish → Programs saves it via finishWorkout().
+ */
+
+const fmt = (n?: number) => (n === undefined ? '' : Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
+const prevText = (e: Ex, s?: DoneSet) => !s ? '—' : e.log === 'kg' ? `${fmt(s.kg)} × ${fmt(s.reps)}` : e.log === 'reps' ? `${fmt(s.reps)}` : '✓';
+const lowerReps = (e: Ex) => { const m = plannedReps(e).match(/^\d+/); return m ? m[0] : ''; };
+
+function Rest({ w, update }: { w: ActiveWorkout; update: (w: ActiveWorkout) => void }) {
+  const left = w.restEnd ? Math.ceil((w.restEnd - Date.now()) / 1000) : -999;
+  const buzzed = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (w.restEnd && left <= 0 && buzzed.current !== w.restEnd) {
+      buzzed.current = w.restEnd;
+      try { navigator.vibrate?.([200, 100, 200]); } catch { /* not supported */ }
+    }
+  }, [left, w.restEnd]);
+  if (!w.restEnd || left < -4) return null;
+  const done = left <= 0;
+  const pct = w.restFor ? Math.max(0, Math.min(100, (left / w.restFor) * 100)) : 0;
+  const shift = (s: number) => update({ ...w, restEnd: (w.restEnd ?? Date.now()) + s * 1000, restFor: Math.max(1, (w.restFor ?? 0) + s) });
+  return (
+    <div className="fixed left-0 right-0 bottom-24 z-50 px-4 pointer-events-none" data-testid="rest-timer">
+      <div className={`max-w-2xl mx-auto pointer-events-auto rounded-2xl border shadow-2xl overflow-hidden ${done ? 'bg-emerald-950/95 border-emerald-400/50' : 'bg-[#121417]/95 border-orange-400/40'} backdrop-blur`}>
+        <div className="h-1 bg-white/5"><div className="h-full bg-orange-400 transition-all duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
+        <div className="flex items-center gap-2 px-3 py-2">
+          <Timer size={16} className={done ? 'text-emerald-300' : 'text-orange-300'} />
+          <span className={`font-hud text-xl font-bold tabular-nums flex-1 ${done ? 'text-emerald-200' : 'text-white'}`}>{done ? 'Go — next set' : mmss(left)}</span>
+          {!done && <>
+            <button onClick={() => shift(-15)} className="px-2.5 py-1.5 rounded-lg border border-white/10 text-xs text-gray-300">−15</button>
+            <button onClick={() => shift(15)} className="px-2.5 py-1.5 rounded-lg border border-white/10 text-xs text-gray-300">+15</button>
+          </>}
+          <button onClick={() => update({ ...w, restEnd: undefined, restFor: undefined })} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-gray-100">{done ? 'OK' : 'Skip'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinimise }: {
+  w: ActiveWorkout; update: (w: ActiveWorkout) => void; onFinish: () => void; onDiscard: () => void; onMinimise: () => void;
+}) {
+  const session = SESSIONS.find(s => s.id === w.sess)!;
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, []);
+  const [howOpen, setHowOpen] = useState<string | null>(null);
+  const [missing, setMissing] = useState<string | null>(null);
+
+  // Keep the screen awake while training, where the browser allows it.
+  useEffect(() => {
+    let lock: { release: () => Promise<void> } | null = null;
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
+    nav.wakeLock?.request('screen').then(l => { lock = l; }).catch(() => {});
+    return () => { lock?.release().catch(() => {}); };
+  }, []);
+
+  // Last time's sets, and the tracker's target for the tracked lifts — worked out once per workout.
+  const bw = latestBodyweight() ?? 80;
+  const info = useMemo(() => {
+    const out: Record<string, { prev: DoneSet[]; target?: { kg: number; reps: number; dir: string } }> = {};
+    let lifts: Record<string, { d: string; kg: number; reps: number }[]> = {};
+    try { lifts = JSON.parse(localStorage.getItem('gymforge_lifts') || '{}'); } catch { /* ignore */ }
+    for (const e of session.exercises) {
+      const lift = LIFTS.find(l => l.id === e.id);
+      const a = lift ? advise(lift, [...(lifts[e.id] ?? [])].sort((x, y) => y.d.localeCompare(x.d)), bw) : null;
+      out[e.id] = { prev: previousSets(e.id), target: a ? { kg: a.kg, reps: a.reps, dir: a.dir } : undefined };
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w.sess, w.start]);
+
+  const exOf = (id: string) => session.exercises.find(e => e.id === id)!;
+  const fill = (e: Ex, i: number) => {
+    const { prev, target } = info[e.id] ?? { prev: [] };
+    const p = prev[i] ?? prev[prev.length - 1];
+    return {
+      kg: target ? fmt(target.kg) : fmt(p?.kg),
+      reps: target ? String(target.reps) : p?.reps !== undefined ? fmt(p.reps) : lowerReps(e),
+    };
+  };
+
+  const setEx = (exId: string, fn: (sets: ActiveWorkout['ex'][number]['sets']) => ActiveWorkout['ex'][number]['sets'], extra: Partial<ActiveWorkout> = {}) =>
+    update({ ...w, ...extra, ex: w.ex.map(x => (x.id === exId ? { ...x, sets: fn(x.sets) } : x)) });
+
+  const toggle = (exId: string, i: number) => {
+    const e = exOf(exId);
+    const cur = w.ex.find(x => x.id === exId)!.sets[i];
+    if (cur.done) { setEx(exId, s => s.map((x, j) => (j === i ? { ...x, done: false } : x))); return; }
+    const f = fill(e, i);
+    const kg = cur.kg || f.kg;
+    const reps = cur.reps || f.reps;
+    if ((e.log === 'kg' && (kg === '' || reps === '')) || (e.log === 'reps' && reps === '')) { setMissing(`${exId}:${i}`); return; }
+    setMissing(null);
+    const rest = e.rest > 0 ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : {};
+    setEx(exId, s => s.map((x, j) => (j === i ? { kg: e.log === 'kg' ? kg : '', reps: e.log === 'tick' ? '' : reps, done: true } : x)), rest);
+  };
+
+  const elapsed = Math.floor((Date.now() - w.start) / 1000);
+  const doneSets = w.ex.reduce((t, x) => t + x.sets.filter(s => s.done).length, 0);
+  const totalSets = w.ex.reduce((t, x) => t + x.sets.length, 0);
+  const input = 'w-full min-w-0 bg-black/40 border rounded-lg px-1.5 py-1.5 text-base text-center text-gray-100 outline-none focus:border-orange-400/60 tabular-nums';
+
+  return (
+    <div className="space-y-3 pb-28" data-testid="workout">
+      <div className="sticky top-0 z-30 -mx-5 px-5 py-2.5 bg-[#06080b]/95 backdrop-blur border-b border-white/8 flex items-center gap-3">
+        <div className="flex-1 min-w-0">
+          <p className="font-black text-white truncate">{SESSION_NAME[w.sess]}</p>
+          <p className="text-[11px] text-gray-500 tabular-nums">{mmss(elapsed)} · {doneSets}/{totalSets} sets</p>
+        </div>
+        <button onClick={onMinimise} className="text-[11px] text-gray-400 px-2 py-1.5">Hide</button>
+        <button onClick={onFinish} className="rounded-xl px-4 py-2 text-sm font-black bg-emerald-500 text-black" data-testid="finish">Finish</button>
+      </div>
+
+      {w.ex.map(x => {
+        const e = exOf(x.id);
+        if (!e) return null;
+        const { prev, target } = info[e.id] ?? { prev: [] };
+        const cols = e.log === 'kg' ? 'grid-cols-[1.6rem_1fr_4.2rem_3.6rem_2.4rem]' : e.log === 'reps' ? 'grid-cols-[1.6rem_1fr_3.6rem_2.4rem]' : 'grid-cols-[1.6rem_1fr_2.4rem]';
+        const allDone = x.sets.every(s => s.done);
+        return (
+          <div key={x.id} className={`bg-[#111] border rounded-2xl overflow-hidden ${allDone ? 'border-emerald-500/30' : 'border-white/8'}`} data-ex={x.id}>
+            <div className="px-3 pt-3 pb-1.5">
+              <div className="flex items-start gap-2">
+                <p className="flex-1 min-w-0 font-bold text-[15px] text-orange-200">
+                  {e.name}
+                  {e.heavy && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/90 bg-red-500/10 rounded px-1 py-0.5 align-middle">heavy</span>}
+                </p>
+                <button onClick={() => setHowOpen(howOpen === e.id ? null : e.id)} aria-label="How" className="text-gray-500 p-0.5"><Info size={15} /></button>
+              </div>
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                {e.sets}{e.rest ? ` · rest ${mmss(e.rest)}` : ''}
+                {target && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.reps}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
+                {e.heavy && ' · stop 1-2 reps short'}
+              </p>
+              {howOpen === e.id && <p className="text-xs text-gray-400 leading-relaxed mt-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">{e.how}</p>}
+            </div>
+            <div className={`grid ${cols} gap-1.5 px-3 pb-1 text-[10px] font-black uppercase tracking-wider text-gray-600`}>
+              <span>Set</span><span>Previous</span>
+              {e.log === 'kg' && <span className="text-center">{['dips', 'pullup'].includes(e.id) ? '+kg' : 'kg'}</span>}
+              {e.log !== 'tick' && <span className="text-center">{e.unit === 'm' ? 'm' : 'reps'}</span>}
+              <span />
+            </div>
+            {x.sets.map((s, i) => {
+              const f = fill(e, i);
+              const miss = missing === `${x.id}:${i}`;
+              return (
+                <div key={i} className={`grid ${cols} gap-1.5 items-center px-3 py-1 ${s.done ? 'bg-emerald-500/[0.09]' : ''}`} data-set={i}>
+                  <span className="text-xs font-black text-gray-400">{i + 1}</span>
+                  <span className="text-xs text-gray-500 truncate tabular-nums">{e.log === 'tick' ? (i === 0 ? e.sets : '') : prevText(e, prev[i])}</span>
+                  {e.log === 'kg' && (
+                    <input inputMode="decimal" value={s.kg} placeholder={f.kg} aria-label={`${e.name} set ${i + 1} kg`}
+                      onChange={ev => setEx(x.id, ss => ss.map((y, j) => (j === i ? { ...y, kg: ev.target.value } : y)))}
+                      className={`${input} ${miss ? 'border-red-400/70' : 'border-white/10'}`} />
+                  )}
+                  {e.log !== 'tick' && (
+                    <input inputMode="numeric" value={s.reps} placeholder={f.reps} aria-label={`${e.name} set ${i + 1} reps`}
+                      onChange={ev => setEx(x.id, ss => ss.map((y, j) => (j === i ? { ...y, reps: ev.target.value } : y)))}
+                      className={`${input} ${miss ? 'border-red-400/70' : 'border-white/10'}`} />
+                  )}
+                  <button onClick={() => toggle(x.id, i)} aria-label={`Set ${i + 1} done`} aria-pressed={s.done}
+                    className={`h-9 rounded-lg flex items-center justify-center border ${s.done ? 'bg-emerald-500 border-emerald-400 text-black' : 'bg-white/5 border-white/10 text-gray-500'}`}>
+                    <Check size={16} strokeWidth={3} />
+                  </button>
+                </div>
+              );
+            })}
+            <div className="flex gap-2 px-3 pt-1.5 pb-3">
+              <button onClick={() => setEx(x.id, ss => [...ss, { kg: ss[ss.length - 1]?.kg ?? '', reps: '', done: false }])}
+                className="flex-1 rounded-lg py-1.5 text-[11px] font-semibold bg-white/5 text-gray-300 inline-flex items-center justify-center gap-1"><Plus size={12} /> Add set</button>
+              {x.sets.length > 1 && !x.sets[x.sets.length - 1].done && (
+                <button onClick={() => setEx(x.id, ss => ss.slice(0, -1))} aria-label="Remove last set" className="rounded-lg px-3 py-1.5 text-[11px] bg-white/5 text-gray-500"><Minus size={12} /></button>
+              )}
+            </div>
+          </div>
+        );
+      })}
+
+      <button onClick={onDiscard} className="w-full rounded-xl py-2.5 text-xs font-semibold border border-red-500/30 text-red-300 inline-flex items-center justify-center gap-1.5"><X size={13} /> Discard workout</button>
+      <p className="text-[11px] text-gray-600 text-center">Empty boxes use the grey numbers when you tick. Saved as you go.</p>
+      <Rest w={w} update={update} />
+    </div>
+  );
+}

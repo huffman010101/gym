@@ -29,7 +29,7 @@ export const localDay = (d = new Date()) =>
 const daysBetween = (a: string, b: string) =>
   Math.round((new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 86400000);
 
-/** Logged sessions, newest first: one per date, the session most of that day's lifts belong to. */
+/** Logged sessions, newest first: one per date — the finished workout's session, else the one most of that day's lifts belong to. */
 export function loggedSessions(): { d: string; sess: Sess }[] {
   let log: Record<string, { d: string }[]> = {};
   try { log = JSON.parse(localStorage.getItem('gymforge_lifts') || '{}'); } catch { /* ignore */ }
@@ -43,9 +43,14 @@ export function loggedSessions(): { d: string; sess: Sess }[] {
       day[s] = (day[s] ?? 0) + 1;
     }
   }
-  return Object.entries(byDay)
-    .map(([d, counts]) => ({ d, sess: (Object.entries(counts) as [Sess, number][]).sort((a, b) => b[1] - a[1])[0][0] }))
-    .sort((a, b) => b.d.localeCompare(a.d));
+  const out: Record<string, Sess> = {};
+  for (const [d, counts] of Object.entries(byDay)) out[d] = (Object.entries(counts) as [Sess, number][]).sort((a, b) => b[1] - a[1])[0][0];
+  // A finished workout names its session outright, so it wins over the per-lift guess for that day.
+  try {
+    const ws = JSON.parse(localStorage.getItem('gymforge_workouts') || '[]') as { d: string; sess: Sess }[];
+    for (const w of ws) if (w?.d && CYCLE.includes(w.sess)) out[w.d] = w.sess;
+  } catch { /* ignore */ }
+  return Object.entries(out).map(([d, sess]) => ({ d, sess })).sort((a, b) => b.d.localeCompare(a.d));
 }
 
 export interface Next { sess: Sess; doneToday?: Sess; why: string }
