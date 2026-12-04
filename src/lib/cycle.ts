@@ -50,6 +50,15 @@ export function loggedSessions(): { d: string; sess: Sess }[] {
 
 export interface Next { sess: Sess; doneToday?: Sess; why: string }
 
+const UPPER: Sess[] = ['push', 'pull', 'shoulders'];
+
+/**
+ * The session to do next (after today's, if one is already logged today).
+ * Upper days rotate Push → Pull → Shoulders from the last upper session. Legs is
+ * "owed" once a Shoulders session has been logged since the last legs day; it is
+ * then next on the first allowed day — 7+ days after the last legs, and not the
+ * day before kickboxing — so a missed legs day comes back instead of losing its turn.
+ */
 export function nextSession(now = new Date()): Next {
   const today = localDay(now);
   const dow = now.getDay();
@@ -62,15 +71,20 @@ export function nextSession(now = new Date()): Next {
     }
     return { sess: 'push', why: 'Nothing logged yet.' };
   }
-  const last = hist[0];
-  const doneToday = last.d === today ? last.sess : undefined;
-  let sess = CYCLE[(CYCLE.indexOf(last.sess) + 1) % CYCLE.length];
-  let why = `Last time: ${SESSION_NAME[last.sess]}${doneToday ? ' (today)' : ''}.`;
-  if (sess === 'legs') {
-    const legs = hist.find(h => h.sess === 'legs');
-    const ago = legs ? daysBetween(legs.d, today) : Infinity;
-    if (ago < 7) { sess = 'push'; why = `Legs was ${ago} day${ago === 1 ? '' : 's'} ago — once a week, so straight to Push.`; }
-    else if (!doneToday && dow === (KICKBOXING_DOW + 6) % 7) { sess = 'push'; why = 'Legs is due, but never the day before kickboxing — Push today, legs next time.'; }
+  const doneToday = hist[0].d === today ? hist[0].sess : undefined;
+  const lastLegs = hist.find(h => h.sess === 'legs');
+  const lastUpper = hist.find(h => h.sess !== 'legs');
+  const upperNext = lastUpper ? UPPER[(UPPER.indexOf(lastUpper.sess) + 1) % UPPER.length] : 'push';
+  const owed = hist.some(h => h.sess === 'shoulders' && (!lastLegs || h.d > lastLegs.d));
+  // Already trained today → judge the rules for tomorrow, the earliest the next session can happen.
+  const shift = doneToday ? 1 : 0;
+  const ago = lastLegs ? daysBetween(lastLegs.d, today) + shift : Infinity;
+  const nextDow = (dow + shift) % 7;
+  const label = doneToday ? `Logged today: ${SESSION_NAME[doneToday]}.` : `Last time: ${SESSION_NAME[hist[0].sess]}.`;
+  if (owed && doneToday !== 'legs') {
+    if (ago < 7) return { sess: upperNext, doneToday, why: `${label} Legs was ${ago} day${ago === 1 ? '' : 's'} ago — once a week, so ${SESSION_NAME[upperNext]} first.` };
+    if (nextDow === (KICKBOXING_DOW + 6) % 7) return { sess: upperNext, doneToday, why: `${label} Legs is due, but never the day before kickboxing — ${SESSION_NAME[upperNext]} today, legs next time.` };
+    return { sess: 'legs', doneToday, why: `${label} Legs is due${lastLegs ? ` (last one ${ago} days ago)` : ''}.` };
   }
-  return { sess, doneToday, why };
+  return { sess: upperNext, doneToday, why: label };
 }

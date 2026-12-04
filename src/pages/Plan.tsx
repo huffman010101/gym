@@ -158,9 +158,9 @@ function ListInput({ items, onChange, placeholder }: { items: string[]; onChange
   );
 }
 
-function Customise({ q, set, rebuildWorkout, rebuildMeals, busy }: {
+function Customise({ q, set, rebuildWorkout, rebuildMeals, busy, training = true }: {
   q: Record<string, unknown>; set: (patch: Record<string, unknown>) => void;
-  rebuildWorkout: () => void; rebuildMeals: () => void; busy: boolean;
+  rebuildWorkout: () => void; rebuildMeals: () => void; busy: boolean; training?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const arr = (k: string) => (Array.isArray(q[k]) ? (q[k] as string[]) : []);
@@ -178,7 +178,7 @@ function Customise({ q, set, rebuildWorkout, rebuildMeals, busy }: {
       </button>
       {open && (
         <div className="px-5 pb-5 space-y-5">
-          <div className="space-y-4">
+          {training && <div className="space-y-4">
             <p className="font-hud text-[12px] font-bold uppercase tracking-[0.2em] text-orange-300">Training</p>
             <div><p className={lbl}>Days a week</p><Pills options={[2, 3, 4, 5, 6]} value={Number(q.daysPerWeek)} onPick={v => set({ daysPerWeek: v })} /></div>
             <div><p className={lbl}>Split</p><Pills options={SPLITS} value={String(q.split || 'auto')} onPick={v => set({ split: v })} /></div>
@@ -187,8 +187,8 @@ function Customise({ q, set, rebuildWorkout, rebuildMeals, busy }: {
             <div><p className={lbl}>Extra focus</p><Pills multi options={FOCUS} value={arr('focusAreas')} onPick={v => toggle('focusAreas', v)} /></div>
             <div><p className={lbl}>Exercises to leave out</p><ListInput items={arr('excludedExercises')} onChange={v => set({ excludedExercises: v })} placeholder="e.g. Barbell back squat" /></div>
             <button onClick={rebuildWorkout} disabled={busy} className="w-full rounded-xl py-2.5 text-sm font-bold bg-orange-500 hover:bg-orange-600 disabled:opacity-40">Rebuild workout</button>
-          </div>
-          <div className="space-y-4 pt-4 border-t border-white/5">
+          </div>}
+          <div className={`space-y-4 ${training ? 'pt-4 border-t border-white/5' : ''}`}>
             <p className="font-hud text-[12px] font-bold uppercase tracking-[0.2em] text-orange-300">Food</p>
             <div><p className={lbl}>Meals a day</p><Pills options={[2, 3, 4, 5, 6]} value={Number(q.mealsPerDay)} onPick={v => set({ mealsPerDay: v })} /></div>
             <div><p className={lbl}>Cuisines you like</p><Pills multi options={CUISINES} value={arr('cuisines')} onPick={v => toggle('cuisines', v)} /></div>
@@ -246,7 +246,8 @@ export default function Plan({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     if (!quiz || !macros || started.current) return;
     started.current = true;
-    if (!workout) fetchWorkout(quiz);
+    // Inside Gym the training comes from the fixed plan, so no AI workout is generated there.
+    if (!workout && !embedded) fetchWorkout(quiz);
     if (!meals.length) fetchMeals(quiz, macros);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quiz]);
@@ -370,7 +371,7 @@ export default function Plan({ embedded = false }: { embedded?: boolean }) {
       <div className={embedded ? 'space-y-10' : 'max-w-3xl mx-auto px-5 py-8 space-y-10'}>
 
         <Customise q={quiz} set={updateQuiz} busy={loadW || loadM}
-          rebuildWorkout={() => fetchWorkout(quiz)} rebuildMeals={() => macros && fetchMeals(quiz, macros)} />
+          rebuildWorkout={() => fetchWorkout(quiz)} rebuildMeals={() => macros && fetchMeals(quiz, macros)} training={!embedded} />
 
         {macros && (
           <section>
@@ -386,7 +387,7 @@ export default function Plan({ embedded = false }: { embedded?: boolean }) {
           </section>
         )}
 
-        <section>
+        {!embedded && <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-black">Workout Plan</h2>
             <button onClick={() => fetchWorkout(quiz)} disabled={loadW}
@@ -426,7 +427,7 @@ export default function Plan({ embedded = false }: { embedded?: boolean }) {
               {workout.weeklyNotes && <p className="text-xs text-gray-600 mt-4 text-center">{workout.weeklyNotes}</p>}
             </div>
           )}
-        </section>
+        </section>}
 
         <section>
           <div className="flex items-center justify-between mb-1">

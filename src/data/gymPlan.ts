@@ -60,4 +60,5 @@ export const RULES: [string, string][] = [
   ['Log it', 'Every working set in Track. It tells you next session\'s weight, and it keeps the cycle in order.'],
   ['Deload every 6-8 weeks', 'One week with half the sets at the same weights.'],
   ['Stuck?', 'Check the weigh-ins in Track first: not gaining means eat more. Then sleep (8 hours). Then the programme.'],
+  ['Stick with it', 'These exercises stay the same until late January. Change the weights, not the plan — switching programmes is a common reason lifts stall.'],
 ];
