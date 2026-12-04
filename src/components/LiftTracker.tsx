@@ -23,7 +23,7 @@ const K = 'gymforge_lifts';
 type Set = { kg: number; reps: number };
 type Entry = { d: string; kg: number; reps: number; sets?: Set[] };
 type Log = Record<string, Entry[]>;
-interface Lift { id: string; name: string; day: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string }
+interface Lift { id: string; name: string; day: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; sets?: number }
 
 export const LIFTS: Lift[] = [
   { id: 'bench', name: 'Bench press', day: 'Mon', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6], since: '2026-11-30' },
@@ -32,11 +32,11 @@ export const LIFTS: Lift[] = [
   { id: 'trap', name: 'Trap bar deadlift', day: 'Wed', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5], since: '2026-11-30' },
   { id: 'bss', name: 'Bulgarian split squat', day: 'Wed', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [32, 8] },
   { id: 'pullup', name: 'Weighted pull-up', day: 'Thu', lo: 3, hi: 5, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6], since: '2026-11-30' },
-  { id: 'row', name: 'Chest-supported row', day: 'Thu', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
+  { id: 'row', name: 'Chest-supported row', day: 'Thu', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8], sets: 4 },
   { id: 'curl', name: 'Incline DB curl', day: 'Thu', lo: 10, hi: 12, step: 1, unit: 'kg per hand', goal: [18, 10] },
   { id: 'pushpress', name: 'Push press', day: 'Fri', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [80, 5] },
   { id: 'ohp', name: 'Seated DB shoulder press', day: 'Fri', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [34, 8] },
-  { id: 'lateral', name: 'Lateral raise', day: 'Fri', lo: 12, hi: 20, step: 1, unit: 'kg per hand' },
+  { id: 'lateral', name: 'Lateral raise', day: 'Fri', lo: 12, hi: 20, step: 1, unit: 'kg per hand', sets: 4 },
   { id: 'ohtri', name: 'Overhead triceps extension', day: 'Fri', lo: 10, hi: 12, step: 2.5, unit: 'kg (cable)' },
 ];
 
@@ -48,6 +48,9 @@ const today = () => {
 const daysBetween = (a: string, b: string) => Math.round((new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 86400000);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''));
 const heavy = (l: Lift) => l.hi <= 5;
+/** Sets the plan prescribes: 4 on the heavy lifts, otherwise 3 unless the lift says. */
+const planSets = (l: Lift) => l.sets ?? (heavy(l) ? 4 : 3);
+const blankRows = (l: Lift) => Array.from({ length: planSets(l) }, () => ({ kg: '', reps: '' }));
 
 /** Latest bodyweight from quick weigh-ins, Physique, or the quiz — for dips and pull-ups. */
 export function latestBodyweight(): number | null {
@@ -155,7 +158,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
   const last = sorted[0];
   const a = advise(l, sorted, bw);
   const status = liftStatus(l, hist, bw);
-  const [rows, setRows] = useState<{ kg: string; reps: string }[]>([{ kg: '', reps: '' }, { kg: '', reps: '' }]);
+  const [rows, setRows] = useState<{ kg: string; reps: string }[]>(() => blankRows(l));
   // Best, gain and goal compare only sets in the current range (see oldRange).
   const cur = sorted.filter(e => !oldRange(l, e));
   const first = cur[cur.length - 1];
@@ -180,7 +183,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
     if (!sets.length) return;
     const best = sets.reduce((b, s) => (e1rm(l, s, bw) > e1rm(l, b, bw) ? s : b));
     onAdd({ d: today(), kg: best.kg, reps: best.reps, sets });
-    setRows([{ kg: '', reps: '' }, { kg: '', reps: '' }]);
+    setRows(blankRows(l));
   };
   const input = 'w-full bg-black/40 border border-white/10 rounded-lg px-2.5 py-2 text-sm text-gray-100 outline-none focus:border-orange-400/50';
 
@@ -210,7 +213,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
             {l.lo}-{l.hi} reps · {l.unit}.{' '}
             {heavy(l)
               ? 'Heavy lift: stop each set with 1-2 reps left — failure on a heavy bench or trap bar is where people get hurt. 3 min rest.'
-              : 'Size lift: 2 hard sets to failure works well here — log both.'}
+              : `Size lift: the plan's ${planSets(l)} sets — lower slowly, squeeze at the top, last set to failure. Two sets total is half the plan.`}
           </p>
           {l.goal && (
             <div>
