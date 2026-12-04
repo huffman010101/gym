@@ -113,7 +113,7 @@ Vite + React 18 + TypeScript SPA, **HashRouter** (required for GitHub Pages), Ta
 
 `/programs` (titled **Gym**) has FOUR tabs (`GROUPS` in Programs.tsx; page + session data ≈ a third of the old ~1,000 lines):
 **★ Plan** (the cycle + four session cards + "How to run it"), **Track** (`bulk`: LiftTracker, BulkCheck, "the bulk in
-six lines", sets-per-muscle line · `physique`), **Food** (`meals` BulkMealPlan · `food` FoodLog · `ai` Plan, all
+six lines", sets-per-muscle line · `history` WorkoutHistory · `physique`), **Food** (`meals` BulkMealPlan · `food` FoodLog · `ai` Plan, all
 `embedded`) and **Daily routine** (`posture`). Old ids `push/pull/legs/core/rules/recovery` alias to `plan`, `mobility` to
 `posture` (`ALIAS` in resolveTab). Old routes `/plan`, `/food`, `/physique` are `<Navigate>` redirects to `?tab=ai|food|physique`.
 Embedded in Gym, the AI page (Food → Calories (AI)) shows only the calorie/macro targets and AI meals — its own AI
@@ -140,6 +140,19 @@ slam + neck; Legs jumps + sprints + Cossack + ankle finisher). ONE `heavy` lift 
 trap bar — 4 × 3-5, 3 min, 1-2 reps in reserve, never to failure. Size work: the written sets, slow lowering, stretch
 pause, squeeze, LAST set to failure. The per-day posture finishers were dropped (the Daily routine covers them). Keep
 LiftTracker ranges and the Track sets-per-muscle line in step with `SESSIONS`.
+
+**Workout mode** (gym-log style, in GymForge's own look — no copied branding): each session card has **Start**, which
+opens `WorkoutSession.tsx` in place of the Plan: per exercise a SET · PREVIOUS · KG · REPS · ✓ table (`log` in gymPlan.ts:
+`kg` / `reps` / `tick`; `+kg` header on dips and pull-ups), pre-filled grey with the tracker's `advise()` target for
+tracked lifts, else last time (`previousSets`). Ticking an empty row uses the grey numbers; a kg row with nothing to fill is
+flagged red, not saved. Ticking starts the rest timer (`rest` per exercise: 3:00 on heavy lifts), with ±15s/Skip and a
+vibration at zero; a screen wake lock is requested. The in-progress workout is `gymforge_workout_active`, saved on every
+change (survives refresh; Hide → a Resume banner). Finish (`finishWorkout` in `src/lib/workouts.ts`) saves done sets only to
+`gymforge_workouts` (newest first, cap 200) with new bests (Epley, bodyweight added on dips/pull-ups), writes tracked lifts
+into `gymforge_lifts` as that day's entry, and shows a summary. Track → **History** lists finished workouts. Finished
+workouts name their session in `loggedSessions()`, so they drive the cycle; once one is finished today the Plan points at
+the next session. No notifications — vibration only. Exercise ids in gymPlan.ts are permanent (history is keyed on them);
+the tracked ones match LiftTracker ids, Push's lateral raise is `lateral_push` so it stays out of the tracker.
 
 **LiftTracker** (`gymforge_lifts`): double progression + stall detection. A lift whose range changed carries `since`
 (2026-11-30); sets before it are "old range" (`oldRange`) and excluded from best/stall/gain. When you change a lift's range,
@@ -263,7 +276,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v83`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v84`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
