@@ -154,7 +154,7 @@ export const HOOK_WRIST: [string, string][] = [
   ['5. Make a real fist at impact', 'Relaxed hand until the last moment, then squeeze — fingers rolled tight, thumb across the middle of the index and middle fingers, never tucked inside.'],
   ['6. Wraps', '4.5m (180-inch) wraps: three or four loops round the wrist first, then the knuckles, then crosses between the fingers, finishing on the wrist. The wrist support is the point.'],
   ['7. Gloves', '16oz for bag work and sparring at your size. 10-12oz gloves on a heavy bag are a wrist injury waiting to happen.'],
-  ['8. Build the wrist', 'Wrist curls and reverse curls 2 × 20 light, twice a week, plus farmer\'s carries (already on Thursday). Knuckle push-ups on a mat, starting with 5.'],
+  ['8. Build the wrist', 'Wrist curls and reverse curls 2 × 20 light, twice a week, plus farmer\'s carries (already on Pull day). Knuckle push-ups on a mat, starting with 5.'],
   ['When to see someone', 'Pain on the thumb side of the wrist, in the hollow at the base of the thumb, after a hard punch or a fall needs an X-ray — a scaphoid fracture is easy to miss and heals badly if ignored. Pain lasting over two weeks, swelling, or a weak grip: GP or physio. Rest it from hooks meanwhile.'],
 ];
 

@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { LIFT_SESSION, SESSION_SHORT, SESSION_NAME, nextSession } from '../lib/cycle';
 import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus, ArrowUp, ArrowDown, Minus } from 'lucide-react';
 
 /*
- * Gym → Lean Bulk: log every working set of each main lift (weight × reps per
+ * Gym → Track: log every working set of each main lift (weight × reps per
  * set) and get a plain verdict for next session — add weight, same weight and
  * beat a rep, or drop it. Double progression: set 1 hits the top of the rep
  * range and every set stays in the range → add the smallest jump. Flags a lift
@@ -23,24 +24,23 @@ const K = 'gymforge_lifts';
 type Set = { kg: number; reps: number };
 type Entry = { d: string; kg: number; reps: number; sets?: Set[] };
 type Log = Record<string, Entry[]>;
-interface Lift { id: string; name: string; day: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; sets?: number }
+interface Lift { id: string; name: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; sets?: number }
 
 export const LIFTS: Lift[] = [
-  { id: 'bench', name: 'Bench press', day: 'Mon', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6], since: '2026-11-30' },
-  { id: 'incline', name: 'Incline DB press', day: 'Mon', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
-  { id: 'dips', name: 'Weighted dips', day: 'Mon', lo: 8, hi: 10, step: 2.5, unit: 'kg added', bw: true, goal: [40, 8] },
-  { id: 'trap', name: 'Trap bar deadlift', day: 'Wed', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5], since: '2026-11-30' },
-  { id: 'bss', name: 'Bulgarian split squat', day: 'Wed', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [32, 8] },
-  { id: 'pullup', name: 'Weighted pull-up', day: 'Thu', lo: 3, hi: 5, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6], since: '2026-11-30' },
-  { id: 'row', name: 'Chest-supported row', day: 'Thu', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8], sets: 4 },
-  { id: 'curl', name: 'Incline DB curl', day: 'Thu', lo: 10, hi: 12, step: 1, unit: 'kg per hand', goal: [18, 10] },
-  { id: 'pushpress', name: 'Push press', day: 'Fri', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [80, 5] },
-  { id: 'ohp', name: 'Seated DB shoulder press', day: 'Fri', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [34, 8] },
-  { id: 'lateral', name: 'Lateral raise', day: 'Fri', lo: 12, hi: 20, step: 1, unit: 'kg per hand', sets: 4 },
-  { id: 'ohtri', name: 'Overhead triceps extension', day: 'Fri', lo: 10, hi: 12, step: 2.5, unit: 'kg (cable)' },
+  { id: 'bench', name: 'Bench press', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6], since: '2026-11-30' },
+  { id: 'incline', name: 'Incline DB press', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
+  { id: 'dips', name: 'Weighted dips', lo: 8, hi: 10, step: 2.5, unit: 'kg added', bw: true, goal: [40, 8] },
+  { id: 'trap', name: 'Trap bar deadlift', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5], since: '2026-11-30' },
+  { id: 'bss', name: 'Bulgarian split squat', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [32, 8] },
+  { id: 'pullup', name: 'Weighted pull-up', lo: 3, hi: 5, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6], since: '2026-11-30' },
+  { id: 'row', name: 'Chest-supported row', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8], sets: 4 },
+  { id: 'curl', name: 'Incline DB curl', lo: 10, hi: 12, step: 1, unit: 'kg per hand', goal: [18, 10] },
+  { id: 'pushpress', name: 'Push press', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [80, 5] },
+  { id: 'ohp', name: 'Seated DB shoulder press', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [34, 8] },
+  { id: 'lateral', name: 'Lateral raise', lo: 12, hi: 20, step: 1, unit: 'kg per hand', sets: 4 },
+  { id: 'ohtri', name: 'Overhead triceps extension', lo: 10, hi: 12, step: 2.5, unit: 'kg (cable)' },
 ];
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -190,7 +190,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
   return (
     <div className={`rounded-xl border ${status === 'stalled' ? 'border-amber-400/35 bg-amber-500/[0.04]' : 'border-white/8 bg-black/25'}`} data-lift={l.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left">
-        <span className="text-[10px] font-black text-orange-400 w-7 flex-shrink-0">{l.day}</span>
+        <span className="text-[10px] font-black text-orange-400 w-9 flex-shrink-0">{SESSION_SHORT[LIFT_SESSION[l.id]]}</span>
         <span className="flex-1 min-w-0">
           <span className="block text-[13px] font-semibold text-gray-100 truncate">{l.name}{heavy(l) && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/80">heavy</span>}</span>
           <span className="block text-[11px] text-gray-500">
@@ -276,8 +276,9 @@ export default function LiftTracker() {
   const moving = statuses.filter(s => s === 'moving').length;
   const stalled = statuses.filter(s => s === 'stalled').length;
   const logged = LIFTS.filter(l => (log[l.id] ?? []).length > 0).length;
-  const day = DAYS[new Date().getDay()];
-  const todays = LIFTS.filter(l => l.day === day);
+  const next = nextSession();
+  const upNext = next.doneToday ?? next.sess;
+  const todays = LIFTS.filter(l => LIFT_SESSION[l.id] === upNext);
   const sortedOf = (id: string) => [...(log[id] ?? [])].sort((a, b) => b.d.localeCompare(a.d));
 
   return (
@@ -296,7 +297,7 @@ export default function LiftTracker() {
       </div>
       {todays.length > 0 && (
         <div className="rounded-xl border border-orange-400/30 bg-orange-500/[0.06] px-3 py-2.5" data-testid="today-targets">
-          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-300/90 mb-1">Today's targets · {day}</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-300/90 mb-1">{next.doneToday ? 'Done today' : 'Next session'} · {SESSION_NAME[upNext]}</p>
           {todays.map(l => {
             const a = advise(l, sortedOf(l.id), bw);
             return (

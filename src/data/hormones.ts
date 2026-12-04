@@ -51,7 +51,7 @@ export const HORMONE_DANGER =
 
 export const BONE: [string, string][] = [
   ['Height — the honest answer', 'Height comes from growth plates at the ends of your long bones. In men they usually fuse between 15 and 19, occasionally a little later. At 6ft 4 and 19, any growth left is at most a centimetre or so, and no food, supplement, stretch or hanging routine changes that.'],
-  ['The height you can still show', 'Posture. Forward head and rounded shoulders hide 2-3cm. The Gym → Posture routine reveals height you already have.'],
+  ['The height you can still show', 'Posture. Forward head and rounded shoulders hide 2-3cm. The Gym → Daily routine reveals height you already have.'],
   ['Bone density — still building', 'You have around 90% of your peak bone mass by now, but density and bone thickness keep rising until your late 20s. What you build now is your reserve for life, and it makes you more robust for football and combat.'],
   ['What builds it', 'Heavy loading (squats, deadlifts, presses) and impact (jumps, sprints, football). Bones respond to force. Swimming and cycling are good for fitness but do almost nothing for bone.'],
   ['What feeds it', 'Calcium around 1000mg a day (milk, yoghurt, cheese, fortified alternatives, tinned fish with bones), vitamin D, enough protein and enough total calories. Under-eating for your training load weakens bone in men too.'],

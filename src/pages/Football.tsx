@@ -141,7 +141,7 @@ export default function Football() {
             <Fold title="Fitness you can do without a pitch" tag="Football-specific, no equipment" items={[
               ['Shuttle runs — 6 × 20m', 'Two marks 20m apart (a garden, a street, a park). Sprint, turn, sprint back. Football is repeated sprints with turns, not steady jogging.'],
               ['Zig-zag sprints', 'Cones or markers in a zig-zag, sprint through changing direction hard. Trains the deceleration and cutting that actually causes injuries when untrained.'],
-              ['Nordic curls and Copenhagen planks', 'The two best injury-prevention exercises for footballers, both doable at home with a bench and no other kit. Nordics for hamstrings, Copenhagens for groin — the full Copenhagen progression, form cues and 8-week protocol are in Gym → Programs → Legs.'],
+              ['Nordic curls and Copenhagen planks', 'The two best injury-prevention exercises for footballers, both doable at home with a bench and no other kit. Nordics for hamstrings, Copenhagens for groin — start short-lever (knee on the bench) with 3 × 10-15s holds and build to long-lever over about 8 weeks.'],
               ['Jump work — 3 × 5', 'Broad jumps, single-leg hops, quick pogo hops. Builds the elastic strength behind sprinting and jumping for headers.'],
               ['Wall-sit into sprint', 'Wall sit 30 seconds, then immediately sprint 20m. Trains producing power with tired legs, which is the last 15 minutes of every match.'],
             ]} />
@@ -268,7 +268,7 @@ export default function Football() {
             <Block title="Speed Training Week (in-season friendly)" items={[
               ['Day 1 — Acceleration', '6-8 × 20m sprints from different starts (lying, side-on, rolling) — full recovery between reps (walk back slowly, 2-3 min). Quality over volume: sprinting tired trains slowness.'],
               ['Day 2 — Max velocity', '4-6 × 40m build-ups: accelerate 20m, FLY the next 20m at 100%. Full recovery. Once a week at true 100% makes you faster; never at 100% year-round without buildup.'],
-              ['The gym side', 'Heavy lifting and jumps are what convert into sprint speed, and they are already programmed — one plan for everything, in Gym → The Plan. Do not run a separate football lifting routine on top of it.'],
+              ['The gym side', 'Heavy lifting and jumps are what convert into sprint speed, and they are already programmed — one plan for everything, in Gym → ★ Plan. Do not run a separate football lifting routine on top of it.'],
               ['Nordic curls — non-negotiable', '3×5 twice a week. Hamstring injuries end seasons; Nordics cut the risk roughly in half AND make you faster.'],
               ['Technique drills as warm-up', 'A-skips, B-skips, wall drives, high knees with dorsiflexed ankles — 10 min before every session. Mechanics are trained, not born.'],
             ]} />
@@ -292,7 +292,7 @@ export default function Football() {
             ]} />
             <Fold title="Ankles — stiffness, strength and why yours matter here" tag="Every cut, sprint step and landing goes through them" items={[
               ['Two different qualities, both needed', 'STRENGTH stops the ankle rolling when you land awkwardly or get caught. STIFFNESS is the springiness that returns energy on every sprint step — a stiff ankle that does not collapse is free speed. They are trained differently and most people train neither.'],
-              ['If your ankles are currently weak, start there', 'Do not add cutting and plyometrics on top of ankles that are not ready — that is how a niggle becomes a sprain. The full ramp-up progression (tibialis and peroneal work, balance progressions, the dorsiflexion test, an 8-week build) is in Programs → Legs. Do that first; this tab assumes ankles that already tolerate load.'],
+              ['If your ankles are currently weak, start there', 'Do not add cutting and plyometrics on top of ankles that are not ready — that is how a niggle becomes a sprain. The ankle finisher at the end of leg day (Gym → ★ Plan) is the base. Do that first; this tab assumes ankles that already tolerate load.'],
               ['Calf work in both positions', 'Straight-leg calf raises (gastrocnemius, the sprinting muscle) 3×12 AND bent-knee seated raises (soleus, which takes the largest load in running) 3×15. Skipping the seated version is extremely common and leaves the bigger of the two under-trained.'],
               ['Balance under perturbation, not just balance', 'Standing on one leg with your eyes closed is a start. Progress it to single-leg holds while a partner lightly pushes you, or while you head a ball back — the ankle has to react to something unexpected, which is what actually happens on a pitch.'],
               ['Pogos and low hops build the stiffness', 'Straight-leg bouncing on the balls of the feet, minimal ground contact, 3×15. Then single-leg. This is what converts ankle strength into sprint speed, and it doubles as the best warm-up for the nervous system before speed work.'],
@@ -460,11 +460,11 @@ export default function Football() {
                 speed is a downgrade in duels, not an upgrade.
               </p>
               <div className="flex flex-wrap gap-2">
-                <Link to="/programs?tab=recovery" className="inline-block text-[11px] font-bold bg-emerald-500/10 border border-emerald-500/25 text-emerald-200 px-3 py-1.5 rounded-full">
-                  Programs &rarr; Recovery
+                <Link to="/programs?tab=posture" className="inline-block text-[11px] font-bold bg-emerald-500/10 border border-emerald-500/25 text-emerald-200 px-3 py-1.5 rounded-full">
+                  Gym &rarr; Daily routine
                 </Link>
                 <Link to="/programs?tab=plan" className="text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">
-                  Gym &rarr; The Plan
+                  Gym &rarr; ★ Plan
                 </Link>
               </div>
             </div>
@@ -589,7 +589,7 @@ export default function Football() {
                 Gym section. This tab is only match-day preparation.
               </p>
               <Link to="/programs?tab=plan" className="inline-block text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">
-                Gym &rarr; The Plan
+                Gym &rarr; ★ Plan
               </Link>
             </div>
           </div>

@@ -1,0 +1,76 @@
+/*
+ * The gym runs as a continuous cycle — Push → Pull → Shoulders & Arms → Legs —
+ * not fixed weekdays. Whatever session you logged last in the lift tracker
+ * (gymforge_lifts), the next one in the cycle is up. Legs comes round at most
+ * once in seven days and never the day before kickboxing (Tuesday); if it is
+ * due early, skip to Push. With nothing logged yet, the default week is used:
+ * Mon Push · Wed Pull · Thu Shoulders · Fri Legs.
+ */
+
+export type Sess = 'push' | 'pull' | 'shoulders' | 'legs';
+export const CYCLE: Sess[] = ['push', 'pull', 'shoulders', 'legs'];
+export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', shoulders: 'Shoulders & Arms', legs: 'Legs' };
+export const SESSION_SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', shoulders: 'Shldr', legs: 'Legs' };
+
+/** Which session each tracked lift belongs to. */
+export const LIFT_SESSION: Record<string, Sess> = {
+  bench: 'push', incline: 'push', dips: 'push',
+  pullup: 'pull', row: 'pull', curl: 'pull',
+  pushpress: 'shoulders', ohp: 'shoulders', lateral: 'shoulders', ohtri: 'shoulders',
+  trap: 'legs', bss: 'legs',
+};
+
+/** The default week, by getDay() (0 = Sunday). */
+export const DEFAULT_WEEK: Partial<Record<number, Sess>> = { 1: 'push', 3: 'pull', 4: 'shoulders', 5: 'legs' };
+const KICKBOXING_DOW = 2;
+
+export const localDay = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daysBetween = (a: string, b: string) =>
+  Math.round((new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 86400000);
+
+/** Logged sessions, newest first: one per date, the session most of that day's lifts belong to. */
+export function loggedSessions(): { d: string; sess: Sess }[] {
+  let log: Record<string, { d: string }[]> = {};
+  try { log = JSON.parse(localStorage.getItem('gymforge_lifts') || '{}'); } catch { /* ignore */ }
+  const byDay: Record<string, Partial<Record<Sess, number>>> = {};
+  for (const [id, entries] of Object.entries(log)) {
+    const s = LIFT_SESSION[id];
+    if (!s || !Array.isArray(entries)) continue;
+    for (const e of entries) {
+      if (!e?.d) continue;
+      const day = (byDay[e.d] ??= {});
+      day[s] = (day[s] ?? 0) + 1;
+    }
+  }
+  return Object.entries(byDay)
+    .map(([d, counts]) => ({ d, sess: (Object.entries(counts) as [Sess, number][]).sort((a, b) => b[1] - a[1])[0][0] }))
+    .sort((a, b) => b.d.localeCompare(a.d));
+}
+
+export interface Next { sess: Sess; doneToday?: Sess; why: string }
+
+export function nextSession(now = new Date()): Next {
+  const today = localDay(now);
+  const dow = now.getDay();
+  const hist = loggedSessions().filter(h => h.d <= today);
+  if (!hist.length) {
+    // Nothing logged: follow the default week — today's session, or the next one coming up.
+    for (let i = 0; i < 7; i++) {
+      const s = DEFAULT_WEEK[(dow + i) % 7];
+      if (s) return { sess: s, why: 'Nothing logged yet, so this follows the default week. Log your lifts and the cycle takes over.' };
+    }
+    return { sess: 'push', why: 'Nothing logged yet.' };
+  }
+  const last = hist[0];
+  const doneToday = last.d === today ? last.sess : undefined;
+  let sess = CYCLE[(CYCLE.indexOf(last.sess) + 1) % CYCLE.length];
+  let why = `Last time: ${SESSION_NAME[last.sess]}${doneToday ? ' (today)' : ''}.`;
+  if (sess === 'legs') {
+    const legs = hist.find(h => h.sess === 'legs');
+    const ago = legs ? daysBetween(legs.d, today) : Infinity;
+    if (ago < 7) { sess = 'push'; why = `Legs was ${ago} day${ago === 1 ? '' : 's'} ago — once a week, so straight to Push.`; }
+    else if (!doneToday && dow === (KICKBOXING_DOW + 6) % 7) { sess = 'push'; why = 'Legs is due, but never the day before kickboxing — Push today, legs next time.'; }
+  }
+  return { sess, doneToday, why };
+}

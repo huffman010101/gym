@@ -445,7 +445,7 @@ export default function Combat() {
               ['Bridge into space, not into them', 'A bridge straight up just lifts them and sets them back down. A bridge angled toward a direction where they have no post is what takes them over. Trap their arm and leg on that side first, or you are just doing hip thrusts under a person.'],
               ['The hip heist', 'From bottom, post on one hand and the opposite foot, then whip your hips through underneath you to turn onto your knees or come to your feet. The movement that gets you up without giving up your back.'],
               ['Combine, do not repeat', 'Bridge to make them post their weight one way, then shrimp the other way. Attacking twice in the same direction is how you get flattened; the bridge creates the reaction that makes the shrimp work.'],
-              ['This is why hip thrusts are in the programme', 'End-range hip extension under load is exactly the bridging pattern. Programs → Legs covers the loading; here is where it gets used.'],
+              ['Train the bridge in the gym', 'End-range hip extension under load is the bridging pattern: glute bridges in the daily routine and the trap bar on leg day build it; here is where it gets used.'],
             ]} />
 
             <Fold title="Hip pressure on top — being heavy without being strong" tag="Why some training partners feel like a car is parked on you" items={[
@@ -470,8 +470,8 @@ export default function Combat() {
               ['On the bag, one round of hips only', 'Cross and lead hook only, watching the heel spin on every rep. No combinations, no speed — just the rotation, until it stops feeling like a thing you have to remember.'],
               ['Positional sparring from bottom', 'Start under side control or mount and try only to escape. It forces hip movement under real resistance, which is the only place it becomes reflex.'],
               ['Film it side-on', 'Both striking and grappling. You cannot feel a flat rear heel or a shoulder-led shrimp, but you can see both instantly.'],
-              ['Mobility matters here', 'Restricted hip internal and external rotation limits both the punch and the guard. Ninety-ninety hip switches, cossack squats and deep squat holds, five minutes daily — Programs → Mobility has the routine.'],
-              ['The strength that supports it', 'Hip thrusts, rotational med ball throws and Pallof work are the gym expressions of everything on this page. They are in Programs → Legs + Athletic and Programs → Legs — this tab is the technique, that is the engine.'],
+              ['Mobility matters here', 'Restricted hip internal and external rotation limits both the punch and the guard. Ninety-ninety hip switches, cossack squats and deep squat holds, five minutes daily — Gym → Daily routine has the routine.'],
+              ['The strength that supports it', 'The rotational throws, slams, trap bar and Cossack squats in Gym → ★ Plan are the gym side of this page — this tab is the technique, that is the engine.'],
             ]} />
           </div>
         )}
@@ -777,13 +777,13 @@ export default function Combat() {
             <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-4">
               <p className="text-gray-300 text-sm font-semibold mb-1.5">The lifting itself lives in the Gym section</p>
               <p className="text-gray-400 text-xs leading-relaxed mb-3">
-                There is one gym programme for everything you do — three days, in Gym → The Plan. It already covers
+                There is one gym programme for everything you do — three days, in Gym → ★ Plan. It already covers
                 the maximal strength, the jumps and the med ball throws described above. Running a separate fight
                 programme alongside it is how people end up doing eight hard sessions a week and recovering from none
                 of them. What follows is only what fighting needs ON TOP of that plan.
               </p>
               <Link to="/programs?tab=plan" className="inline-block text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">
-                Gym &rarr; The Plan
+                Gym &rarr; ★ Plan
               </Link>
             </div>
 
@@ -812,15 +812,12 @@ export default function Combat() {
               <p className="text-gray-400 text-xs leading-relaxed mb-3">
                 You already run a Push / Big Leg Day / Pull / Explosive / Shoulders split. Everything above is a set of
                 QUALITIES, and almost all of them already have a home in those five days — so the answer is not a second
-                programme competing with the first. Programs → The Plan maps each quality onto the day it belongs on,
+                programme competing with the first. Gym → ★ Plan maps each quality onto the day it belongs on,
                 lists the four finishers worth adding, and covers what to cut when MMA and football are also in the week.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link to="/programs?tab=plan" className="inline-block text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">
-                  Programs &rarr; The Week
-                </Link>
-                <Link to="/programs?tab=legs" className="inline-block text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">
-                  Programs &rarr; Explosive Day
+                  Gym &rarr; ★ Plan
                 </Link>
               </div>
             </div>
@@ -892,7 +889,7 @@ export default function Combat() {
 
             <Fold title="Taking body shots" tag="What is trainable, and what is genuinely not" items={[
               ['Bracing is the trainable part', 'A braced abdominal wall distributes force. An unbraced one lets it reach organs. This is why the timing matters more than the muscle: exhale sharply and brace at the moment of impact, and take it on the obliques or the tensed rectus rather than a soft, inhaling midsection.'],
-              ['The muscle itself does adapt', 'Thicker, stronger abdominal and oblique muscle genuinely provides more armour. That is a hypertrophy problem, and it is already covered — Programs → Core & Abs has the loaded work.'],
+              ['The muscle itself does adapt', 'Thicker, stronger abdominal and oblique muscle genuinely provides more armour. That is a hypertrophy problem, and the heavy lifts, throws and carries in your Gym plan build it; cable crunches 3 × 10-15 at the end of any session add the rest.'],
               ['Progressive body sparring, with a partner', 'Body-shot-only rounds at controlled power, building over months. Medicine ball drops onto a braced midsection are a legitimate old-school method — light ball, controlled height, and never while relaxed or unprepared.'],
               ['What cannot be trained away — say it plainly', 'The liver and the solar plexus are not conditionable in any meaningful sense. A clean liver shot drops trained professionals, and no amount of abdominal work changes that. The answer to body shots is elbows down, hips turned and not being there — defence, not toughness.'],
               ['Never let someone hit you unprepared as a "test"', 'The tensing has to be conscious and timed. Being hit while relaxed is how organs get damaged, and the party-trick version of this has genuinely killed people.'],
@@ -909,7 +906,7 @@ export default function Combat() {
             <SectionTitle icon={Zap} title="Being solid — the whole-body version" />
 
             <Block title="What actually makes someone feel immovable" items={[
-              ['It is mostly leanness, force transfer and tension — not size', 'The full explanation of why a lighter athlete can feel harder and stronger than a heavier one is in Programs → Legs + Athletic ("Why a lighter athlete feels denser and stronger than you"). It is the most useful thing in the app on this question and it is not repeated here.'],
+              ['It is mostly leanness, force transfer and tension — not size', 'A lean athlete who has trained to tense hard feels denser than a bigger, softer one. Size, leanness and practising the squeeze all count — Gym → Track has the short version.'],
               ['Isometrics are the specific answer to "solid"', 'Overcoming isometrics — pushing maximally against something immovable for 5 seconds — build the ability to produce enormous tension without moving. That is the quality behind feeling like a wall in a clinch. Three sets of 5 seconds, 2×/week, in a couple of positions.'],
               ['Loaded carries', 'If you only added one thing for general physical solidity, this is it. Sets and reps are in Strength & Power.'],
               ['The neck, again', 'Nothing changes how physically formidable someone looks and is more than a developed neck, and it is protective rather than cosmetic. Three sessions a week, light, controlled, built over months.'],

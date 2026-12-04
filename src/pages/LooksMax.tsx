@@ -314,7 +314,7 @@ export default function LooksMax() {
               'Body fat is the biggest face changer there is. At 10-14% the jaw and cheekbones appear; nothing else on this page competes.',
               'A haircut chosen for your face shape, kept fresh every 3-4 weeks, is the fastest visible upgrade. Hair → "Your cut & beard" gives you exact lengths and a script for the barber.',
               'Clothes that fit beat clothes that cost. At 6ft 4, buy tall ranges or everything will look borrowed.',
-              'Posture lives in Gym → Posture. Skin lives in the Skin tab. This tab is structure, hair, grooming and clothes.',
+              'Posture lives in Gym → Daily routine. Skin lives in the Skin tab. This tab is structure, hair, grooming and clothes.',
             ]} />
 
             {/* ---------- FACE ---------- */}
@@ -407,7 +407,7 @@ export default function LooksMax() {
                   ['Chew on both sides', 'Favouring one side builds a bigger masseter on that side over time. Feel your jaw corners while you clench: if one is fuller, chew on the other side for a few months.'],
                   ['Release the tight side', 'Knuckle circles on the bulkier masseter for 60 seconds a day, jaw relaxed and teeth apart. If you wake with a sore jaw you are clenching at night: see a dentist about a guard.'],
                   ['Sleep on your back', 'Sleeping on one side squashes that side every night, so it is puffier in the morning and creases there first. Back sleeping, or alternate sides, with a silk or satin pillowcase.'],
-                  ['Head and shoulders level', 'A head tilt or forward head shows in every photo as a lopsided face. Chin tucks (see Jawline) and Gym → Posture fix the base it sits on.'],
+                  ['Head and shoulders level', 'A head tilt or forward head shows in every photo as a lopsided face. Chin tucks (see Jawline) and Gym → Daily routine fix the base it sits on.'],
                   ['Even expressions', 'Most people raise one brow or smile with one side. Film yourself talking for a minute, spot it, and practise the even version.'],
                   ['Groom to balance', 'Match the brows, part your hair on the side that is fuller, and keep beard lines level. The scan tells you which way your proportions lean.'],
                   ['Judge it properly', 'Nobody is symmetrical, and small differences read as normal. Front cameras at arm’s length exaggerate them, so use a mirror or the rear lens.'],
@@ -702,7 +702,7 @@ export default function LooksMax() {
                 <h2 className="font-bold text-base text-purple-300">Body & Habits</h2>
               </div>
               <p className="text-gray-400 text-xs leading-relaxed">
-                Body fat, debloating, diet, supplements, sun and the habits that quietly change how you look. Face-specific methods are in the Face tab; posture is in Gym → Posture.
+                Body fat, debloating, diet, supplements, sun and the habits that quietly change how you look. Face-specific methods are in the Face tab; posture is in Gym → Daily routine.
                 The big three that dwarf everything else: <span className="text-purple-300 font-semibold">low body fat, good sleep, good posture</span>.
               </p>
             </div>
@@ -780,7 +780,7 @@ export default function LooksMax() {
             <GCallout tone="red" title="Hard no" text={HORMONE_DANGER} />
             <GFold title="Bone at 19 — what you can still change" tag="Height, density, your face">
               <GPairs items={BONE} />
-              <Link to="/programs?tab=posture" className="inline-flex items-center gap-1 text-xs text-cyan-300">Gym → Posture <ChevronRight size={12} /></Link>
+              <Link to="/programs?tab=posture" className="inline-flex items-center gap-1 text-xs text-cyan-300">Gym → Daily routine <ChevronRight size={12} /></Link>
             </GFold>
             <GFold title="When to get checked" tag="Free on the NHS">
               <GPairs items={BLOOD_TEST} />

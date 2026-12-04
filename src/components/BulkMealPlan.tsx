@@ -3,7 +3,7 @@ import { ChevronDown, Clock } from 'lucide-react';
 import { withMeasure } from '../lib/measures';
 import { TARGETS, BREAKFAST, LUNCH, DINNER, SNACKS, SHAKES, WEEK, SPORT_EXTRA, PREP, COOKED, STORAGE, SHOPPING, type PlanItem } from '../data/bulkPlan';
 
-/* Gym → Lean Bulk → Meal plan: the 3,400 kcal plan, one section at a time. */
+/* Gym → Food → Meal plan: the 3,400 kcal plan, one section at a time. */
 
 const SECTIONS = [
   { id: 'week', label: 'The week' },
