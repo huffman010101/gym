@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, Dumbbell, RotateCw, Play, Trophy } from 'lucide-react';
+import { ChevronDown, Dumbbell, RotateCw, Play, Trophy, Flame } from 'lucide-react';
+import { dailyTarget, eatenToday, eatNow, dayFraction } from '../lib/intake';
 import LiftTracker, { LIFTS, latestBodyweight } from '../components/LiftTracker';
 import WorkoutSession from '../components/WorkoutSession';
 import WorkoutHistory from '../components/WorkoutHistory';
-import { loadActive, saveActive, clearActive, finishWorkout, loadHistory, volume, duration, mmss, type ActiveWorkout, type SavedWorkout } from '../lib/workouts';
+import { loadActive, saveActive, clearActive, finishWorkout, loadHistory, suggest, volume, duration, mmss, type ActiveWorkout, type SavedWorkout } from '../lib/workouts';
 import BulkCheck from '../components/BulkCheck';
 import BulkMealPlan from '../components/BulkMealPlan';
 import Plan from './Plan';
@@ -14,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, RULES, plannedSets, type Ex, type Session } from '../data/gymPlan';
+import { SESSIONS, RULES, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, localDay, type Sess } from '../lib/cycle';
 
 /*
@@ -94,6 +95,40 @@ function SessionCard({ s, isNext, today, onStart }: { s: Session; isNext: boolea
   );
 }
 
+/** Top of the Gym: today's calories and protein, what's eaten so far (if logged), and what to eat now. */
+function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
+  const t = dailyTarget();
+  const eaten = eatenToday();
+  const now = eatNow();
+  const f = dayFraction();
+  const behind = eaten ? Math.round(t.kcal * f - eaten.kcal) : 0;
+  const bar = (v: number, max: number) => <div className="h-1.5 rounded-full bg-white/8 overflow-hidden"><div className="h-full rounded-full bg-orange-400" style={{ width: `${Math.min(100, (v / max) * 100)}%` }} /></div>;
+  return (
+    <div className="bg-[#111] border border-orange-500/30 rounded-2xl p-4" data-testid="eat-today">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-black text-white flex items-center gap-2"><Flame size={15} className="text-orange-400" /> Eat today</p>
+        <p className="text-sm font-black text-orange-200 tabular-nums">{t.kcal.toLocaleString()} kcal · {t.protein}g protein</p>
+      </div>
+      {t.notes.length > 0 && <p className="text-[11px] text-gray-500 text-right mt-0.5">{t.notes.join(' · ')}</p>}
+      {eaten ? (
+        <div className="mt-2.5 space-y-1.5">
+          <div className="flex justify-between text-[11px] text-gray-400"><span>{eaten.kcal.toLocaleString()} / {t.kcal.toLocaleString()} kcal</span><span>{eaten.protein} / {t.protein}g protein</span></div>
+          {bar(eaten.kcal, t.kcal)}
+          <p className={`text-[11px] ${behind > 400 ? 'text-amber-300' : 'text-gray-500'}`}>{behind > 400 ? `About ${behind.toLocaleString()} kcal behind for this time of day — have a snack.` : behind < -400 ? 'Ahead of pace — fine on a training day.' : 'On pace for this time of day.'}</p>
+        </div>
+      ) : null}
+      <div className="mt-2.5 rounded-lg bg-orange-500/[0.08] px-3 py-2">
+        <p className="text-[12px] font-bold text-orange-100">{now.title}</p>
+        <p className="text-[12px] text-gray-300 leading-relaxed">{now.text}</p>
+      </div>
+      <div className="flex gap-3 mt-2 text-[11px]">
+        <button onClick={() => setTab('food')} className="text-orange-300 font-semibold">{eaten ? 'Update fuel log' : 'Log food'} →</button>
+        <button onClick={() => setTab('meals')} className="text-gray-400">Meal plan →</button>
+      </div>
+    </div>
+  );
+}
+
 function Lines({ title, items }: { title: string; items: [string, string][] }) {
   return (
     <div className="bg-[#111] border border-white/8 rounded-2xl p-4">
@@ -137,10 +172,23 @@ export default function Programs() {
   const next = nextSession();
 
   // Workout mode: the in-progress workout lives in gymforge_workout_active and is saved on every change.
-  const [active, setActive] = useState<ActiveWorkout | null>(loadActive);
+  const [active, setActive] = useState<ActiveWorkout | null>(() => {
+    // Line an in-progress workout up with the current plan: keep sets for exercises still in the session,
+    // add new ones blank, drop ones the plan no longer has (a plan change mid-workout).
+    const a = loadActive();
+    const s = a && SESSIONS.find(x => x.id === a.sess);
+    if (!a || !s) return null;
+    return { ...a, ex: s.exercises.map(e => a.ex.find(x => x.id === e.id) ?? { id: e.id, sets: Array.from({ length: plannedSets(e) }, () => ({ kg: '', reps: '', done: false })) }) };
+  });
   const [hidden, setHidden] = useState(false);
   const [saved, setSaved] = useState<SavedWorkout | null>(null);
   const [, tick] = useState(0);
+  // Recompute the time-of-day food advice and "next" whenever the app comes back to the foreground.
+  useEffect(() => {
+    const on = () => { if (document.visibilityState === 'visible') tick(x => x + 1); };
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
   useEffect(() => { if (!active || !hidden) return; const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, [active, hidden]);
   const update = (w: ActiveWorkout) => { setActive(w); saveActive(w); };
   const start = (sess: Sess) => {
@@ -159,7 +207,8 @@ export default function Programs() {
     const s = SESSIONS.find(x => x.id === active.sess)!;
     const meta = Object.fromEntries(s.exercises.map(e => [e.id, { name: e.name, log: e.log, unit: e.unit }]));
     const tracked = Object.fromEntries(LIFTS.map(l => [l.id, { bw: l.bw }]));
-    setSaved(finishWorkout(active, meta, tracked, latestBodyweight() ?? 80));
+    const result = finishWorkout(active, meta, tracked, latestBodyweight() ?? 80);
+    setSaved(result.ex.length ? result : null);
     setActive(null); window.scrollTo(0, 0);
   };
   const inWorkout = !!active && !hidden && tab === 'plan';
@@ -202,12 +251,27 @@ export default function Programs() {
         {/* ===== THE PLAN ===== */}
         {tab === 'plan' && !inWorkout && (
           <div className="fade-up space-y-3" data-testid="gym-plan">
+            <EatToday setTab={setTab} />
             {saved && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4" data-testid="summary">
                 <p className="font-black text-emerald-200">Workout saved — {SESSION_NAME[saved.sess]}</p>
                 <p className="text-xs text-gray-300 mt-1">{duration(saved.end - saved.start)} · {Math.round(volume(saved)).toLocaleString()} kg lifted · {saved.ex.reduce((t, e) => t + e.sets.length, 0)} sets</p>
                 {saved.prs.map(p => <p key={p} className="text-xs text-amber-200 mt-1 flex items-center gap-1.5"><Trophy size={12} /> New best — {p}</p>)}
-                <p className="text-[11px] text-gray-400 mt-1.5">Main lifts are in the tracker, with next session&apos;s weights. Next time: {SESSION_NAME[next.sess]}.</p>
+                <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {SESSION_NAME[saved.sess]} — lift this</p>
+                  {saved.ex.map(x => {
+                    const def = ALL_EXERCISES.find(e => e.id === x.id);
+                    const a = def ? suggest(def, latestBodyweight() ?? 80) : null;
+                    if (!a) return null;
+                    return (
+                      <p key={x.id} className="text-xs text-gray-300 flex justify-between gap-3 py-0.5">
+                        <span className="truncate">{x.name}</span>
+                        <span className={`flex-shrink-0 font-semibold ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-orange-200'}`}>{a.kg}{def?.bw ? 'kg added' : 'kg'} × {a.reps}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}</span>
+                      </p>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-gray-400 mt-1.5">These are pre-filled next time. Next session: {SESSION_NAME[next.sess]}.</p>
                 <button onClick={() => setSaved(null)} className="mt-2 text-xs font-bold text-emerald-200">OK</button>
               </div>
             )}
@@ -246,15 +310,15 @@ export default function Programs() {
             <BulkCheck />
             <Lines title="The bulk in six lines" items={[
               ['Target', 'The Hemsworth build: about 92-98kg lean, 84-88cm waist, 41-43cm arms at 6ft 4. Years, not months — tall frames take longer to fill.'],
-              ['Rate', 'Gain 0.1-0.35kg a week. Faster is mostly fat, and it shows on your face first.'],
-              ['Eat for the day', 'Protein 1.6-2.2g per kg every day. Kickboxing +500-800 kcal; a big night out, a proper protein meal before you go. Food → Meal plan has the 3,400 kcal week.'],
+              ['Rate', 'Gain 0.1-0.35kg a week. Gaining weight and losing fat at once only happens slowly — so bulk slowly, keep the waist steady, and cut later. Faster gain is mostly fat, and it shows on your face first.'],
+              ['Eat for the day', 'The Eat-today card on the Plan gives the number: 3,400 kcal and 180g protein, +500 on kickboxing day, nudged ±200 by your weigh-ins. Food → Meal plan has the week.'],
               ['Stuck lifts', 'Almost always food first, then sleep, then effort. The tracker flags any lift that stops moving.'],
               ['Rock hard when you tense', 'Muscle size + being lean (12-14%) + practising the squeeze: squeeze at the top of size reps and flex the muscle 10-20s after the set.'],
               ['Keep your jawline', 'If it softens, do a 4-6 week mini-cut 400-500 kcal under maintenance with the same lifting, then bulk again.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Sets per muscle per week, as written: chest 10, quads & glutes 9, back 8, side delts 7, front delts 7, rear delts 6,
-              biceps 6, triceps 6 — plus everything the compounds add. Doing 2 sets of everything halves all of it.
+              Sets per muscle per week, as written: chest 10, back 10, biceps 9, triceps 9, side delts 7, quads 7, rear delts 6,
+              hamstrings 3 + the trap bar, traps 3, calves 3 — plus what the compounds add. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}

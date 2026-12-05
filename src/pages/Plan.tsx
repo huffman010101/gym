@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Dumbbell, Mic, MicOff, X, ChevronDown, ChevronUp, Loader2, RefreshCw, RotateCcw, SlidersHorizontal, Ban, Plus } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import { ArcReactor } from '../components/Jarvis';
+import { targetMacros } from '../lib/intake';
 import { calcMacros } from '../lib/calculations';
 import { generateWorkoutPlan, generateMeals, runVoiceCommand } from '../lib/generators';
 import type { WorkoutPlan, WorkoutDay, Meal, MealAlt, Macros } from '../lib/types';
@@ -236,7 +237,8 @@ export default function Plan({ embedded = false }: { embedded?: boolean }) {
     try { const w = localStorage.getItem(WK); if (w) setWorkout(JSON.parse(w)); } catch { /* regenerate */ }
     try { const m = localStorage.getItem(MK); if (m) setMeals(JSON.parse(m)); } catch { /* regenerate */ }
     setQuiz(q);
-    setMacros(calcMacros(q));
+    // Inside Gym, the one daily target (src/lib/intake.ts) — the same number the Eat-today card and Fuel log use.
+    setMacros(embedded ? targetMacros() : calcMacros(q));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -314,7 +316,7 @@ export default function Plan({ embedded = false }: { embedded?: boolean }) {
       if (!prev) return prev;
       const next = { ...prev, ...patch };
       try { localStorage.setItem('gymforge_quiz', JSON.stringify(next)); } catch { /* quota */ }
-      if ('daysPerWeek' in patch) setMacros(calcMacros(next));
+      if ('daysPerWeek' in patch && !embedded) setMacros(calcMacros(next));
       return next;
     });
   };

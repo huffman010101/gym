@@ -471,7 +471,7 @@ export default function Combat() {
               ['Positional sparring from bottom', 'Start under side control or mount and try only to escape. It forces hip movement under real resistance, which is the only place it becomes reflex.'],
               ['Film it side-on', 'Both striking and grappling. You cannot feel a flat rear heel or a shoulder-led shrimp, but you can see both instantly.'],
               ['Mobility matters here', 'Restricted hip internal and external rotation limits both the punch and the guard. Ninety-ninety hip switches, cossack squats and deep squat holds, five minutes daily — Gym → Daily routine has the routine.'],
-              ['The strength that supports it', 'The rotational throws, slams, trap bar and Cossack squats in Gym → ★ Plan are the gym side of this page — this tab is the technique, that is the engine.'],
+              ['The strength that supports it', 'The sprints, explosive pull-ups and trap bar in Gym → ★ Plan are the gym side of this page — this tab is the technique, that is the engine.'],
             ]} />
           </div>
         )}
@@ -777,8 +777,8 @@ export default function Combat() {
             <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-4">
               <p className="text-gray-300 text-sm font-semibold mb-1.5">The lifting itself lives in the Gym section</p>
               <p className="text-gray-400 text-xs leading-relaxed mb-3">
-                There is one gym programme for everything you do — three days, in Gym → ★ Plan. It already covers
-                the maximal strength, the jumps and the med ball throws described above. Running a separate fight
+                There is one gym programme for everything you do — the cycle in Gym → ★ Plan. It already covers
+                the maximal strength, the sprints and the explosive pull-ups described above. Running a separate fight
                 programme alongside it is how people end up doing eight hard sessions a week and recovering from none
                 of them. What follows is only what fighting needs ON TOP of that plan.
               </p>
@@ -790,7 +790,7 @@ export default function Combat() {
             <Block title="The four things to add for fighting" items={[
               ['Neck — 3×/week, and it is not optional', 'Isometric holds in four directions 30s each, then harness or band work 2×15 for flexion, extension and both sides. A stronger neck reduces head acceleration when you get hit, which is the mechanism behind concussion. Build it over months — the neck responds to consistency, not intensity, and aggressive bridging on a fresh neck is how people get hurt.'],
               ['Grip — the clinch decider', 'Fat-bar or towel hangs 3×max, gi or rope pull-ups, plate pinches. Grip ENDURANCE loses more clinch exchanges than grip strength does, so train holds for time rather than heavy singles. Two minutes at the end of your Pull day.'],
-              ['Rotational throws, if you want more than Monday gives you', 'The gym plan has med ball chest passes on Push day. For striking, add rotational and shot-put throws — 3×5 each side, maximum intent, full rest. Same session, two extra minutes.'],
+              ['Rotational throws, if you ever want them', 'Your gym plan leaves med balls out by choice. If you want them for striking later, rotational and shot-put throws — 3×5 each side, maximum intent, full rest — fit at the start of Push day.'],
               ['Thoracic mobility — 5 minutes daily', 'Open-books, thread-the-needle, foam roller extensions. Rotation you do not have is force you cannot produce, and a stiff upper back makes the lower back rotate instead — which is how backs get hurt.'],
             ]} />
 
@@ -889,7 +889,7 @@ export default function Combat() {
 
             <Fold title="Taking body shots" tag="What is trainable, and what is genuinely not" items={[
               ['Bracing is the trainable part', 'A braced abdominal wall distributes force. An unbraced one lets it reach organs. This is why the timing matters more than the muscle: exhale sharply and brace at the moment of impact, and take it on the obliques or the tensed rectus rather than a soft, inhaling midsection.'],
-              ['The muscle itself does adapt', 'Thicker, stronger abdominal and oblique muscle genuinely provides more armour. That is a hypertrophy problem, and the heavy lifts, throws and carries in your Gym plan build it; cable crunches 3 × 10-15 at the end of any session add the rest.'],
+              ['The muscle itself does adapt', 'Thicker, stronger abdominal and oblique muscle genuinely provides more armour. That is a hypertrophy problem, and the heavy lifts in your Gym plan build it; cable crunches 3 × 10-15 at the end of any session add the rest.'],
               ['Progressive body sparring, with a partner', 'Body-shot-only rounds at controlled power, building over months. Medicine ball drops onto a braced midsection are a legitimate old-school method — light ball, controlled height, and never while relaxed or unprepared.'],
               ['What cannot be trained away — say it plainly', 'The liver and the solar plexus are not conditionable in any meaningful sense. A clean liver shot drops trained professionals, and no amount of abdominal work changes that. The answer to body shots is elbows down, hips turned and not being there — defence, not toughness.'],
               ['Never let someone hit you unprepared as a "test"', 'The tensing has to be conscious and timed. Being hit while relaxed is how organs get damaged, and the party-trick version of this has genuinely killed people.'],

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LIFT_SESSION, SESSION_SHORT, SESSION_NAME, nextSession } from '../lib/cycle';
+import { ALL_EXERCISES, liftOf } from '../data/gymPlan';
 import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus, ArrowUp, ArrowDown, Minus } from 'lucide-react';
 
 /*
@@ -13,7 +14,8 @@ import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus, ArrowUp, ArrowDow
  * Each entry keeps kg/reps as its best set (for e1RM, history and older
  * entries without `sets`) plus the optional full `sets` list.
  *
- * Rep ranges can change (the main lifts moved to heavy 3-5s on 2026-11-30).
+ * The list of lifts comes from the plan (gymPlan.ts, `track: true`). Rep ranges can change
+ * (the heavy lifts moved to 3-5s on 2026-11-30; the dumbbell presses to 6-8 on 2026-12-05).
  * A lift whose range changed carries `since`; sets logged before it (or on that
  * day but >2 reps over the new top) are "old range": they stay
  * in the history but do not count toward best/stall/gain, so a switch to
@@ -24,22 +26,13 @@ const K = 'gymforge_lifts';
 type Set = { kg: number; reps: number };
 type Entry = { d: string; kg: number; reps: number; sets?: Set[] };
 type Log = Record<string, Entry[]>;
-interface Lift { id: string; name: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; sets?: number }
+interface Lift { id: string; name: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; sets?: number; heavy?: boolean }
 
-export const LIFTS: Lift[] = [
-  { id: 'bench', name: 'Bench press', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [110, 6], since: '2026-11-30' },
-  { id: 'incline', name: 'Incline DB press', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8] },
-  { id: 'dips', name: 'Weighted dips', lo: 8, hi: 10, step: 2.5, unit: 'kg added', bw: true, goal: [40, 8] },
-  { id: 'trap', name: 'Trap bar deadlift', lo: 3, hi: 5, step: 5, unit: 'kg', goal: [200, 5], since: '2026-11-30' },
-  { id: 'bss', name: 'Bulgarian split squat', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [32, 8] },
-  { id: 'pullup', name: 'Weighted pull-up', lo: 3, hi: 5, step: 2.5, unit: 'kg added', bw: true, goal: [30, 6], since: '2026-11-30' },
-  { id: 'row', name: 'Chest-supported row', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [40, 8], sets: 4 },
-  { id: 'curl', name: 'Incline DB curl', lo: 10, hi: 12, step: 1, unit: 'kg per hand', goal: [18, 10] },
-  { id: 'pushpress', name: 'Push press', lo: 3, hi: 5, step: 2.5, unit: 'kg', goal: [80, 5] },
-  { id: 'ohp', name: 'Seated DB shoulder press', lo: 8, hi: 10, step: 2, unit: 'kg per hand', goal: [34, 8] },
-  { id: 'lateral', name: 'Lateral raise', lo: 12, hi: 20, step: 1, unit: 'kg per hand', sets: 4 },
-  { id: 'ohtri', name: 'Overhead triceps extension', lo: 10, hi: 12, step: 2.5, unit: 'kg (cable)' },
-];
+/** "Hemsworth standards" — rough strength targets for the main lifts at 6ft 4. */
+const GOALS: Record<string, [number, number]> = { incline: [40, 8], chestpress: [120, 8], pullup: [30, 6], row: [40, 8], curl: [18, 10], ohp: [34, 8], trap: [200, 5] };
+
+/** The tracked lifts, straight from the plan (gymPlan.ts `track: true`), in session order. */
+export const LIFTS: Lift[] = ALL_EXERCISES.filter(e => e.track && e.log === 'kg').map(e => ({ ...liftOf(e), goal: GOALS[e.id] }));
 
 const today = () => {
   const d = new Date();
@@ -47,7 +40,7 @@ const today = () => {
 };
 const daysBetween = (a: string, b: string) => Math.round((new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 86400000);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''));
-const heavy = (l: Lift) => l.hi <= 5;
+const heavy = (l: Lift) => !!l.heavy;
 /** Sets the plan prescribes: 4 on the heavy lifts, otherwise 3 unless the lift says. */
 const planSets = (l: Lift) => l.sets ?? (heavy(l) ? 4 : 3);
 const blankRows = (l: Lift) => Array.from({ length: planSets(l) }, () => ({ kg: '', reps: '' }));
@@ -212,7 +205,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
           <p className="text-[11px] text-gray-500 leading-relaxed">
             {l.lo}-{l.hi} reps · {l.unit}.{' '}
             {heavy(l)
-              ? 'Heavy lift: stop each set with 1-2 reps left — failure on a heavy bench or trap bar is where people get hurt. 3 min rest.'
+              ? 'Heavy lift: stop each set with 1-2 reps left — failure on a heavy press, pull-up or trap bar is where people get hurt. 3 min rest.'
               : `Size lift: the plan's ${planSets(l)} sets — lower slowly, squeeze at the top, last set to failure. Two sets total is half the plan.`}
           </p>
           {l.goal && (

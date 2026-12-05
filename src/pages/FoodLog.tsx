@@ -3,17 +3,12 @@ import { Link } from 'react-router-dom';
 import BottomNav from '../components/BottomNav';
 import { SectionHeader } from '../components/Hud';
 import { analyzeFoodLog } from '../lib/generators';
-import { calcMacros } from '../lib/calculations';
+import { targetMacros } from '../lib/intake';
 import type { FoodAnalysis, Macros } from '../lib/types';
 import { Zap, ArrowLeft, Loader2, ChevronDown, ChevronUp, ChevronRight, AlertCircle, Check, Flame } from 'lucide-react';
 
 function todayStr(): string {
   return new Date().toISOString().split('T')[0];
-}
-
-function loadQuiz(): Record<string, unknown> {
-  try { return JSON.parse(localStorage.getItem('gymforge_quiz') || '{}'); }
-  catch { return {}; }
 }
 
 export default function FoodLog({ embedded = false }: { embedded?: boolean }) {
@@ -25,10 +20,8 @@ export default function FoodLog({ embedded = false }: { embedded?: boolean }) {
   const [expandedItem, setExpandedItem] = useState<number | null>(null);
 
   useEffect(() => {
-    const quiz = loadQuiz();
-    if (Object.keys(quiz).length > 0) {
-      setTargets(calcMacros(quiz));
-    }
+    // Same daily target as the Gym's "Eat today" card (src/lib/intake.ts).
+    setTargets(targetMacros());
     const saved = localStorage.getItem(`gymforge_food_${todayStr()}`);
     if (saved) {
       try {

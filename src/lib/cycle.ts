@@ -7,17 +7,21 @@
  * Mon Push · Wed Pull · Thu Shoulders · Fri Legs.
  */
 
+import { SESSIONS } from '../data/gymPlan';
+
 export type Sess = 'push' | 'pull' | 'shoulders' | 'legs';
 export const CYCLE: Sess[] = ['push', 'pull', 'shoulders', 'legs'];
 export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', shoulders: 'Shoulders & Arms', legs: 'Legs' };
 export const SESSION_SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', shoulders: 'Shldr', legs: 'Legs' };
 
-/** Which session each tracked lift belongs to. */
+/**
+ * Which session each logged lift belongs to: every exercise in the plan, plus lifts from
+ * earlier plans (bench, dips, split squat, push press, …) so old history still drives the cycle.
+ */
+const LEGACY: Record<string, Sess> = { bench: 'push', dips: 'push', bss: 'legs', pushpress: 'shoulders' };
 export const LIFT_SESSION: Record<string, Sess> = {
-  bench: 'push', incline: 'push', dips: 'push',
-  pullup: 'pull', row: 'pull', curl: 'pull',
-  pushpress: 'shoulders', ohp: 'shoulders', lateral: 'shoulders', ohtri: 'shoulders',
-  trap: 'legs', bss: 'legs',
+  ...LEGACY,
+  ...Object.fromEntries(SESSIONS.flatMap(s => s.exercises.map(e => [e.id, s.id] as [string, Sess]))),
 };
 
 /** The default week, by getDay() (0 = Sunday). */

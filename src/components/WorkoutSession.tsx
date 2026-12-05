@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Info, Plus, Minus, X, Timer } from 'lucide-react';
 import { SESSIONS, plannedReps, type Ex } from '../data/gymPlan';
 import { SESSION_NAME } from '../lib/cycle';
-import { LIFTS, advise, latestBodyweight } from './LiftTracker';
-import { previousSets, mmss, type ActiveWorkout, type DoneSet } from '../lib/workouts';
+import { latestBodyweight } from './LiftTracker';
+import { previousSets, suggest, mmss, type ActiveWorkout, type DoneSet } from '../lib/workouts';
 
 /*
  * Gym → ★ Plan → Start workout. One table per exercise — SET · PREVIOUS · KG · REPS · ✓ —
@@ -68,11 +68,8 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   const bw = latestBodyweight() ?? 80;
   const info = useMemo(() => {
     const out: Record<string, { prev: DoneSet[]; target?: { kg: number; reps: number; dir: string } }> = {};
-    let lifts: Record<string, { d: string; kg: number; reps: number }[]> = {};
-    try { lifts = JSON.parse(localStorage.getItem('gymforge_lifts') || '{}'); } catch { /* ignore */ }
     for (const e of session.exercises) {
-      const lift = LIFTS.find(l => l.id === e.id);
-      const a = lift ? advise(lift, [...(lifts[e.id] ?? [])].sort((x, y) => y.d.localeCompare(x.d)), bw) : null;
+      const a = suggest(e, bw);
       out[e.id] = { prev: previousSets(e.id), target: a ? { kg: a.kg, reps: a.reps, dir: a.dir } : undefined };
     }
     return out;
@@ -146,7 +143,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
             </div>
             <div className={`grid ${cols} gap-1.5 px-3 pb-1 text-[10px] font-black uppercase tracking-wider text-gray-600`}>
               <span>Set</span><span>Previous</span>
-              {e.log === 'kg' && <span className="text-center">{['dips', 'pullup'].includes(e.id) ? '+kg' : 'kg'}</span>}
+              {e.log === 'kg' && <span className="text-center">{e.bw ? '+kg' : 'kg'}</span>}
               {e.log !== 'tick' && <span className="text-center">{e.unit === 'm' ? 'm' : 'reps'}</span>}
               <span />
             </div>
