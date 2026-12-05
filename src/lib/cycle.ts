@@ -2,7 +2,7 @@
  * The gym runs as a continuous cycle — Push → Pull → Shoulders & Arms → Legs —
  * not fixed weekdays. Whatever session you logged last in the lift tracker
  * (gymforge_lifts), the next one in the cycle is up. Legs comes round at most
- * once in seven days and never the day before kickboxing (Tuesday); if it is
+ * once in seven days and never the day before a kickboxing day; if it is
  * due early, skip to Push. With nothing logged yet, the default week is used:
  * Mon Push · Wed Pull · Thu Shoulders · Fri Legs.
  */
@@ -26,7 +26,14 @@ export const LIFT_SESSION: Record<string, Sess> = {
 
 /** The default week, by getDay() (0 = Sunday). */
 export const DEFAULT_WEEK: Partial<Record<number, Sess>> = { 1: 'push', 3: 'pull', 4: 'shoulders', 5: 'legs' };
-const KICKBOXING_DOW = 2;
+/** Kickboxing days (getDay numbers), set by the owner — group plus 1-to-1. Default: Tuesday. Synced. */
+export const DOW_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export function kickboxingDays(): number[] {
+  try { const v = JSON.parse(localStorage.getItem('gymforge_kickboxing_days') || 'null'); if (Array.isArray(v) && v.every(n => Number.isInteger(n) && n >= 0 && n < 7)) return v; } catch { /* ignore */ }
+  return [2];
+}
+export const setKickboxingDays = (days: number[]) => { try { localStorage.setItem('gymforge_kickboxing_days', JSON.stringify([...new Set(days)].sort())); } catch { /* quota */ } };
+export const isKickboxingDay = (d = new Date()) => kickboxingDays().includes(d.getDay());
 
 export const localDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -92,7 +99,8 @@ export function nextSession(now = new Date()): Next {
   const label = doneToday ? `Logged today: ${SESSION_NAME[doneToday]}.` : `Last time: ${SESSION_NAME[hist[0].sess]}.`;
   if (owed && doneToday !== 'legs') {
     if (ago < 7) return { sess: upperNext, doneToday, why: `${label} Legs was ${ago} day${ago === 1 ? '' : 's'} ago — once a week, so ${SESSION_NAME[upperNext]} first.` };
-    if (nextDow === (KICKBOXING_DOW + 6) % 7) return { sess: upperNext, doneToday, why: `${label} Legs is due, but never the day before kickboxing — ${SESSION_NAME[upperNext]} today, legs next time.` };
+    if (kickboxingDays().includes(nextDow) && !doneToday) return { sess: upperNext, doneToday, why: `${label} Legs is due, but not on a kickboxing day — ${SESSION_NAME[upperNext]} today, legs next time.` };
+    if (kickboxingDays().includes((nextDow + 1) % 7)) return { sess: upperNext, doneToday, why: `${label} Legs is due, but never the day before kickboxing — ${SESSION_NAME[upperNext]} today, legs next time.` };
     return { sess: 'legs', doneToday, why: `${label} Legs is due${lastLegs ? ` (last one ${ago} days ago)` : ''}.` };
   }
   return { sess: upperNext, doneToday, why: label };

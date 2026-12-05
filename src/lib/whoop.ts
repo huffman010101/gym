@@ -1,4 +1,4 @@
-import { nextSession, localDay, DEFAULT_WEEK, SESSION_NAME } from './cycle';
+import { nextSession, localDay, DEFAULT_WEEK, SESSION_NAME, kickboxingDays } from './cycle';
 /*
  * WHOOP data, the honest way for a static app: WHOOP's API needs a registered
  * developer app, a client secret and a server-side token exchange, none of
@@ -144,7 +144,7 @@ export function todaysSession(zone: Zone | null, date = new Date()): TodaySessio
   const dow = date.getDay(); // 0 Sun
   const isToday = localDay(date) === localDay();
   const next = isToday ? nextSession(date) : null;
-  if (dow === 2) return { title: 'Kickboxing', to: '/combat', detail: 'No lifting today. Eat a proper carb meal 2-3 hours before and protein after.' };
+  if (kickboxingDays().includes(dow)) return { title: 'Kickboxing', to: '/combat', detail: `Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
   if (dow === 0) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Full rest. Walk, eat, sleep, and the daily routine. Growth happens today.' };
   if (dow === 6) return { title: 'Bag rounds (optional)', to: '/programs?tab=plan', detail: next ? `6 × 3-min heavy-bag rounds — or catch up: ${SESSION_NAME[next.sess]} is next.` : '6 × 3-min heavy-bag rounds, or catch up a missed session.' };
   if (next?.doneToday) return { title: SESSION_NAME[next.doneToday], to: '/programs?tab=plan', detail: `Logged today. Next time: ${SESSION_NAME[next.sess]}.` };

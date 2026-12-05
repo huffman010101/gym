@@ -16,7 +16,8 @@ import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
 import { SESSIONS, RULES, TRAINING, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
-import { nextSession, SESSION_NAME, localDay, type Sess } from '../lib/cycle';
+import { nextSession, SESSION_NAME, localDay, kickboxingDays, DOW_NAMES, type Sess } from '../lib/cycle';
+import KickboxingDays from '../components/KickboxingDays';
 
 /*
  * Gym, condensed (2026-12): four tabs. ★ Plan is the cycle — Push → Pull →
@@ -303,9 +304,10 @@ export default function Programs() {
               <p className="text-lg font-black text-white mt-1">Push → Pull → Shoulders &amp; Arms → Legs → repeat</p>
               <p className="text-[13px] text-gray-400 leading-relaxed mt-1.5">
                 Whenever you train, do the next one. Legs only once a week and never the day before kickboxing — if it comes
-                round early, skip to Push. Usual week: Mon Push · Tue kickboxing · Wed Pull · Thu Shoulders · Fri Legs ·
-                Sat bag rounds or catch-up (optional) · Sun rest.
+                round early, skip to Push. Usual week: Mon Push · Wed Pull · Thu Shoulders · Fri Legs · Sat bag rounds or catch-up
+                (optional) · Sun rest · kickboxing {kickboxingDays().map(d => DOW_NAMES[d]).join(' + ')}.
               </p>
+              <div className="mt-2.5"><KickboxingDays onChange={() => tick(x => x + 1)} /></div>
               <p className="text-[13px] text-orange-100 mt-2.5 bg-black/25 rounded-lg px-3 py-2" data-testid="next-up">
                 <span className="font-bold">{next.doneToday ? (finishedToday ? `Done today: ${SESSION_NAME[next.doneToday]} ✓` : `Today: ${SESSION_NAME[next.doneToday]} — logging`) : `Next: ${SESSION_NAME[next.sess]}`}</span>
                 {next.doneToday && <span className="block text-[12px] text-orange-200/80">Next time: {SESSION_NAME[next.sess]}</span>}
@@ -318,7 +320,7 @@ export default function Programs() {
             <Lines title="How to run it" items={RULES} />
             <FoldLines title="How to train for muscle — the evidence" tag="Effort, reps, sets a week, how often, rest, squeezing, the stretch" items={TRAINING} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Kickboxing on Tuesday is your conditioning. Technique for every punch and kick: Combat → Striking.
+              Kickboxing is your conditioning — set your class days in the cycle card. Technique for every punch and kick: Combat → Striking.
             </p>
           </div>
         )}
