@@ -113,7 +113,7 @@ export const KICKS: StrikeGroup[] = [
   ] },
   { title: 'Rear roundhouse — head kick', tag: 'High risk, high reward', items: [
     ['The difference', 'Here the knee DOES rise first — up and across your body — then the hip turns over and the shin travels upward through the head. A deeper step out and more pivot.'],
-    ['Range of motion', 'Needs hip mobility: the Cossack squats in Gym and the daily routine build it. Do not force head kicks on cold hips.'],
+    ['Range of motion', 'Needs hip mobility: the 90/90 switches and adductor rock-backs in Gym → Daily routine build it. Do not force head kicks on cold hips.'],
     ['Setup', 'After body kicks have brought their hands down, or behind a jab that blinds them.'],
     ['The fault', 'Leaning back so far you fall away from it; throw it from too close and you hit with the thigh.'],
   ] },
@@ -154,7 +154,7 @@ export const HOOK_WRIST: [string, string][] = [
   ['5. Make a real fist at impact', 'Relaxed hand until the last moment, then squeeze — fingers rolled tight, thumb across the middle of the index and middle fingers, never tucked inside.'],
   ['6. Wraps', '4.5m (180-inch) wraps: three or four loops round the wrist first, then the knuckles, then crosses between the fingers, finishing on the wrist. The wrist support is the point.'],
   ['7. Gloves', '16oz for bag work and sparring at your size. 10-12oz gloves on a heavy bag are a wrist injury waiting to happen.'],
-  ['8. Build the wrist', 'Wrist curls and reverse curls 2 × 20 light, twice a week, plus farmer\'s carries (already on Pull day). Knuckle push-ups on a mat, starting with 5.'],
+  ['8. Build the wrist', 'Wrist curls and reverse curls 2 × 20 light, twice a week, plus hammer curls (already on Pull day). Knuckle push-ups on a mat, starting with 5.'],
   ['When to see someone', 'Pain on the thumb side of the wrist, in the hollow at the base of the thumb, after a hard punch or a fall needs an X-ray — a scaphoid fracture is easy to miss and heals badly if ignored. Pain lasting over two weeks, swelling, or a weak grip: GP or physio. Rest it from hooks meanwhile.'],
 ];
 
@@ -165,7 +165,7 @@ export const SPEED: [string, string][] = [
   ['Shorter paths', 'Straight punches beat looping ones. The jab beats everything. Keep hooks tight.'],
   ['Feet make you fast', 'Being in range at the right moment matters more than hand speed. Small steps, balls of the feet, never crossing.'],
   ['Reaction is reading', 'Experts are not much faster at reacting to a light. They read the chest, shoulders and hips earlier. Watch the chest, and spar or do partner drills — that is how you learn the cues.'],
-  ['The engine', 'Rate of force development comes from the power work already in your Gym plan: med ball throws, jumps, push press, then the heavy 3-5s. Strength raises the ceiling; technique uses it.'],
+  ['The engine', 'Rate of force development comes from the power work already in your Gym plan: explosive pull-ups, speed push-ups, sprints and jumps, then the heavy lifts. Strength raises the ceiling; technique uses it.'],
   ['Drills', 'Double-end bag or reflex ball for timing; partner pad "calls" where they show a pad and you hit it within a beat; 10-second max-speed bursts on the bag (all-out, then 50s rest) for hand speed.'],
 ];
 

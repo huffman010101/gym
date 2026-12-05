@@ -10,6 +10,8 @@
  */
 import type { Sess } from './cycle';
 import { localDay } from './cycle';
+import { advise, type Advice } from '../components/LiftTracker';
+import { liftOf, type Ex } from '../data/gymPlan';
 
 export interface WSet { kg: string; reps: string; done: boolean }
 export interface WEx { id: string; sets: WSet[] }
@@ -93,7 +95,8 @@ export function finishWorkout(
   }
   const saved: SavedWorkout = { id: `${a.start}`, sess: a.sess, d, start: a.start, end: Date.now(), ex, prs };
   write(KL, lifts);
-  write(KH, [saved, ...loadHistory().filter(w => w.id !== saved.id)].slice(0, 200));
+  // An empty workout (nothing ticked on any current exercise) is not worth a history entry.
+  if (ex.length) write(KH, [saved, ...loadHistory().filter(w => w.id !== saved.id)].slice(0, 200));
   clearActive();
   return saved;
 }
@@ -102,3 +105,27 @@ export const volume = (w: SavedWorkout) =>
   w.ex.reduce((t, e) => t + e.sets.reduce((s, x) => s + (x.kg ?? 0) * (x.reps ?? 0), 0), 0);
 export const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.max(0, Math.floor(sec % 60))).padStart(2, '0')}`;
 export const duration = (ms: number) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`; };
+
+/**
+ * Every logged session of one exercise, newest first, in the lift tracker's entry shape: the tracker's own
+ * entries (main lifts) merged with finished workouts (everything else), one per day.
+ */
+export function exerciseHistory(exId: string): LiftEntry[] {
+  const byDay: Record<string, LiftEntry> = {};
+  for (const w of loadHistory()) {
+    const e = w.ex.find(x => x.id === exId);
+    const sets = e?.sets.filter(s => s.kg !== undefined && s.reps).map(s => ({ kg: s.kg!, reps: s.reps! })) ?? [];
+    if (!sets.length) continue;
+    const top = sets.reduce((b, s) => (epley(s.kg, s.reps) > epley(b.kg, b.reps) ? s : b));
+    byDay[w.d] ??= { d: w.d, kg: top.kg, reps: top.reps, sets };
+  }
+  const lifts = read<Record<string, LiftEntry[]>>(KL, {});
+  for (const en of lifts[exId] ?? []) byDay[en.d] = en; // the tracker wins for its own lifts (it may hold manual edits)
+  return Object.values(byDay).sort((a, b) => b.d.localeCompare(a.d));
+}
+
+/** Next session's weight and reps for a weighted exercise, from its whole history. */
+export function suggest(e: Ex, bodyweight: number): Advice | null {
+  if (e.log !== 'kg') return null;
+  return advise(liftOf(e), exerciseHistory(e.id), bodyweight);
+}

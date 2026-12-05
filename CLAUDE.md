@@ -133,23 +133,36 @@ WHOOP panel, accountability bot); future days in the DailyPlan strip show the de
 session and its "Next session" targets follow `nextSession()`. The meal plan's `WEEK` training labels follow the default week.
 The owner has NO weekend football (said 2026-11-30) — do not plan around a match.
 
-**Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `RULES`): exercises unchanged from the 2026-11-30 plan, which is
-fixed for 8 weeks (until late January 2027) — do not swap exercises before then unless the owner asks. Power
-work first (Push shot-put throw + landmine punch press; Pull explosive pull-up + heavy carry + neck; Shoulders overhead
-slam + neck; Legs jumps + sprints + Cossack + ankle finisher). ONE `heavy` lift each: bench, weighted pull-up, push press,
-trap bar — 4 × 3-5, 3 min, 1-2 reps in reserve, never to failure. Size work: the written sets, slow lowering, stretch
-pause, squeeze, LAST set to failure. The per-day posture finishers were dropped (the Daily routine covers them). Keep
-LiftTracker ranges and the Track sets-per-muscle line in step with `SESSIONS`.
+**Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `RULES`) — rebuilt 2026-12-05 from the owner's own list, which
+overrides the earlier "fixed for 8 weeks" plan; the new one is fixed to the end of January 2027. The owner does NOT want: med
+balls (throws/slams), weighted dips, farmer's carries, barbell bench or push press (wrists — keep pressing to dumbbells,
+machines and cables). Push: optional speed push-ups on handles (no clapping/landing) → incline DB press (heavy 4 × 6-8) →
+machine chest press → high-to-low cable fly → lateral raise → pushdown → overhead cable extension. Pull: explosive pull-up →
+weighted pull-up (heavy 4 × 3-5) → chest-supported row → lat pulldown → face pull → incline curl → hammer curl → optional neck.
+Shoulders & Arms: seated DB press (heavy 4 × 6-8) → lateral → rear delt → DB shrug → preacher/Bayesian → single-arm pushdown.
+Legs (his list): warm-up → sprints (speed) → optional box jump → trap bar (heavy 4 × 3-5) → leg curl → leg extension → calves →
+ankle finisher (ankle still rehabbing). **Every exercise is defined once there** — log type, rest, weight `step`, `load`,
+`bw`, `track`, `since`, `heavy` — and the tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus a LEGACY map for old
+ids: bench, dips, bss, pushpress) are derived from it. `heavy` comes from the data, not the rep range. Keep the Track
+sets-per-muscle line in step.
+
+**Eat today** (top of ★ Plan, `src/lib/intake.ts`): the ONE daily target — 3,400 kcal / 180g protein (the meal plan),
++500 on kickboxing day, ±200 from the weigh-in trend (same 0.1-0.35 kg/week window as BulkCheck). The Fuel log and the
+embedded AI page use the same `targetMacros()`. Shows eaten-so-far vs a 7am→10pm pace only when today has a fuel log
+(`gymforge_food_<UTC date>`), and one "eat now" line keyed to what the app knows: time, kickboxing day, workout in progress,
+workout finished in the last 2 hours. It cannot know when he trains, so pre-workout is "1-2 hours before". Recomputed on
+every open and when the app returns to the foreground.
 
 **Workout mode** (gym-log style, in GymForge's own look — no copied branding): each session card has **Start**, which
 opens `WorkoutSession.tsx` in place of the Plan: per exercise a SET · PREVIOUS · KG · REPS · ✓ table (`log` in gymPlan.ts:
-`kg` / `reps` / `tick`; `+kg` header on dips and pull-ups), pre-filled grey with the tracker's `advise()` target for
-tracked lifts, else last time (`previousSets`). Ticking an empty row uses the grey numbers; a kg row with nothing to fill is
+`kg` / `reps` / `tick`; `+kg` header on dips and pull-ups), pre-filled grey with `suggest()` — the tracker's `advise()` double progression applied to EVERY
+weighted exercise from one history (`exerciseHistory`: tracker entries + finished workouts) — else last time. Ticking an empty row uses the grey numbers; a kg row with nothing to fill is
 flagged red, not saved. Ticking starts the rest timer (`rest` per exercise: 3:00 on heavy lifts), with ±15s/Skip and a
 vibration at zero; a screen wake lock is requested. The in-progress workout is `gymforge_workout_active`, saved on every
 change (survives refresh; Hide → a Resume banner). Finish (`finishWorkout` in `src/lib/workouts.ts`) saves done sets only to
 `gymforge_workouts` (newest first, cap 200) with new bests (Epley, bodyweight added on dips/pull-ups), writes tracked lifts
-into `gymforge_lifts` as that day's entry, and shows a summary. Track → **History** lists finished workouts. Finished
+into `gymforge_lifts` as that day's entry, and shows a summary with next session's weights for every weighted
+exercise. An in-progress workout is lined up with the current plan on load (removed exercises dropped, new ones added). Track → **History** lists finished workouts. Finished
 workouts name their session in `loggedSessions()`, so they drive the cycle; once one is finished today the Plan points at
 the next session. No notifications — vibration only. Exercise ids in gymPlan.ts are permanent (history is keyed on them);
 the tracked ones match LiftTracker ids, Push's lateral raise is `lateral_push` so it stays out of the tracker.
@@ -276,7 +289,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v84`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v85`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
