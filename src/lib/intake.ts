@@ -9,7 +9,7 @@
 import { weeklyRate } from '../components/BulkCheck';
 import { BREAKFAST, LUNCH, DINNER, SNACKS } from '../data/bulkPlan';
 import { loadActive, loadHistory } from './workouts';
-import { localDay } from './cycle';
+import { localDay, isKickboxingDay } from './cycle';
 import type { Macros } from './types';
 
 export const BASE_KCAL = 3400;
@@ -35,7 +35,7 @@ function trendAdjust(): { kcal: number; why?: string } {
 export function dailyTarget(now = new Date()): { kcal: number; protein: number; notes: string[] } {
   const notes: string[] = [];
   let kcal = BASE_KCAL;
-  if (now.getDay() === 2) { kcal += KICKBOXING_EXTRA; notes.push(`kickboxing +${KICKBOXING_EXTRA}`); }
+  if (isKickboxingDay(now)) { kcal += KICKBOXING_EXTRA; notes.push(`kickboxing +${KICKBOXING_EXTRA}`); }
   const t = trendAdjust();
   kcal += t.kcal;
   if (t.why) notes.push(t.why);
@@ -69,8 +69,8 @@ export function eatNow(now = new Date()): { title: string; text: string } {
   if (finished && now.getTime() - finished.end < 2 * 3600 * 1000) return { title: 'Post-workout — eat within 2 hours', text: `40g+ protein and plenty of carbs: ${pick(DINNER)}, or a shake and ${SNACKS.find(s => s.id === 'S5')?.name ?? 'a bagel'}.` };
   if (h >= 21.5) return { title: 'Before bed', text: 'Slow protein overnight: 250g Greek yoghurt or cottage cheese, with some berries.' };
   if (h < 10) return { title: 'Breakfast', text: `40g+ protein to start the day: ${pick(BREAKFAST)}.` };
-  if (dow === 2) {
-    if (h < 17) return { title: 'Kickboxing tonight', text: `2-3 hours before class: carbs + protein, low fat — ${pick(LUNCH)}. 30-60 min before: a banana.` };
+  if (isKickboxingDay(now)) {
+    if (h < 17) return { title: 'Kickboxing today', text: `2-3 hours before class: carbs + protein, low fat — ${pick(LUNCH)}. 30-60 min before: a banana.` };
     return { title: 'After class', text: `40g+ protein and carbs: ${pick(DINNER)} — plus the extra shake on a kickboxing day.` };
   }
   const liftingDay = [1, 3, 4, 5, 6].includes(dow) && !finished;

@@ -187,3 +187,62 @@ export const STRIKE_PLAN: [string, string][] = [
   ['At home, 10 minutes', 'Shadowbox 3 rounds in front of a mirror on any rest day: round 1 guard only, round 2 punches, round 3 kicks. Film one round a week.'],
   ['Check it', 'Film a bag round side-on every two weeks. Look for: heel turning, head over the lead knee not past it, hands returning, standing-foot pivot on kicks.'],
 ];
+
+/* ---------- Added 2026-12: hips, movement, drills, and two sessions a week ---------- */
+
+export const HIP_ROTATION: [string, string][] = [
+  ['The one idea', 'Your hips do not turn on their own — your FEET turn them. Push the floor with the ball of the foot, spin the heel, and the hip has no choice but to turn. Think "heel out", not "turn the hips".'],
+  ['Feel it first — the heel test', 'Stand in your stance, back heel off the floor. Push through the ball of the back foot and spin the heel outwards, like stubbing out a cigarette. Your back hip and belt buckle swing round to face forward. That is the whole movement. 20 slow reps, no arms.'],
+  ['Hips first, then shoulders — the whip', 'The belt buckle turns a split second BEFORE the chest, then the shoulder, then the fist arrives last. Hips and shoulders turning together as one block is a push, not a whip. Feel it: hands on hips, turn the hips while holding the shoulders back for a beat, then let them snap through.'],
+  ['Turn around a pole, do not lunge', 'Imagine a pole running from the top of your head to the floor through your middle. Turn around it. On a cross your nose ends over your lead knee — never past it. Lunging forward feels hard and lands soft.'],
+  ['Soft knees, right width', 'Locked knees block the turn; keep both slightly bent and let the back knee turn in with the heel. Feet a bit wider than your shoulders and not on one line — on a tightrope you cannot rotate.'],
+  ['Cross', 'Back heel out, back hip drives FORWARD at the target (not just round), lead hip goes back — like closing a door with your hip. Finish with the belt buckle facing the target and the back shoulder under your chin.'],
+  ['Lead hook', 'Shift a touch of weight onto the lead leg, then the lead heel turns OUT (toes point in) and the lead hip slams round through the target like shutting a car door with your hip. The arm is a locked frame that just rides along.'],
+  ['Uppercut', 'The hip turns AND lifts: bend the knees a little, then drive up through the legs as the hip turns. The fist travels up because the body did.'],
+  ['Roundhouse kick', 'Step out, then pivot on the ball of the standing foot until the heel points at the target (90-180°). The kicking hip rolls OVER so it ends on top, belly button turned past the target. The kick is that roll — the leg just goes along.'],
+  ['Teep', 'The odd one out: the hips drive straight FORWARD (a thrust), not round. Knee up, then push the hip through.'],
+  ['Turn and come back', 'Power is turning hard AND stopping. The hip snaps back into stance straight away — staying turned leaves you open and makes the next shot slow.'],
+  ['What goes wrong', 'Flat back heel · arm moving before the hip · leaning forward · turning only the shoulders · locked knees · feet too narrow or in a line. Film yourself side-on: the heel tells you everything.'],
+];
+
+export const HIP_DRILLS: [string, string][] = [
+  ['Heel turns — 20 per side', 'The heel test above, slow, then faster. Every day: it takes a minute and it is the drill that makes rotation automatic.'],
+  ['Hips-only shadowboxing — 1 round', 'Hands on your hips. Throw "crosses" and "hooks" with just the feet and hips. You should be able to feel the power without any arms.'],
+  ['Slow-motion shadowboxing — 1 round', 'Every punch at 20% speed with the full foot pivot, feeling the order: foot, hip, chest, shoulder, fist. Slow is where the pattern is learnt.'],
+  ['Turn-only bag round', '3 minutes of single crosses and hooks at 50% power. Watch your back heel on every one. No combinations.'],
+  ['Kick pivot drill — 10 per side', 'Hold a wall or chair. Slow roundhouse: step out, pivot the standing foot fully, roll the hip over, hold the finish for a second. Then on the bag at half power.'],
+  ['Mobility that unlocks it', 'Tight hips cannot rotate. The 90/90 switches, couch stretch and adductor rock-backs in Gym → Daily routine are your rotation mobility — do them on class days.'],
+];
+
+export const MOVEMENT: [string, string][] = [
+  ['Stance', 'Lead foot pointing at them, back foot at about 45° on the ball, feet a bit wider than shoulders, weight 50/50, knees soft. Light on your feet, not bouncing high.'],
+  ['Step, then drag', 'Move the foot nearest the direction first, then the other the same distance. Forward = lead foot first; back = back foot first. Never cross your feet; your stance width never changes.'],
+  ['In and out', 'Step in with your first shot, step out after your last. Standing in front of them after a combination is where you get hit.'],
+  ['Angles', 'After a combination, pivot on the lead foot (swing the back leg round 45-90°) or step off to the side. Now you can hit them and they cannot hit straight back.'],
+  ['Never straight back', 'Backing up in a line gets you walked onto the ropes. Circle away from their power hand or pivot off.'],
+  ['Kicking range', 'Kicks need a step more distance than punches. Step in to kick (small lead step, then kick) or switch kick; kick from where they cannot punch you.'],
+  ['Rhythm and feints', 'Change pace. Half-steps and shoulder feints draw a reaction; hit what they open.'],
+  ['Movement drills', 'One footwork-only shadow round every session: forward, back, side to side, pivots. In group, a partner mirror drill (one leads, one follows) is ideal. Skipping 3 rounds builds the bounce.'],
+];
+
+export const POWER_SPEED_DRILLS: [string, string][] = [
+  ['Power singles — punches', '10 crosses and 10 lead hooks on the bag, ONE shot at a time, full reset between each, maximum turn. Power is learnt one rep at a time, not in long combinations.'],
+  ['Power singles — kicks', '10 roundhouses each side on the bag, full reset, full pivot and hip roll. Then 10 low kicks each side.'],
+  ['Speed bursts', '10 seconds of the fastest straight punches you can throw, hands back to the face every time, then 50 seconds easy. 5 rounds. Loose shoulders, sharp exhale.'],
+  ['Snap rounds', 'A round of jab-cross at 70% where the ONLY focus is snapping the hand back faster than it went out.'],
+  ['Kick-check-kick', 'With a partner in group: they kick, you check, you kick straight back. Builds the habit of answering.'],
+  ['Pads on your fix', 'In the 1-to-1, ask for 2-3 rounds of pads on the one thing you are fixing — pads reward clean technique with a loud pop.'],
+  ['Shin conditioning', 'Kicking the bag regularly conditions the shin slowly and safely — see Combat → Toughness. Never hit hard objects to "toughen" them.'],
+];
+
+export const TWO_SESSIONS: [string, string][] = [
+  ['What each session is for', '1-to-1 = LEARNING: the coach fixes your technique. Group = REPS and pressure: drills, partner work, sparring, where the fix has to hold up. Use them differently.'],
+  ['Before the 1-to-1', 'Pick ONE thing — from ★ This Session, or what felt wrong in group — and tell the coach in the first minute. "My hook feels weak" gets you a better session than "whatever you think".'],
+  ['During it', 'Ask: "What is the one thing I should fix?" and "What should it feel like?". Ask them to film one round on your phone. Get 2-3 rounds of pads on the fix.'],
+  ['Straight after', 'Write the coach\'s correction down (rate it in ★ This Session). Corrections forgotten by the next day did not happen.'],
+  ['In group', 'Bring that one correction into every drill. Ask your partner to watch for it ("is my heel turning?"). Spar at 50% working the fix, not trying to win.'],
+  ['Between sessions — 15 minutes, 2-3 times', 'Round 1: footwork only. Round 2: the fix, slow. Round 3: the fix at speed. Then 20 heel turns per side. Mirror or film. This is where most of the progress is made.'],
+  ['Every 4 weeks', 'Film the same three combinations on the bag, side-on, and compare with last month. That is your real progress check.'],
+  ['Do not', 'Chase a new combination every week · drill when exhausted (that grooves bad habits) · spar to win · skip the warm-up.'],
+  ['Recovery', 'Two classes plus four lifts is a lot. Set your class days below or in Gym, and the app keeps legs away from the day before a class and adds 500 kcal on class days.'],
+];

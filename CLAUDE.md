@@ -121,10 +121,14 @@ workout, the Training customise block and workout generation are hidden, because
 meals are cached in `gymforge_ai_meals` and only regenerate on Rebuild or a retaken quiz — do not reintroduce generate-on-mount. **Keep it condensed: every rule stated once, each
 session exists once (no separate detail pages), new detail goes behind a tap — not a new section.**
 
+**Kickboxing days** are a setting: `gymforge_kickboxing_days` (getDay numbers, default [2]; group + a weekly 1-to-1 since
+2026-12-05), picked in `KickboxingDays.tsx` (Gym cycle card and Combat → Every strike). `kickboxingDays()`/`isKickboxingDay()`
+in cycle.ts drive the legs rule, `todaysSession()` and the +500 kcal in intake.ts — never hard-code Tuesday.
+
 **The cycle** (`src/lib/cycle.ts`): Push → Pull → Shoulders & Arms → Legs → repeat, in the owner's order. `nextSession()`
 reads the most recent session logged in `gymforge_lifts` (`LIFT_SESSION` maps lift ids → sessions) and returns the next;
 upper days rotate Push → Pull → Shoulders from the last upper session; legs is OWED once a Shoulders session is logged after
-the last legs, and is then next on the first allowed day (7+ days since the last legs, not the day before kickboxing, Tue) —
+the last legs, and is then next on the first allowed day (7+ days since the last legs, not ON or the day before ANY kickboxing day) —
 so a missed legs day comes back rather than losing its turn. With today already logged the rules are judged for tomorrow,
 and the Plan keeps today's card highlighted ("today") rather than calling it done. Nothing logged → the
 default week Mon Push · Tue kickboxing · Wed Pull · Thu Shoulders · Fri Legs · Sat optional bag rounds/catch-up · Sun
@@ -228,7 +232,9 @@ hair with scissors" fold sits under it (home trims only; fades stay with the bar
 
 Thirteen pages in six tabs (same `GROUPS` pattern as Gym). Striking opens on **Every strike** (`?tab=manual`, data in
 `src/data/strikeManual.ts`): power leaks, the guard, every punch and kick (sequence/power/speed/fault/drill), the
-knee-raise answer per kick, hook wrist pain, speed, cited research, a 6-week plan. Stance & basics links there instead of
+knee-raise answer per kick, hook wrist pain, speed, cited research, a 6-week plan — plus (2026-12-05) the kickboxing-days picker,
+"1-to-1 + group" (`TWO_SESSIONS`), step-by-step hip rotation + drills (`HIP_ROTATION`, `HIP_DRILLS` — Hips & power links here
+instead of repeating it), footwork (`MOVEMENT`) and power/speed drills (`POWER_SPEED_DRILLS`). Stance & basics links there instead of
 repeating the punches and kicks. The default tab is **★ This Session**
 (`FightFocus.tsx`): a 17-step kickboxing progression, one focus per class. Rating "nailed it" advances,
 anything else repeats; the log is `gymforge_fight_log`. Tuesday's session on Command links to it.
@@ -294,7 +300,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v87`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v88`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

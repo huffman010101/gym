@@ -4,7 +4,8 @@ import { ArrowLeft, Shield, Swords, Hand, AlertTriangle, Target, Users, Zap, Che
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { STRIKING, COMBAT_POWER, STREET_ESCAPES } from '../data/docNotes';
-import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN } from '../data/strikeManual';
+import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN, HIP_ROTATION, HIP_DRILLS, MOVEMENT, POWER_SPEED_DRILLS, TWO_SESSIONS } from '../data/strikeManual';
+import KickboxingDays from '../components/KickboxingDays';
 import FightFocus from '../components/FightFocus';
 
 type Tab = 'focus' | 'manual' | 'fundamentals' | 'striking' | 'hips' | 'takedowns' | 'ground' | 'chokes' | 'drills' | 'strategy' | 'gym' | 'tough';
@@ -368,8 +369,15 @@ export default function Combat() {
         {tab === 'manual' && (
           <div className="fade-up stagger space-y-3" data-testid="strike-manual">
             <OneThing points={STRIKE_FIX} />
+            <div className="bg-[#111] border border-red-500/30 rounded-2xl p-4 space-y-3" data-testid="two-sessions">
+              <KickboxingDays />
+            </div>
+            <Fold title="1-to-1 + group each week — how to grow fastest" tag="Learn in the 1-to-1, rep it in group, 15 minutes at home between" items={TWO_SESSIONS} />
             <Block title="Why the power is not there — most likely first" items={STRIKE_POWER_LEAKS} />
+            <Fold title="How to actually rotate your hips" tag="The engine behind every punch and kick — step by step" items={HIP_ROTATION} />
+            <Fold title="Hip rotation drills — 5 minutes" tag="Do them before every session and at home" items={HIP_DRILLS} />
             <Fold title="The guard — hands high and why they drop" tag="Rear hand on the cheek, elbows on the ribs, chin down" items={STRIKE_GUARD} />
+            <Fold title="Movement — footwork that puts you in range" tag="Step-drag, in and out, angles, kicking range" items={MOVEMENT} />
             <SectionTitle icon={Hand} title="Punches" sub="Orthodox stance (left foot forward). Southpaw: mirror everything." />
             {PUNCHES.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
             <Fold title="Hook hurting your wrist? The fix" tag="It is the wrist bending at impact — eight things that stop it" items={HOOK_WRIST} />
@@ -377,6 +385,7 @@ export default function Combat() {
             <Fold title="Lift the knee first? The answer, kick by kick" tag="No on the roundhouse; yes on the teep, knees and head kick" items={KNEE_QUESTION} />
             {KICKS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
             <SectionTitle icon={Target} title="Speed, the research, and putting it into class" />
+            <Fold title="Power and speed drills" tag="Singles, speed bursts, snap rounds, kick drills" items={POWER_SPEED_DRILLS} />
             <Fold title="How to get faster" tag="Relaxed, no telegraph, snap back, read the chest" items={SPEED} />
             <Fold title="What the research says" tag="Power comes from the ground up — and relaxing makes you faster" items={RESEARCH} />
             <Block title="Your 6-week plan to put it in" items={STRIKE_PLAN} />
@@ -413,14 +422,10 @@ export default function Combat() {
 
             <SectionTitle icon={Target} title="Boxing and striking — the hip as an engine" />
 
-            <Fold title="The rear hip drives every power shot" tag="Cross, rear hook, rear kick, rear elbow" items={[
-              ['The sequence, in order', 'Push the floor with the rear foot → the rear heel spins outward → the hip turns → the trunk follows → the shoulder → the fist arrives last. If your fist moves before your hip does, you are arm-punching, and the shot has your arm weight behind it instead of your bodyweight.'],
-              ['The heel is the tell', 'Watch anyone\'s rear heel on a cross. If it stays flat and pointing backwards, the hip could not rotate and the punch has nothing on it. The heel turning out is what allows the hip to open. Film yourself: this is the single fastest fault to spot and fix.'],
-              ['Rotate around a fixed axis, do not lunge', 'Your spine is the axle. The hip rotates around it; your head should not travel forward past your lead knee. Lunging shifts your weight over your lead foot, which is how you end up falling into shots and getting countered.'],
-              ['Connect the hip to the FLOOR, not the air', 'Force is only produced against the ground. A punch thrown while stepping, jumping or backing up has almost nothing behind it, no matter how hard the hip turns — because the hip has nothing to push against.'],
-              ['Lead hook — the same thing mirrored', 'Lead hip and lead heel turn INTO the shot as the lead foot pivots. The arm stays a fixed frame; the power is the pivot. A lead hook thrown with a flat lead foot is an arm punch by definition.'],
-              ['Relax, then arrive', 'Tension in the shoulder slows the whip and cuts the hip out of the chain. Stay loose through the throw and stiffen only at impact — this is what actually delivers your bodyweight rather than your arm weight.'],
-            ]} />
+            <button onClick={() => setTab('manual')} className="w-full text-left bg-[#111] border border-red-500/30 rounded-2xl px-4 py-3">
+              <span className="block text-sm font-bold text-red-300">How to rotate your hips for punches and kicks →</span>
+              <span className="block text-[11px] text-gray-500 mt-0.5">Step by step, per strike, with drills — in Striking → Every strike.</span>
+            </button>
 
             <Fold title="Hips in defence and movement" tag="Where most people forget the hips exist entirely" items={[
               ['Slipping is a hip movement', 'A slip is a small hip rotation that moves your head off the centre line, not a lean or a duck with the neck. Rotating from the hips keeps your feet under you and — crucially — leaves you loaded to counter. Leaning takes you off balance and gives you nothing back.'],
