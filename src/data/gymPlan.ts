@@ -84,3 +84,21 @@ export const RULES: [string, string][] = [
   ['Deload every 6-8 weeks', 'One week with half the sets at the same weights.'],
   ['Stick with it', 'Same exercises for the next 8 weeks (to the end of January). Change the weights, not the plan — switching programmes is a common reason lifts stall.'],
 ];
+
+/**
+ * "How to train for muscle" — the evidence behind the rules, short. Shown collapsed under How to run it.
+ * Numbers are for this plan; keep them in step with SESSIONS.
+ */
+export const TRAINING: [string, string][] = [
+  ['Effort is the main thing', 'A set only builds muscle if it ends close to failure: 0-3 reps left in the tank. Most people stop 5+ short and wonder why nothing grows. Stop 1-2 short on most sets, take the last set of each size exercise to failure — not the heavy lifts.'],
+  ['Reps', 'Anything from about 5 to 30 reps builds muscle IF it ends near failure. 6-12 is the most efficient (less fatigue than 20s, less joint stress than 3s). Strength needs heavier work too — that is why each day has one heavy lift at 3-8.'],
+  ['Sets per muscle per week', 'Growth keeps rising with hard sets up to roughly 10-20 a week per muscle. Your plan gives about 10 for chest and back, 9 for arms, 7 for side delts and quads. A lagging muscle gets 2-3 more sets — not a new exercise.'],
+  ['How often', 'Training a muscle twice a week grows it slightly better than once, mostly because it spreads the sets out — past about 8-10 hard sets in one session, extra sets do little. Your arms and side delts get two days; chest, back and legs get one big session each, which is fine at this volume.'],
+  ['Rest between sets', '2-3 minutes on the heavy and compound lifts, 1-2 minutes on isolation. Longer rest built more muscle than 1 minute in studies, because you lift more on the next set. Cutting rest to feel the burn costs you reps.'],
+  ['Squeeze — yes, on the right lifts', 'On isolation work, rows and pulldowns, think about the muscle, pause and squeeze it for a second at the top. In one study, "squeeze the muscle" grew the biceps about twice as much as just moving the weight. On the heavy lifts and sprints, think about moving fast instead.'],
+  ['The stretch matters most', 'Muscles grow best when loaded at their long, stretched position. Lower for 2-3 seconds, pause a beat at the stretch, never cut the bottom off a rep. When you can no longer do full reps on the last set, 2-3 half reps at the bottom are fine.'],
+  ['Lift with intent', 'Controlled down, as fast as you can up — even when the bar moves slowly. Slow lifting on purpose (5-second ups) builds less.'],
+  ['Progress', 'Same exercises, more reps then more weight — the grey numbers in a workout do this for you. If a lift stops moving for 3 sessions, check food and sleep before the programme.'],
+  ['Recovery', 'Muscle is built between sessions: 8 hours sleep, 180g protein spread over 4 meals, and a deload week every 6-8 weeks. Being sore is not the goal and not a sign it worked.'],
+  ['The honest bit', 'These come from meta-analyses of training studies, mostly on young men. They are averages — consistency over months beats any single detail here.'],
+];
