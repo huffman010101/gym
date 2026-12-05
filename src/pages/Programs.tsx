@@ -15,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, RULES, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
+import { SESSIONS, RULES, TRAINING, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, localDay, type Sess } from '../lib/cycle';
 
 /*
@@ -125,6 +125,29 @@ function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
         <button onClick={() => setTab('food')} className="text-orange-300 font-semibold">{eaten ? 'Update fuel log' : 'Log food'} →</button>
         <button onClick={() => setTab('meals')} className="text-gray-400">Meal plan →</button>
       </div>
+    </div>
+  );
+}
+
+/** Collapsed by default — the detail behind a rule list, one tap away. */
+function FoldLines({ title, tag, items }: { title: string; tag: string; items: [string, string][] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-testid="training-fold">
+      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
+        <span className="min-w-0">
+          <span className="block font-bold text-orange-300">{title}</span>
+          <span className="block text-[11px] text-gray-500 mt-0.5">{tag}</span>
+        </span>
+        <ChevronDown size={16} className={`text-gray-500 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="px-4 pb-4 space-y-2">
+          {items.map(([t, d]) => (
+            <p key={t} className="text-[13px] text-gray-400 leading-relaxed"><span className="font-semibold text-gray-200">{t}. </span>{d}</p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -293,6 +316,7 @@ export default function Programs() {
             {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
 
             <Lines title="How to run it" items={RULES} />
+            <FoldLines title="How to train for muscle — the evidence" tag="Effort, reps, sets a week, how often, rest, squeezing, the stretch" items={TRAINING} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Kickboxing on Tuesday is your conditioning. Technique for every punch and kick: Combat → Striking.
             </p>

@@ -146,6 +146,10 @@ ankle finisher (ankle still rehabbing). **Every exercise is defined once there**
 ids: bench, dips, bss, pushpress) are derived from it. `heavy` comes from the data, not the rep range. Keep the Track
 sets-per-muscle line in step.
 
+Under How to run it, a collapsed **How to train for muscle** fold (`TRAINING` in gymPlan.ts): effort, reps, weekly sets,
+frequency, rest, squeezing, the stretch, intent, progress, recovery — the evidence behind RULES, behind a tap. Its per-muscle
+numbers must match SESSIONS.
+
 **Eat today** (top of ★ Plan, `src/lib/intake.ts`): the ONE daily target — 3,400 kcal / 180g protein (the meal plan),
 +500 on kickboxing day, ±200 from the weigh-in trend (same 0.1-0.35 kg/week window as BulkCheck). The Fuel log and the
 embedded AI page use the same `targetMacros()`. Shows eaten-so-far vs a 7am→10pm pace only when today has a fuel log
@@ -289,7 +293,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v85`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v86`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
