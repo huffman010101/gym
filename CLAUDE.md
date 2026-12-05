@@ -113,7 +113,7 @@ Vite + React 18 + TypeScript SPA, **HashRouter** (required for GitHub Pages), Ta
 
 `/programs` (titled **Gym**) has FOUR tabs (`GROUPS` in Programs.tsx; page + session data ≈ a third of the old ~1,000 lines):
 **★ Plan** (the cycle + four session cards + "How to run it"), **Track** (`bulk`: LiftTracker, BulkCheck, "the bulk in
-six lines", sets-per-muscle line · `history` WorkoutHistory · `physique`), **Food** (`meals` BulkMealPlan · `food` FoodLog · `ai` Plan, all
+short", sets-per-muscle line · `history` WorkoutHistory · `physique`), **Food** (`meals` BulkMealPlan · `food` FoodLog · `ai` Plan, all
 `embedded`) and **Daily routine** (`posture`). Old ids `push/pull/legs/core/rules/recovery` alias to `plan`, `mobility` to
 `posture` (`ALIAS` in resolveTab). Old routes `/plan`, `/food`, `/physique` are `<Navigate>` redirects to `?tab=ai|food|physique`.
 Embedded in Gym, the AI page (Food → Calories (AI)) shows only the calorie/macro targets and AI meals — its own AI
@@ -137,9 +137,10 @@ The owner has NO weekend football (said 2026-11-30) — do not plan around a mat
 overrides the earlier "fixed for 8 weeks" plan; the new one is fixed to the end of January 2027. The owner does NOT want: med
 balls (throws/slams), weighted dips, farmer's carries, barbell bench or push press (wrists — keep pressing to dumbbells,
 machines and cables). Push: optional speed push-ups on handles (no clapping/landing) → incline DB press (heavy 4 × 6-8) →
-machine chest press → high-to-low cable fly → lateral raise → pushdown → overhead cable extension. Pull: explosive pull-up →
+machine chest press → high-to-low cable fly → lateral raise → pushdown → overhead cable extension → cable crunch. Pull: explosive pull-up →
 weighted pull-up (heavy 4 × 3-5) → chest-supported row → lat pulldown → face pull → incline curl → hammer curl → optional neck.
-Shoulders & Arms: seated DB press (heavy 4 × 6-8) → lateral → rear delt → DB shrug → preacher/Bayesian → single-arm pushdown.
+Shoulders & Arms: seated DB press (heavy 4 × 6-8) → lateral → rear delt → DB shrug → preacher/Bayesian → single-arm pushdown → hanging leg raise
+(abs twice a week, added 2026-12-05 for visible abs; Track has the "Visible abs while you grow" line).
 Legs (his list): warm-up → sprints (speed) → optional box jump → trap bar (heavy 4 × 3-5) → leg curl → leg extension → calves →
 ankle finisher (ankle still rehabbing). **Every exercise is defined once there** — log type, rest, weight `step`, `load`,
 `bw`, `track`, `since`, `heavy` — and the tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus a LEGACY map for old
@@ -293,7 +294,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v86`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v87`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
