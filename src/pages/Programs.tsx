@@ -332,17 +332,18 @@ export default function Programs() {
             ]} />
             <LiftTracker />
             <BulkCheck />
-            <Lines title="The bulk in six lines" items={[
+            <Lines title="The bulk, short" items={[
               ['Target', 'The Hemsworth build: about 92-98kg lean, 84-88cm waist, 41-43cm arms at 6ft 4. Years, not months — tall frames take longer to fill.'],
               ['Rate', 'Gain 0.1-0.35kg a week. Gaining weight and losing fat at once only happens slowly — so bulk slowly, keep the waist steady, and cut later. Faster gain is mostly fat, and it shows on your face first.'],
               ['Eat for the day', 'The Eat-today card on the Plan gives the number: 3,400 kcal and 180g protein, +500 on kickboxing day, nudged ±200 by your weigh-ins. Food → Meal plan has the week.'],
               ['Stuck lifts', 'Almost always food first, then sleep, then effort. The tracker flags any lift that stops moving.'],
               ['Rock hard when you tense', 'Muscle size + being lean (12-14%) + practising the squeeze: squeeze at the top of size reps and flex the muscle 10-20s after the set.'],
+              ['Visible abs while you grow', 'Abs show at about 10-12% body fat, and a bulk adds a little fat, so you cannot have the fastest growth and sharp abs at once. Gain slowly (0.1-0.35kg a week), train abs twice a week (cable crunch on Push, leg raises on Shoulders) so they show through sooner, and check your waist at the navel every 2 weeks in Physique: up 2-3cm → 4-6 week mini-cut, then carry on.'],
               ['Keep your jawline', 'If it softens, do a 4-6 week mini-cut 400-500 kcal under maintenance with the same lifting, then bulk again.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Sets per muscle per week, as written: chest 10, back 10, biceps 9, triceps 9, side delts 7, quads 7, rear delts 6,
-              hamstrings 3 + the trap bar, traps 3, calves 3 — plus what the compounds add. Doing 2 sets of everything halves all of it.
+              abs 6, hamstrings 3 + the trap bar, traps 3, calves 3 — plus what the compounds add. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
