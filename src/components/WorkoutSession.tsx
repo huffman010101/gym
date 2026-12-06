@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Info, Plus, Minus, X, Timer } from 'lucide-react';
-import { SESSIONS, plannedReps, type Ex } from '../data/gymPlan';
+import { SESSIONS, plannedReps, focusOf, type Ex } from '../data/gymPlan';
 import { SESSION_NAME } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
 import { previousSets, suggest, mmss, type ActiveWorkout, type DoneSet } from '../lib/workouts';
@@ -67,10 +67,10 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   // Last time's sets, and the tracker's target for the tracked lifts — worked out once per workout.
   const bw = latestBodyweight() ?? 80;
   const info = useMemo(() => {
-    const out: Record<string, { prev: DoneSet[]; target?: { kg: number; reps: number; dir: string } }> = {};
+    const out: Record<string, { prev: DoneSet[]; target?: { kg: number; reps: number; dir: string; msg: string } }> = {};
     for (const e of session.exercises) {
       const a = suggest(e, bw);
-      out[e.id] = { prev: previousSets(e.id), target: a ? { kg: a.kg, reps: a.reps, dir: a.dir } : undefined };
+      out[e.id] = { prev: previousSets(e.id), target: a ? { kg: a.kg, reps: a.reps, dir: a.dir, msg: a.msg } : undefined };
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -137,8 +137,28 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
               <p className="text-[11px] text-gray-500 mt-0.5">
                 {e.sets}{e.rest ? ` · rest ${mmss(e.rest)}` : ''}
                 {target && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.reps}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
-                {e.heavy && ' · stop 1-2 reps short'}
+
               </p>
+              {(() => {
+                const f = focusOf(e);
+                const tone = f?.label === 'Explode' ? 'bg-sky-500/15 text-sky-200' : f?.label === 'Heavy' ? 'bg-red-500/15 text-red-200' : 'bg-emerald-500/15 text-emerald-200';
+                return (
+                  <div className="mt-1.5 space-y-1" data-testid="ex-guide">
+                    {e.log === 'kg' && (
+                      <p className="text-[11px] leading-relaxed text-gray-300">
+                        <span className="font-bold text-gray-100">This time: </span>
+                        {target ? target.msg : `First time — pick a weight you can do for ${plannedReps(e).split('-')[0]} reps with 1-2 left in the tank. From next time the app sets it.`}
+                      </p>
+                    )}
+                    {f && (
+                      <p className="text-[11px] leading-relaxed text-gray-400">
+                        <span className={`mr-1.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${tone}`}>{f.label}</span>
+                        {f.text}{f.cue && <span className="text-gray-300"> Form: {f.cue}</span>}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
               {howOpen === e.id && <p className="text-xs text-gray-400 leading-relaxed mt-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">{e.how}</p>}
             </div>
             <div className={`grid ${cols} gap-1.5 px-3 pb-1 text-[10px] font-black uppercase tracking-wider text-gray-600`}>

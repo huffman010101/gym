@@ -15,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, RULES, TRAINING, THE_GAME, PROGRESSION_EXAMPLE, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
+import { SESSIONS, RULES, TRAINING, THE_GAME, PROGRESSION_EXAMPLE, focusOf, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, localDay, kickboxingDays, DOW_NAMES, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 
@@ -59,6 +59,7 @@ function ExRow({ e, i }: { e: Ex; i: number }) {
       {open && (
         <div className="pl-7 pt-1.5 space-y-1">
           <p className="text-xs text-gray-400 leading-relaxed"><span className="text-emerald-300/80 font-semibold">How: </span>{e.how}</p>
+          {(() => { const f = focusOf(e); return f ? <p className="text-xs text-gray-400 leading-relaxed"><span className="text-orange-300/80 font-semibold">{f.label}: </span>{f.text}{f.cue ? ` Form: ${f.cue}` : ''}</p> : null; })()}
           <p className="text-xs text-gray-500 leading-relaxed"><span className="text-orange-300/80 font-semibold">Why: </span>{e.why}</p>
         </div>
       )}
