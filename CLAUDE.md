@@ -152,7 +152,9 @@ ids: bench, dips, bss, pushpress) are derived from it. `heavy` comes from the da
 sets-per-muscle line in step.
 
 Plan order (made simple 2026-12-06): Eat today → **The whole game** (`THE_GAME`, 4 numbered steps) → the cycle → session
-cards → **How your weights go up** (`PROGRESSION_EXAMPLE`, a worked incline example that must match `advise()`) → How to run
+cards → **How your weights go up** (`PROGRESSION_EXAMPLE`, a worked incline example at his real weights — best 40kg × 5
+per hand unassisted, 42.5 with a spot (2026-12-06), so 4 × 6-8 starts at 37.5 — that must match `advise()`). His gym's dumbbells
+go up in 2.5kg, so every `kg per hand` exercise has `step: 2.5` → How to run
 it (`RULES`) → the training fold. Bench stays out (wrists); RULES says so once.
 
 Under How to run it, a collapsed **How to train for muscle** fold (`TRAINING` in gymPlan.ts): effort, reps, weekly sets,
@@ -304,7 +306,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v89`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v90`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
