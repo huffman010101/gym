@@ -74,6 +74,49 @@ export function liftOf(e: Ex) {
   const [lo, hi] = plannedReps(e).split('-').map(Number);
   return { id: e.id, name: e.name, lo: lo || 8, hi: hi || lo || 12, step: e.step ?? 2.5, unit: e.load ?? 'kg', bw: e.bw, since: e.since, sets: plannedSets(e), heavy: !!e.heavy };
 }
+/** The one form point that matters most on each exercise — shown on every exercise in a workout. */
+const CUES: Record<string, string> = {
+  speed_pushup: 'Straight wrists on the handles, body like a plank, shove the floor away as fast as you can.',
+  incline: 'Shoulder blades pinned back and down, wrists over elbows, lower to a deep stretch at chest level.',
+  chestpress: 'Handles at mid-chest, shoulders kept back — do not let them roll forward at the end.',
+  fly: 'Fixed slight bend in the elbows, like hugging a big tree; feel the stretch when the arms open wide.',
+  lateral_push: 'Lead with the elbows to shoulder height, no swinging — lighter than you think.',
+  pushdown: 'Elbows pinned to your ribs; only the forearms move.',
+  ohtri: 'Elbows pointing up and in; let the hands sink deep behind your head.',
+  cablecrunch: 'Round your spine — ribs down to the hips. The hips stay still.',
+  explosive_pullup: 'Dead hang, then pull as fast as possible, chest to the bar.',
+  pullup: 'Elbows down into your back pockets, chest to the bar, full hang at the bottom.',
+  row: 'Chest glued to the pad, elbows to your hips, pause the squeeze.',
+  pulldown: 'Lean back a touch, pull the elbows down to your sides, full stretch at the top.',
+  facepull: 'Pull to your forehead with the elbows high; knuckles to the ceiling at the end.',
+  curl: 'Elbows stay back, behind your body; full stretch at the bottom.',
+  hammer: 'Elbows still at your sides, no swinging.',
+  neck_pull: 'Slow and small to start — never jerk.',
+  ohp: 'Back flat on the pad, elbows slightly forward, press up and in.',
+  lateral: 'Lead with the elbows to shoulder height, no swinging — lighter than you think.',
+  reardelt: 'Lead with the backs of your hands; squeeze the back of the shoulders.',
+  shrug: 'Straight up towards your ears, hold a second, no rolling.',
+  preacher: 'Armpits on the pad, lower all the way, never bounce.',
+  sa_pushdown: 'Elbow pinned to your side, full lockout, slow on the way up.',
+  legraise: 'Curl the pelvis up to the ribs — no swinging.',
+  sprint: 'Lean forward, drive the knees, push the ground back behind you.',
+  jump: 'Land soft and quiet; step down, never jump down.',
+  trap: 'Brace hard, push the floor away, hips and chest rise together.',
+  legcurl: 'Hips pressed into the pad, curl hard, lower slowly.',
+  legext: 'Squeeze the quads hard at the top for a full second.',
+  calves: 'Pause in the full stretch at the bottom — no bouncing.',
+};
+const SPEED = new Set(['speed_pushup', 'explosive_pullup', 'jump', 'sprint']);
+
+/** How to do the reps on this exercise: explode (speed work), heavy (strength lift) or squeeze (size work). */
+export function focusOf(e: Ex): { label: 'Explode' | 'Heavy' | 'Squeeze'; text: string; cue?: string } | null {
+  const cue = CUES[e.id];
+  if (SPEED.has(e.id)) return { label: 'Explode', text: 'Every rep as fast as possible, full rest. Stop the set the moment speed drops.', cue };
+  if (e.log === 'tick') return null;
+  if (e.heavy) return { label: 'Heavy', text: 'Controlled down, drive up fast. No squeezing and never to failure — stop 1-2 reps short.', cue };
+  return { label: 'Squeeze', text: '2-3 seconds down to a full stretch, squeeze for a second at the top. Last set to failure.', cue };
+}
+
 export const ALL_EXERCISES = SESSIONS.flatMap(s => s.exercises.map(e => ({ ...e, sess: s.id })));
 
 /** How to run it — every rule once. */

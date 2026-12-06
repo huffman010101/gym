@@ -177,7 +177,9 @@ vibration at zero; a screen wake lock is requested. The in-progress workout is `
 change (survives refresh; Hide → a Resume banner). Finish (`finishWorkout` in `src/lib/workouts.ts`) saves done sets only to
 `gymforge_workouts` (newest first, cap 200) with new bests (Epley, bodyweight added on dips/pull-ups), writes tracked lifts
 into `gymforge_lifts` as that day's entry, and shows a summary with next session's weights for every weighted
-exercise. An in-progress workout is lined up with the current plan on load (removed exercises dropped, new ones added). Track → **History** lists finished workouts. Finished
+exercise. Each exercise in a workout shows "This time:" (the `advise()` message — why the weight went up or stayed, or a
+first-time instruction) and a focus chip from `focusOf()` in gymPlan.ts — Explode (speed work), Heavy (the strength lift:
+no squeeze, stop 1-2 short) or Squeeze (size work) — with the one form cue from `CUES`. An in-progress workout is lined up with the current plan on load (removed exercises dropped, new ones added). Track → **History** lists finished workouts. Finished
 workouts name their session in `loggedSessions()`, so they drive the cycle; once one is finished today the Plan points at
 the next session. No notifications — vibration only. Exercise ids in gymPlan.ts are permanent (history is keyed on them);
 the tracked ones match LiftTracker ids, Push's lateral raise is `lateral_push` so it stays out of the tracker.
@@ -306,7 +308,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v90`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v91`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
