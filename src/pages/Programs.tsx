@@ -15,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, RULES, TRAINING, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
+import { SESSIONS, RULES, TRAINING, THE_GAME, PROGRESSION_EXAMPLE, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, localDay, kickboxingDays, DOW_NAMES, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 
@@ -276,6 +276,17 @@ export default function Programs() {
         {tab === 'plan' && !inWorkout && (
           <div className="fade-up space-y-3" data-testid="gym-plan">
             <EatToday setTab={setTab} />
+            <div className="bg-[#111] border border-white/10 rounded-2xl p-4" data-testid="the-game">
+              <p className="font-black text-white">The whole game</p>
+              <ol className="mt-2 space-y-2">
+                {THE_GAME.map(([t, d], i) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="w-6 h-6 rounded-full bg-orange-500 text-black text-xs font-black flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                    <p className="text-[13px] text-gray-400 leading-relaxed"><span className="font-bold text-gray-100">{t}. </span>{d}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
             {saved && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4" data-testid="summary">
                 <p className="font-black text-emerald-200">Workout saved — {SESSION_NAME[saved.sess]}</p>
@@ -317,6 +328,23 @@ export default function Programs() {
 
             {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
 
+            <div className="bg-[#111] border border-white/8 rounded-2xl p-4" data-testid="progression">
+              <h3 className="font-bold text-orange-300">How your weights go up</h3>
+              <p className="text-[13px] text-gray-400 leading-relaxed mt-1">
+                Every exercise has a rep range. Keep the weight until your <span className="text-gray-100 font-semibold">first set hits the top</span> of the
+                range with no set below the bottom — then add the smallest jump (2kg dumbbells, 2.5-5kg stack or bar) and start again at the bottom.
+              </p>
+              <div className="mt-2.5 rounded-lg bg-black/25 divide-y divide-white/5">
+                <p className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-gray-500">Example — incline DB press, 6-8 reps</p>
+                {PROGRESSION_EXAMPLE.map(([w, sets, verdict]) => (
+                  <div key={w} className="px-3 py-1.5 grid grid-cols-[3.2rem_1fr] gap-2 text-[12px]">
+                    <span className="text-gray-500 font-semibold">{w}</span>
+                    <span><span className="text-gray-200 tabular-nums">{sets}</span><span className="block text-[11px] text-orange-200/90">{verdict}</span></span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Heavy lifts work the same way with 3-5. Two sessions in a row below the bottom at one weight → drop 10% and build back. You never have to work this out — the grey numbers in a workout already do it.</p>
+            </div>
             <Lines title="How to run it" items={RULES} />
             <FoldLines title="How to train for muscle — the evidence" tag="Effort, reps, sets a week, how often, rest, squeezing, the stretch" items={TRAINING} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">

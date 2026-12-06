@@ -77,14 +77,29 @@ export function liftOf(e: Ex) {
 export const ALL_EXERCISES = SESSIONS.flatMap(s => s.exercises.map(e => ({ ...e, sess: s.id })));
 
 /** How to run it — every rule once. */
+/** The whole game, in four steps — the first thing on the Plan. */
+export const THE_GAME: [string, string][] = [
+  ['Turn up', 'Do the next session in the cycle — 4 lifts a week plus kickboxing. Missed sessions are the number one reason nothing changes.'],
+  ['Beat the grey numbers', 'Hit Start, lift what is pre-filled, tick each set. That IS progression — the app adds weight when you have earned it.'],
+  ['Eat the number', 'The target in Eat today, 180g protein every day, and weigh in 3-4 mornings a week so the target can adjust.'],
+  ['Sleep 8 hours and give it time', 'Same exercises until the end of January. Visible change takes 8-12 weeks — take a photo every 4 weeks in Track → Physique.'],
+];
+
+/** How weights go up — a worked example on incline DB press (6-8 reps). Matches advise() in LiftTracker. */
+export const PROGRESSION_EXAMPLE: [string, string, string][] = [
+  ['Week 1', '30kg × 7, 6, 6, 6', 'Set 1 not at 8 yet → same weight, aim for 8'],
+  ['Week 2', '30kg × 8, 7, 6, 6', 'Set 1 hit 8, nothing under 6 → 32kg next time'],
+  ['Week 3', '32kg × 6, 6, 5, 5', 'In the range → same weight, aim for 7'],
+  ['Week 4', '32kg × 7, 6, 6, 6', 'Getting there → same weight, aim for 8'],
+];
+
+/** How to run it — every rule once. */
 export const RULES: [string, string][] = [
   ['Order', 'Speed work first, fast, full rest. Then the heavy lift. Then size work.'],
   ['The heavy lift (marked)', '4 sets, 2-3 minutes rest, stop each set 1-2 reps short — never to failure. 3-5 reps on pull-ups and the trap bar, 6-8 on the dumbbell presses.'],
   ['Size work', 'Do the sets written. 2-3 seconds down, a beat in the stretch, squeeze at the top. Stop 1-2 reps short, LAST set to failure.'],
-  ['Next weights are automatic', 'Hit Start, tick each set. The grey numbers are what to lift: set 1 at the top of the range with every set in range → it adds weight next time; otherwise same weight, one more rep. Finish shows next session\'s weights.'],
-  ['Wrists', 'Dumbbells, machines and cables with your palms turned in a little are the easiest. Wrist wraps on heavy presses. Sharp pain or swelling: stop that exercise and get it looked at.'],
+  ['Wrists and bench', 'Bench is out on purpose: your wrists. Incline dumbbells build the same chest and let your wrists find their angle. Palms turned in a little, wraps on heavy presses. Sharp pain or swelling: stop that exercise and get it looked at.'],
   ['Deload every 6-8 weeks', 'One week with half the sets at the same weights.'],
-  ['Stick with it', 'Same exercises for the next 8 weeks (to the end of January). Change the weights, not the plan — switching programmes is a common reason lifts stall.'],
 ];
 
 /**
