@@ -157,6 +157,11 @@ per hand unassisted, 42.5 with a spot (2026-12-06), so 4 × 6-8 starts at 37.5 �
 go up in 2.5kg, so every `kg per hand` exercise has `step: 2.5` → How to run
 it (`RULES`) → the training fold. Bench stays out (wrists); RULES says so once.
 
+Warm-up and pre-workout (2026-12-09): Push, Pull and Shoulders open with a `tick` Warm-up exercise (`warmup_push`,
+`warmup_pull`, `warmup_sh`); the workout shows ramp-up sets on the heavy lift from `warmupSets()` (≈50/70/85% of the day's
+target, rounded down to the step; pull-ups: bodyweight then half the added weight). A collapsed **Before you train** fold
+(`BEFORE_TRAINING`) above the session cards covers the 1-2h meal, the 30-60 min snack, caffeine, water, creatine, after.
+
 Under How to run it, a collapsed **How to train for muscle** fold (`TRAINING` in gymPlan.ts): effort, reps, weekly sets,
 frequency, rest, squeezing, the stretch, intent, progress, recovery — the evidence behind RULES, behind a tap. Its per-muscle
 numbers must match SESSIONS.
@@ -308,7 +313,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v91`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v92`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
