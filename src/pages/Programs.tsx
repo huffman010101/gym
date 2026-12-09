@@ -15,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, RULES, TRAINING, THE_GAME, PROGRESSION_EXAMPLE, focusOf, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
+import { SESSIONS, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, focusOf, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, localDay, kickboxingDays, DOW_NAMES, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 
@@ -132,10 +132,10 @@ function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
 }
 
 /** Collapsed by default — the detail behind a rule list, one tap away. */
-function FoldLines({ title, tag, items }: { title: string; tag: string; items: [string, string][] }) {
+function FoldLines({ title, tag, items, testid = 'training-fold' }: { title: string; tag: string; items: [string, string][]; testid?: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-testid="training-fold">
+    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-testid={testid}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
         <span className="min-w-0">
           <span className="block font-bold text-orange-300">{title}</span>
@@ -327,6 +327,7 @@ export default function Programs() {
               </p>
             </div>
 
+            <FoldLines testid="before-fold" title="Before you train — warm-up and pre-workout snack" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, the warm-up" items={BEFORE_TRAINING} />
             {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
 
             <div className="bg-[#111] border border-white/8 rounded-2xl p-4" data-testid="progression">

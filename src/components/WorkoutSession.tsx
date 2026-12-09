@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Info, Plus, Minus, X, Timer } from 'lucide-react';
-import { SESSIONS, plannedReps, focusOf, type Ex } from '../data/gymPlan';
+import { SESSIONS, plannedReps, focusOf, warmupSets, type Ex } from '../data/gymPlan';
 import { SESSION_NAME } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
 import { previousSets, suggest, mmss, type ActiveWorkout, type DoneSet } from '../lib/workouts';
@@ -118,6 +118,9 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
         <button onClick={onFinish} className="rounded-xl px-4 py-2 text-sm font-black bg-emerald-500 text-black" data-testid="finish">Finish</button>
       </div>
 
+      <p className="text-[11px] text-gray-400 leading-relaxed px-1" data-testid="before-start">
+        Before you start: the Warm-up tick below, and the warm-up sets shown on the heavy lift. Not eaten for 3+ hours? A banana or a bagel with honey now.
+      </p>
       {w.ex.map(x => {
         const e = exOf(x.id);
         if (!e) return null;
@@ -144,6 +147,12 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                 const tone = f?.label === 'Explode' ? 'bg-sky-500/15 text-sky-200' : f?.label === 'Heavy' ? 'bg-red-500/15 text-red-200' : 'bg-emerald-500/15 text-emerald-200';
                 return (
                   <div className="mt-1.5 space-y-1" data-testid="ex-guide">
+                    {e.heavy && (
+                      <p className="text-[11px] leading-relaxed text-gray-300" data-testid="warmup-sets">
+                        <span className="font-bold text-gray-100">Warm-up sets first (not logged): </span>
+                        {warmupSets(e, target?.kg ?? prev[0]?.kg)}
+                      </p>
+                    )}
                     {e.log === 'kg' && (
                       <p className="text-[11px] leading-relaxed text-gray-300">
                         <span className="font-bold text-gray-100">This time: </span>

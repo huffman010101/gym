@@ -24,6 +24,7 @@ const NEW = '2026-12-05';
 
 export const SESSIONS: Session[] = [
   { id: 'push', name: 'Push', focus: 'Chest, triceps, side delts', note: 'Incline is the main lift — heavy, then size work. Wrist-friendly: dumbbells, machine and cables only.', exercises: [
+    { id: 'warmup_push', log: 'tick', rest: 0, name: 'Warm-up', sets: '5-7 min', how: '3 min easy bike or rower. Then band pull-aparts 2 × 15, arm circles both ways, 10 slow push-ups on the handles. Then the warm-up sets shown on the incline press.', why: 'Warm shoulders press more and stay healthy — your wrists and elbows like it too.' },
     { id: 'speed_pushup', log: 'reps', rest: 90, optional: true, name: 'Speed push-up on handles (optional)', sets: '3 × 5', how: 'Push-up handles or dumbbells for a straight wrist. Lower under control, then push up as fast as you possibly can — hands stay on the handles, no clapping, no landing. Full rest.', why: 'Fast pressing for punching power without a med ball or a bent wrist. Skip it if you are short on time.' },
     { id: 'incline', log: 'kg', rest: 150, heavy: true, step: 2.5, load: 'kg per hand', track: true, since: NEW, name: 'Incline DB press', sets: '4 × 6-8', how: 'Getting heavy dumbbells up: sit with them on your thighs, lie back and drive each knee up to kick them into place; at the end, bring them to your chest and sit up, or lower them to the floor — never drop them out to the sides. Bench at 30°. Dumbbells at chest level, wrists stacked over elbows, palms slightly turned in if your wrists prefer it. Lower slowly to a stretch, press up and slightly together. Shoulder blades pinned back.', why: 'Your main chest lift now — upper chest is what makes a chest look big in a T-shirt, and dumbbells let your wrists find their own angle.' },
     { id: 'chestpress', log: 'kg', rest: 120, step: 5, load: 'kg (machine)', track: true, since: NEW, name: 'Machine chest press (or flat DB press)', sets: '3 × 8-10', how: 'Seat so the handles line up with mid-chest. Neutral grip if the machine has one. Control the way back to a full stretch, drive out without locking hard.', why: 'Added to replace the bench and dips volume: heavy flat pressing with no barbell on your wrists.' },
@@ -34,6 +35,7 @@ export const SESSIONS: Session[] = [
     { id: 'cablecrunch', log: 'kg', rest: 60, step: 2.5, load: 'kg (stack)', name: 'Cable crunch', sets: '3 × 10-15', how: 'Kneel facing a high cable, rope beside your head, hips still. Curl your ribs down towards your hips by rounding the spine — the hips do not hinge. Squeeze hard at the bottom, control back up. Add weight like any other lift.', why: 'Abs are a muscle: loaded crunches make them thicker, so they show through at a higher body fat.' },
   ] },
   { id: 'pull', name: 'Pull', focus: 'Back width and thickness, biceps', note: 'Explosive pull-ups, then the heavy weighted pull-ups, then volume.', exercises: [
+    { id: 'warmup_pull', log: 'tick', rest: 0, name: 'Warm-up', sets: '5-7 min', how: '3 min easy rower. Then a 30s dead hang, 2 × 8 scap pull-ups (hang, pull the shoulders down without bending the arms), band pull-aparts 2 × 15. Then the warm-up sets shown on the weighted pull-up.', why: 'Wakes the lats and grip up before explosive and heavy pulling.' },
     { id: 'explosive_pullup', log: 'reps', rest: 120, name: 'Explosive pull-up', sets: '3 × 3', how: 'From a dead hang, pull as fast as you can, chest towards the bar. Lower under control, reset, go again. Stop when a rep slows.', why: 'Pulling power for the clinch.' },
     { id: 'pullup', log: 'kg', rest: 180, heavy: true, step: 2.5, load: 'kg added', bw: true, track: true, name: 'Weighted pull-up', sets: '4 × 3-5', how: 'Slightly wider than shoulders, full hang, pull your elbows down into your back pockets, chest to the bar, 2-3 seconds down. Dip belt. Neutral-grip handles if your wrists or elbows complain.', why: 'The strength lift for your back and the best lat builder there is.' },
     { id: 'row', log: 'kg', rest: 120, step: 2.5, load: 'kg per hand', track: true, name: 'Chest-supported row', sets: '3 × 8-10', how: 'Face-down on a bench at 30-45°. Let the shoulder blades stretch forward, drive the elbows to your hips, squeeze for a beat.', why: 'Back thickness with no lower-back load.' },
@@ -44,6 +46,7 @@ export const SESSIONS: Session[] = [
     { id: 'neck_pull', log: 'kg', rest: 60, step: 1.25, load: 'kg', optional: true, name: 'Neck flexion + extension (optional)', sets: '2 × 15 each', how: 'Lying on a bench, plate on a towel on your forehead (face up) or the back of your head (face down). Slow, full range. Start with no weight or 2.5kg.', why: 'Keeps your head steady when you get hit, and a thick neck reads as dense. Start absurdly light.' },
   ] },
   { id: 'shoulders', name: 'Shoulders & Arms', focus: 'Width, traps and arms', note: 'Shoulder press is the main lift — heavy, then width and arms. Two days after Push.', exercises: [
+    { id: 'warmup_sh', log: 'tick', rest: 0, name: 'Warm-up', sets: '5-7 min', how: '3 min easy bike or rower. Then band dislocates (or a towel) 2 × 10, band external rotations 2 × 12 each arm, one light set of 15 lateral raises. Then the warm-up sets shown on the shoulder press.', why: 'Shoulders are the joint that gets cranky first — five minutes here keeps them training.' },
     { id: 'ohp', log: 'kg', rest: 150, heavy: true, step: 2.5, load: 'kg per hand', track: true, since: NEW, name: 'Seated DB shoulder press', sets: '4 × 6-8', how: 'Back supported, dumbbells from ear height, elbows slightly forward, palms a little turned in if it suits your wrists. Press up and in, straight back down.', why: 'Your heavy shoulder lift now — replaces the barbell push press, which loads a bent-back wrist.' },
     { id: 'lateral', log: 'kg', rest: 60, step: 2.5, load: 'kg per hand', track: true, name: 'Lateral raise', sets: '4 × 12-20', how: 'Light, lead with the elbows, 2-3 seconds down. Last set to failure.', why: 'Second hit of the week on the muscle that most decides the Hemsworth look.' },
     { id: 'reardelt', log: 'kg', rest: 60, step: 2.5, load: 'kg per hand', name: 'Rear delt fly / reverse pec deck', sets: '3 × 15', how: 'Arms slightly bent, sweep out wide and back, squeeze the back of the shoulders for a second. Light.', why: 'Rear delts make the shoulders look round from every angle.' },
@@ -121,6 +124,29 @@ export const ALL_EXERCISES = SESSIONS.flatMap(s => s.exercises.map(e => ({ ...e,
 
 /** How to run it — every rule once. */
 /** The whole game, in four steps — the first thing on the Plan. */
+/** Before you train: warm-up and pre-workout food, behind a tap on the Plan. */
+export const BEFORE_TRAINING: [string, string][] = [
+  ['Warm-up, every session', '5-7 minutes: easy bike or rower, then the moves in the session\'s Warm-up tick, then the warm-up sets the workout shows on the heavy lift (about 50%, 70% and 85% of the day\'s weight, few reps, not logged). Legs has its own sprint warm-up.'],
+  ['Main meal 1-2 hours before', 'Carbs + lean protein, low fat and fibre so it digests: chicken and a rice pouch, a bagel with ham, oats with yoghurt. Eat today on the Plan suggests one from your meal plan.'],
+  ['Snack 30-60 minutes before (if it has been 3+ hours)', 'Fast carbs, small: a banana, a bagel or rice cakes with honey or jam, or a handful of dates. Add a yoghurt or a scoop of whey if you have not had protein for 3-4 hours.'],
+  ['Caffeine — optional, the one pre-workout that works', 'About 200mg (two espressos, or a pre-workout with that much) 30-60 minutes before. Not after about 3pm if you train late — poor sleep costs more than the caffeine gives. Most "pre-workout" powders are mainly caffeine.'],
+  ['Water', '500ml in the hour before, sipping through the session. A pinch of salt in it helps on kickboxing days.'],
+  ['Creatine', '5g of creatine monohydrate every day, any time — it is the best-evidenced supplement for strength and size. Timing does not matter; taking it daily does.'],
+  ['After', '40g+ protein and plenty of carbs within about 2 hours. Eat today switches to this when you finish a workout.'],
+  ['Skip', 'Long static stretching before lifting (save it for the daily routine), heavy fatty meals before, and training fasted on heavy days.'],
+];
+
+/** Ramp-up sets before a heavy lift, from the day's working weight: ~50% × 5, 70% × 3, 85% × 1 (pull-ups: bodyweight, then half the added weight). */
+export function warmupSets(e: Ex, working: number | undefined): string | null {
+  if (!e.heavy || e.log !== 'kg') return null;
+  const step = e.step ?? 2.5;
+  const r = (x: number) => Math.max(0, Math.floor(x / step) * step);
+  const f = (x: number) => (Number.isInteger(x) ? String(x) : String(+x.toFixed(2)));
+  if (!working) return e.bw ? 'Bodyweight × 5, then a light added weight × 3' : 'About 50% × 5, 70% × 3, 85% × 1 of today\'s weight';
+  if (e.bw) return `Bodyweight × 5 · +${f(r(working / 2))}kg × 3`;
+  return `${f(r(working * 0.5))}kg × 5 · ${f(r(working * 0.7))}kg × 3 · ${f(r(working * 0.85))}kg × 1`;
+}
+
 export const THE_GAME: [string, string][] = [
   ['Turn up', 'Do the next session in the cycle — 4 lifts a week plus kickboxing. Missed sessions are the number one reason nothing changes.'],
   ['Beat the grey numbers', 'Hit Start, lift what is pre-filled, tick each set. That IS progression — the app adds weight when you have earned it.'],
