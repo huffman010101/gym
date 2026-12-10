@@ -5,7 +5,7 @@ import { dailyTarget, eatenToday, eatNow, dayFraction } from '../lib/intake';
 import LiftTracker, { LIFTS, latestBodyweight } from '../components/LiftTracker';
 import WorkoutSession from '../components/WorkoutSession';
 import WorkoutHistory from '../components/WorkoutHistory';
-import { loadActive, saveActive, clearActive, finishWorkout, loadHistory, suggest, volume, duration, mmss, type ActiveWorkout, type SavedWorkout } from '../lib/workouts';
+import { loadActive, saveActive, clearActive, finishWorkout, loadHistory, suggest, volume, duration, mmss, workoutsThisWeek, type ActiveWorkout, type SavedWorkout } from '../lib/workouts';
 import BulkCheck from '../components/BulkCheck';
 import BulkMealPlan from '../components/BulkMealPlan';
 import Plan from './Plan';
@@ -44,8 +44,10 @@ function resolveTab(t: string | null): Tab | null {
 }
 const groupOf = (t: Tab) => GROUPS.find(g => g.subs.some(x => x.id === t))!;
 
-function ExRow({ e, i }: { e: Ex; i: number }) {
+function ExRow({ e, i, bw }: { e: Ex; i: number; bw: number }) {
   const [open, setOpen] = useState(false);
+  // The weight the app will pre-fill next time — visible before you press Start.
+  const a = e.log === 'kg' ? suggest(e, bw) : null;
   return (
     <button onClick={() => setOpen(o => !o)} className="w-full text-left px-4 py-2.5 block">
       <div className="flex items-baseline gap-3">
@@ -54,11 +56,19 @@ function ExRow({ e, i }: { e: Ex; i: number }) {
           {e.name}
           {e.heavy && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/90 bg-red-500/10 rounded px-1 py-0.5">heavy</span>}
         </span>
-        <span className="text-[11px] font-bold text-orange-400/90 flex-shrink-0">{e.sets}</span>
+        <span className="text-right flex-shrink-0">
+          <span className="block text-[11px] font-bold text-orange-400/90">{e.sets}</span>
+          {a && (
+            <span className={`block text-[10px] font-semibold tabular-nums ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-gray-400'}`} data-testid="ex-next">
+              {e.bw ? '+' : ''}{a.kg}kg × {a.reps}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}
+            </span>
+          )}
+        </span>
       </div>
       {open && (
         <div className="pl-7 pt-1.5 space-y-1">
           <p className="text-xs text-gray-400 leading-relaxed"><span className="text-emerald-300/80 font-semibold">How: </span>{e.how}</p>
+          {a && <p className="text-xs text-gray-400 leading-relaxed"><span className="text-orange-300/80 font-semibold">Next time: </span>{a.msg}</p>}
           {(() => { const f = focusOf(e); return f ? <p className="text-xs text-gray-400 leading-relaxed"><span className="text-orange-300/80 font-semibold">{f.label}: </span>{f.text}{f.cue ? ` Form: ${f.cue}` : ''}</p> : null; })()}
           <p className="text-xs text-gray-500 leading-relaxed"><span className="text-orange-300/80 font-semibold">Why: </span>{e.why}</p>
         </div>
@@ -69,6 +79,7 @@ function ExRow({ e, i }: { e: Ex; i: number }) {
 
 function SessionCard({ s, isNext, today, onStart }: { s: Session; isNext: boolean; today?: boolean; onStart: () => void }) {
   const [open, setOpen] = useState(isNext);
+  const bw = latestBodyweight() ?? 80;
   return (
     <div className={`bg-[#111] border rounded-2xl overflow-hidden ${isNext ? 'border-orange-400/45' : 'border-white/8'}`} data-session={s.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
@@ -86,10 +97,10 @@ function SessionCard({ s, isNext, today, onStart }: { s: Session; isNext: boolea
             <button onClick={onStart} className={`w-full rounded-xl py-2.5 text-sm font-black inline-flex items-center justify-center gap-2 ${isNext ? 'bg-orange-500 text-black' : 'bg-white/8 text-gray-200 border border-white/10'}`} data-start={s.id}>
               <Play size={14} fill="currentColor" /> Start {s.name}
             </button>
-            <p className="text-[11px] text-gray-500 mt-2">{s.note} Tap an exercise for how and why.</p>
+            <p className="text-[11px] text-gray-500 mt-2">{s.note} The weight under each set count is what the app will pre-fill. Tap an exercise for how and why.</p>
           </div>
           <div className="divide-y divide-white/5 border-t border-white/5">
-            {s.exercises.map((e, i) => <ExRow key={e.name} e={e} i={i} />)}
+            {s.exercises.map((e, i) => <ExRow key={e.name} e={e} i={i} bw={bw} />)}
           </div>
         </>
       )}
@@ -276,22 +287,23 @@ export default function Programs() {
         {/* ===== THE PLAN ===== */}
         {tab === 'plan' && !inWorkout && (
           <div className="fade-up space-y-3" data-testid="gym-plan">
-            <EatToday setTab={setTab} />
-            <div className="bg-[#111] border border-white/10 rounded-2xl p-4" data-testid="the-game">
-              <p className="font-black text-white">The whole game</p>
-              <ol className="mt-2 space-y-2">
-                {THE_GAME.map(([t, d], i) => (
-                  <li key={t} className="flex gap-3">
-                    <span className="w-6 h-6 rounded-full bg-orange-500 text-black text-xs font-black flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                    <p className="text-[13px] text-gray-400 leading-relaxed"><span className="font-bold text-gray-100">{t}. </span>{d}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
             {saved && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4" data-testid="summary">
                 <p className="font-black text-emerald-200">Workout saved — {SESSION_NAME[saved.sess]}</p>
-                <p className="text-xs text-gray-300 mt-1">{duration(saved.end - saved.start)} · {Math.round(volume(saved)).toLocaleString()} kg lifted · {saved.ex.reduce((t, e) => t + e.sets.length, 0)} sets</p>
+                <p className="text-[11px] text-emerald-300/80 mt-0.5" data-testid="week-count">{(() => { const n = workoutsThisWeek(); return `Workout ${n} this week${n >= 4 ? ' — full cycle pace' : ''}`; })()}</p>
+                <div className="grid grid-cols-4 gap-1.5 mt-2.5" data-testid="summary-tiles">
+                  {[
+                    ['Time', duration(saved.end - saved.start)],
+                    ['Kg lifted', Math.round(volume(saved)).toLocaleString()],
+                    ['Sets', String(saved.ex.reduce((t, e) => t + e.sets.length, 0))],
+                    ['Bests', String(saved.prs.length)],
+                  ].map(([k, v]) => (
+                    <div key={k} className={`rounded-xl px-2 py-2 text-center ${k === 'Bests' && saved.prs.length ? 'bg-amber-500/15' : 'bg-black/25'}`}>
+                      <p className={`text-sm font-black tabular-nums truncate ${k === 'Bests' && saved.prs.length ? 'text-amber-200' : 'text-white'}`}>{v}</p>
+                      <p className="text-[9px] font-black uppercase tracking-wider text-gray-500 mt-0.5">{k}</p>
+                    </div>
+                  ))}
+                </div>
                 {saved.prs.map(p => <p key={p} className="text-xs text-amber-200 mt-1 flex items-center gap-1.5"><Trophy size={12} /> New best — {p}</p>)}
                 <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
                   <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {SESSION_NAME[saved.sess]} — lift this</p>
@@ -311,6 +323,18 @@ export default function Programs() {
                 <button onClick={() => setSaved(null)} className="mt-2 text-xs font-bold text-emerald-200">OK</button>
               </div>
             )}
+            <EatToday setTab={setTab} />
+            <div className="bg-[#111] border border-white/10 rounded-2xl p-4" data-testid="the-game">
+              <p className="font-black text-white">The whole game</p>
+              <ol className="mt-2 space-y-2">
+                {THE_GAME.map(([t, d], i) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="w-6 h-6 rounded-full bg-orange-500 text-black text-xs font-black flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                    <p className="text-[13px] text-gray-400 leading-relaxed"><span className="font-bold text-gray-100">{t}. </span>{d}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
             <div className="bg-gradient-to-br from-orange-500/15 to-[#111] border border-orange-500/35 rounded-2xl p-4" data-testid="cycle">
               <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> The cycle</p>
               <p className="text-lg font-black text-white mt-1">Push → Pull → Shoulders &amp; Arms → Legs → repeat</p>
@@ -334,7 +358,7 @@ export default function Programs() {
               <h3 className="font-bold text-orange-300">How your weights go up</h3>
               <p className="text-[13px] text-gray-400 leading-relaxed mt-1">
                 Every exercise has a rep range. Keep the weight until your <span className="text-gray-100 font-semibold">first set hits the top</span> of the
-                range with no set below the bottom — then add the smallest jump (2.5kg on dumbbells, 2.5-5kg on a stack or bar) and start again at the bottom.
+                range with no set below the bottom — then add the smallest jump (2.5kg on dumbbells, 2.5-5kg on a stack or bar) and start again at the bottom. If that jump is big for the weight, the app first asks for a rep or two past the top, so you land in the range instead of under it.
               </p>
               <div className="mt-2.5 rounded-lg bg-black/25 divide-y divide-white/5">
                 <p className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-gray-500">Example — your incline, 6-8 reps</p>
@@ -345,7 +369,7 @@ export default function Programs() {
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Heavy lifts work the same way with 3-5. Two sessions in a row below the bottom at one weight → drop 10% and build back. You never have to work this out — the grey numbers in a workout already do it.</p>
+              <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Heavy lifts work the same way with 3-5. After a jump you may land under the range — keep the weight and add a rep each time; it only drops 10% if a session adds no reps. You never have to work this out — the grey numbers in a workout already do it.</p>
             </div>
             <Lines title="How to run it" items={RULES} />
             <FoldLines title="How to train for muscle — the evidence" tag="Effort, reps, sets a week, how often, rest, squeezing, the stretch" items={TRAINING} />
@@ -374,7 +398,7 @@ export default function Programs() {
               ['Keep your jawline', 'If it softens, do a 4-6 week mini-cut 400-500 kcal under maintenance with the same lifting, then bulk again.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Sets per muscle per week, as written: chest 10, back 10, biceps 9, triceps 9, side delts 7, quads 7, rear delts 6,
+              Sets per muscle per week, as written: chest 10, back 10, quads 10, biceps 9, triceps 9, side delts 7, rear delts 6,
               abs 6, hamstrings 3 + the trap bar, traps 3, calves 3 — plus what the compounds add. Doing 2 sets of everything halves all of it.
             </p>
           </div>

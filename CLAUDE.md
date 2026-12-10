@@ -140,12 +140,13 @@ The owner has NO weekend football (said 2026-11-30) — do not plan around a mat
 **Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `RULES`) — rebuilt 2026-12-05 from the owner's own list, which
 overrides the earlier "fixed for 8 weeks" plan; the new one is fixed to the end of January 2027. The owner does NOT want: med
 balls (throws/slams), weighted dips, farmer's carries, barbell bench or push press (wrists — keep pressing to dumbbells,
-machines and cables). Push: optional speed push-ups on handles (no clapping/landing) → incline DB press (heavy 4 × 6-8) →
+machines and cables). Push: speed push-ups on handles (no clapping/landing; standard since 2026-12-10) → incline DB press (heavy 4 × 6-8) →
 machine chest press → high-to-low cable fly → lateral raise → pushdown → overhead cable extension → cable crunch. Pull: explosive pull-up →
 weighted pull-up (heavy 4 × 3-5) → chest-supported row → lat pulldown → face pull → incline curl → hammer curl → optional neck.
 Shoulders & Arms: seated DB press (heavy 4 × 6-8) → lateral → rear delt → DB shrug → preacher/Bayesian → single-arm pushdown → hanging leg raise
 (abs twice a week, added 2026-12-05 for visible abs; Track has the "Visible abs while you grow" line).
-Legs (his list): warm-up → sprints (speed) → optional box jump → trap bar (heavy 4 × 3-5) → leg curl → leg extension → calves →
+Legs (his list): warm-up → sprints (speed) → box jump (standard since 2026-12-10) → trap bar (heavy 4 × 3-5) →
+leg press (`legpress`, 3 × 8-12, added 2026-12-10 to close the quads gap — the owner may ask to drop it) → leg curl → leg extension → calves →
 ankle finisher (ankle still rehabbing). **Every exercise is defined once there** — log type, rest, weight `step`, `load`,
 `bw`, `track`, `since`, `heavy` — and the tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus a LEGACY map for old
 ids: bench, dips, bss, pushpress) are derived from it. `heavy` comes from the data, not the rep range. Keep the Track
@@ -184,17 +185,29 @@ change (survives refresh; Hide → a Resume banner). Finish (`finishWorkout` in 
 into `gymforge_lifts` as that day's entry, and shows a summary with next session's weights for every weighted
 exercise. Each exercise in a workout shows "This time:" (the `advise()` message — why the weight went up or stayed, or a
 first-time instruction) and a focus chip from `focusOf()` in gymPlan.ts — Explode (speed work), Heavy (the strength lift:
-no squeeze, stop 1-2 short) or Squeeze (size work) — with the one form cue from `CUES`. An in-progress workout is lined up with the current plan on load (removed exercises dropped, new ones added). Track → **History** lists finished workouts. Finished
+no squeeze, stop 1-2 short) or Squeeze (size work) — with the one form cue from `CUES`. An in-progress workout is lined up with the current plan on load (removed exercises dropped, new ones added). Track → **History** lists finished workouts.
+The workout screen (2026-12-10, "million pound app"): a sets-done progress bar under the sticky header, finished
+exercises fold to one line (tap to reopen), a trophy on any set that beats that exercise's best estimated max
+(`priorBest`/`epley` exported from workouts.ts) plus a count in the header, a light haptic per tick, and at rest end
+vibration PLUS a two-tone WebAudio beep — iPhone Safari has no `navigator.vibrate`; the AudioContext is unlocked on each
+set tick (a tap) and the iPhone silent switch still mutes it. The Finish summary sits at the top of the Plan with stat
+tiles (time, kg lifted, sets, bests) and "Workout N this week" (`workoutsThisWeek`). The Plan's session-card rows show
+`suggest()`'s next weight under the set count (and its message under "Next time" when tapped), so the weight is visible
+before Start. Finished
 workouts name their session in `loggedSessions()`, so they drive the cycle; once one is finished today the Plan points at
-the next session. No notifications — vibration only. Exercise ids in gymPlan.ts are permanent (history is keyed on them);
+the next session. No notifications — vibration and an in-page beep only. Exercise ids in gymPlan.ts are permanent (history is keyed on them);
 the tracked ones match LiftTracker ids, Push's lateral raise is `lateral_push` so it stays out of the tracker.
 
 **LiftTracker** (`gymforge_lifts`): double progression + stall detection. A lift whose range changed carries `since`
 (2026-11-30); sets before it are "old range" (`oldRange`) and excluded from best/stall/gain. When you change a lift's range,
 update its `since`. Each entry logs every set (`sets`, optional; kg/reps stay as the best set). `advise()` turns the last
 session's working sets into a "next session" verdict: set 1 at the top + every set in range → add weight (old higher-rep
-sets convert from e1RM, at the BOTTOM of the range, never below last+step); otherwise same weight +1 rep; two sessions under
-the range at one weight → drop 10%. Rows default to the plan's sets (`planSets`: 4 heavy, else 3 unless `sets`). Lift ids
+sets convert from e1RM, at the BOTTOM of the range, never below last+step) — UNLESS the jump is too big to land in range
+(Epley on the LOGGED reps, no reserve assumed — the conservative version is the one that simulated clean): then same weight,
+aim set 1 for one rep past the top, and the message says how many reps make the jump fit ("rep out, then jump"); otherwise
+same weight +1 rep. It drops 10% only after two sessions under the range at one weight where the second added no rep on
+set 1 — after a jump you land low and climb, which is not a stall. (Before this, most dumbbell lifts went up and straight
+back down; a 125-run simulation of 25 exercises × 5 growth rates now shows no oscillation.) `PROGRESSION_EXAMPLE` follows it. Rows default to the plan's sets (`planSets`: 4 heavy, else 3 unless `sets`). Lift ids
 are permanent — history is keyed on them.
 
 Cut in the condense (do not re-add as sections; the owner can ask for any back): the fight-power and strength cards, the
@@ -313,7 +326,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v92`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v93`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

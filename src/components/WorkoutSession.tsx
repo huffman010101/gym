@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Info, Plus, Minus, X, Timer } from 'lucide-react';
+import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown } from 'lucide-react';
 import { SESSIONS, plannedReps, focusOf, warmupSets, type Ex } from '../data/gymPlan';
 import { SESSION_NAME } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
-import { previousSets, suggest, mmss, type ActiveWorkout, type DoneSet } from '../lib/workouts';
+import { previousSets, suggest, mmss, priorBest, epley, type ActiveWorkout, type DoneSet } from '../lib/workouts';
 
 /*
  * Gym → ★ Plan → Start workout. One table per exercise — SET · PREVIOUS · KG · REPS · ✓ —
@@ -16,13 +16,46 @@ const fmt = (n?: number) => (n === undefined ? '' : Number.isInteger(n) ? String
 const prevText = (e: Ex, s?: DoneSet) => !s ? '—' : e.log === 'kg' ? `${fmt(s.kg)} × ${fmt(s.reps)}` : e.log === 'reps' ? `${fmt(s.reps)}` : '✓';
 const lowerReps = (e: Ex) => { const m = plannedReps(e).match(/^\d+/); return m ? m[0] : ''; };
 
+/*
+ * Rest-end signal. iPhone Safari has no navigator.vibrate, so a short two-tone beep plays as well. Browsers only
+ * allow sound after a tap, so the AudioContext is created/resumed on every set tick (a tap) and reused at rest end.
+ * On iPhone the ring/silent switch still mutes it — the big green "Go" bar is the fallback.
+ */
+let audio: AudioContext | null = null;
+function unlockAudio() {
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    audio ??= new AC();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch { /* no audio */ }
+}
+function beep() {
+  try {
+    if (!audio || audio.state !== 'running') return;
+    const t = audio.currentTime;
+    [[0, 880], [0.22, 1175]].forEach(([d, f]) => {
+      const o = audio!.createOscillator(); const g = audio!.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.3, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18);
+      o.connect(g); g.connect(audio!.destination);
+      o.start(t + d); o.stop(t + d + 0.2);
+    });
+  } catch { /* no audio */ }
+}
+const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* not supported */ } };
+
 function Rest({ w, update }: { w: ActiveWorkout; update: (w: ActiveWorkout) => void }) {
   const left = w.restEnd ? Math.ceil((w.restEnd - Date.now()) / 1000) : -999;
   const buzzed = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (w.restEnd && left <= 0 && buzzed.current !== w.restEnd) {
+    // Only when it actually runs out on screen — not when an old, long-finished rest is reloaded.
+    if (w.restEnd && left <= 0 && left > -4 && buzzed.current !== w.restEnd) {
       buzzed.current = w.restEnd;
-      try { navigator.vibrate?.([200, 100, 200]); } catch { /* not supported */ }
+      buzz([200, 100, 200]);
+      beep();
     }
   }, [left, w.restEnd]);
   if (!w.restEnd || left < -4) return null;
@@ -32,7 +65,7 @@ function Rest({ w, update }: { w: ActiveWorkout; update: (w: ActiveWorkout) => v
   return (
     <div className="fixed left-0 right-0 bottom-24 z-50 px-4 pointer-events-none" data-testid="rest-timer">
       <div className={`max-w-2xl mx-auto pointer-events-auto rounded-2xl border shadow-2xl overflow-hidden ${done ? 'bg-emerald-950/95 border-emerald-400/50' : 'bg-[#121417]/95 border-orange-400/40'} backdrop-blur`}>
-        <div className="h-1 bg-white/5"><div className="h-full bg-orange-400 transition-all duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
+        <div className="h-1 bg-white/5"><div className="h-full bg-orange-400 motion-safe:transition-all motion-safe:duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
         <div className="flex items-center gap-2 px-3 py-2">
           <Timer size={16} className={done ? 'text-emerald-300' : 'text-orange-300'} />
           <span className={`font-hud text-xl font-bold tabular-nums flex-1 ${done ? 'text-emerald-200' : 'text-white'}`}>{done ? 'Go — next set' : mmss(left)}</span>
@@ -55,6 +88,8 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, []);
   const [howOpen, setHowOpen] = useState<string | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
+  // Finished exercises fold to one line so the next one is on screen; tapping one reopens it.
+  const [reopened, setReopened] = useState<string[]>([]);
 
   // Keep the screen awake while training, where the browser allows it.
   useEffect(() => {
@@ -67,16 +102,26 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   // Last time's sets, and the tracker's target for the tracked lifts — worked out once per workout.
   const bw = latestBodyweight() ?? 80;
   const info = useMemo(() => {
-    const out: Record<string, { prev: DoneSet[]; target?: { kg: number; reps: number; dir: string; msg: string } }> = {};
+    const out: Record<string, { prev: DoneSet[]; best: number; target?: { kg: number; reps: number; dir: string; msg: string } }> = {};
     for (const e of session.exercises) {
       const a = suggest(e, bw);
-      out[e.id] = { prev: previousSets(e.id), target: a ? { kg: a.kg, reps: a.reps, dir: a.dir, msg: a.msg } : undefined };
+      out[e.id] = {
+        prev: previousSets(e.id),
+        best: e.log === 'kg' ? priorBest(e.id, e.bw ? bw : 0) : 0,
+        target: a ? { kg: a.kg, reps: a.reps, dir: a.dir, msg: a.msg } : undefined,
+      };
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w.sess, w.start]);
 
   const exOf = (id: string) => session.exercises.find(e => e.id === id)!;
+  /** A set that beats every earlier set of this exercise (estimated max; bodyweight counted on pull-ups). */
+  const isBest = (e: Ex, kg: string, reps: string) => {
+    const best = info[e.id]?.best ?? 0;
+    const k = parseFloat(kg), r = parseInt(reps, 10);
+    return e.log === 'kg' && best > 0 && !isNaN(k) && r > 0 && epley(k + (e.bw ? bw : 0), r) > best + 0.01;
+  };
   const fill = (e: Ex, i: number) => {
     const { prev, target } = info[e.id] ?? { prev: [] };
     const p = prev[i] ?? prev[prev.length - 1];
@@ -92,12 +137,14 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   const toggle = (exId: string, i: number) => {
     const e = exOf(exId);
     const cur = w.ex.find(x => x.id === exId)!.sets[i];
+    unlockAudio();
     if (cur.done) { setEx(exId, s => s.map((x, j) => (j === i ? { ...x, done: false } : x))); return; }
     const f = fill(e, i);
     const kg = cur.kg || f.kg;
     const reps = cur.reps || f.reps;
     if ((e.log === 'kg' && (kg === '' || reps === '')) || (e.log === 'reps' && reps === '')) { setMissing(`${exId}:${i}`); return; }
     setMissing(null);
+    buzz(isBest(e, kg, reps) ? [30, 50, 30, 50, 60] : 15);
     const rest = e.rest > 0 ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : {};
     setEx(exId, s => s.map((x, j) => (j === i ? { kg: e.log === 'kg' ? kg : '', reps: e.log === 'tick' ? '' : reps, done: true } : x)), rest);
   };
@@ -105,17 +152,27 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   const elapsed = Math.floor((Date.now() - w.start) / 1000);
   const doneSets = w.ex.reduce((t, x) => t + x.sets.filter(s => s.done).length, 0);
   const totalSets = w.ex.reduce((t, x) => t + x.sets.length, 0);
+  const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+  const bests = w.ex.filter(x => { const e = exOf(x.id); return e && x.sets.some(s => s.done && isBest(e, s.kg, s.reps)); }).length;
   const input = 'w-full min-w-0 bg-black/40 border rounded-lg px-1.5 py-1.5 text-base text-center text-gray-100 outline-none focus:border-orange-400/60 tabular-nums';
 
   return (
     <div className="space-y-3 pb-28" data-testid="workout">
-      <div className="sticky top-0 z-30 -mx-5 px-5 py-2.5 bg-[#06080b]/95 backdrop-blur border-b border-white/8 flex items-center gap-3">
-        <div className="flex-1 min-w-0">
-          <p className="font-black text-white truncate">{SESSION_NAME[w.sess]}</p>
-          <p className="text-[11px] text-gray-500 tabular-nums">{mmss(elapsed)} · {doneSets}/{totalSets} sets</p>
+      <div className="sticky top-0 z-30 -mx-5 bg-[#06080b]/95 backdrop-blur border-b border-white/8">
+        <div className="px-5 py-2.5 flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="font-black text-white truncate">{SESSION_NAME[w.sess]}</p>
+            <p className="text-[11px] text-gray-500 tabular-nums">
+              {mmss(elapsed)} · {doneSets}/{totalSets} sets
+              {bests > 0 && <span className="ml-1.5 text-amber-300 font-semibold" data-testid="bests-count"><Trophy size={10} className="inline -mt-0.5" /> {bests} new best{bests > 1 ? 's' : ''}</span>}
+            </p>
+          </div>
+          <button onClick={onMinimise} className="text-[11px] text-gray-400 px-2 py-1.5">Hide</button>
+          <button onClick={onFinish} className="rounded-xl px-4 py-2 text-sm font-black bg-emerald-500 text-black" data-testid="finish">Finish</button>
         </div>
-        <button onClick={onMinimise} className="text-[11px] text-gray-400 px-2 py-1.5">Hide</button>
-        <button onClick={onFinish} className="rounded-xl px-4 py-2 text-sm font-black bg-emerald-500 text-black" data-testid="finish">Finish</button>
+        <div className="h-1 bg-white/5" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Sets done" data-testid="progress">
+          <div className="h-full bg-gradient-to-r from-orange-500 to-emerald-400 motion-safe:transition-all motion-safe:duration-500" style={{ width: `${pct}%` }} />
+        </div>
       </div>
 
       <p className="text-[11px] text-gray-400 leading-relaxed px-1" data-testid="before-start">
@@ -127,6 +184,22 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
         const { prev, target } = info[e.id] ?? { prev: [] };
         const cols = e.log === 'kg' ? 'grid-cols-[1.6rem_1fr_4.2rem_3.6rem_2.4rem]' : e.log === 'reps' ? 'grid-cols-[1.6rem_1fr_3.6rem_2.4rem]' : 'grid-cols-[1.6rem_1fr_2.4rem]';
         const allDone = x.sets.every(s => s.done);
+        if (allDone && !reopened.includes(x.id)) {
+          const shown = x.sets.map(s => (e.log === 'kg' ? `${s.kg}×${s.reps}` : e.log === 'reps' ? s.reps : '')).filter(Boolean).join(' · ');
+          const pr = x.sets.some(s => isBest(e, s.kg, s.reps));
+          return (
+            <button key={x.id} onClick={() => setReopened(r => [...r, x.id])} data-ex={x.id} data-collapsed="1"
+              className="w-full bg-[#111] border border-emerald-500/30 rounded-2xl px-3 py-2.5 flex items-center gap-2.5 text-left">
+              <span className="w-6 h-6 rounded-full bg-emerald-500 text-black flex items-center justify-center flex-shrink-0"><Check size={13} strokeWidth={3} /></span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[13px] font-bold text-gray-200 truncate">{e.name}</span>
+                <span className="block text-[11px] text-gray-500 truncate tabular-nums">{shown || `${x.sets.length} done`}</span>
+              </span>
+              {pr && <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-500/15 rounded px-1.5 py-0.5 inline-flex items-center gap-1"><Trophy size={10} /> best</span>}
+              <ChevronDown size={15} className="text-gray-600 flex-shrink-0" />
+            </button>
+          );
+        }
         return (
           <div key={x.id} className={`bg-[#111] border rounded-2xl overflow-hidden ${allDone ? 'border-emerald-500/30' : 'border-white/8'}`} data-ex={x.id}>
             <div className="px-3 pt-3 pb-1.5">
@@ -181,7 +254,9 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
               const miss = missing === `${x.id}:${i}`;
               return (
                 <div key={i} className={`grid ${cols} gap-1.5 items-center px-3 py-1 ${s.done ? 'bg-emerald-500/[0.09]' : ''}`} data-set={i}>
-                  <span className="text-xs font-black text-gray-400">{i + 1}</span>
+                  {s.done && isBest(e, s.kg, s.reps)
+                    ? <span className="text-amber-300" title="New best" data-testid="set-best"><Trophy size={13} /></span>
+                    : <span className="text-xs font-black text-gray-400">{i + 1}</span>}
                   <span className="text-xs text-gray-500 truncate tabular-nums">{e.log === 'tick' ? (i === 0 ? e.sets : '') : prevText(e, prev[i])}</span>
                   {e.log === 'kg' && (
                     <input inputMode="decimal" value={s.kg} placeholder={f.kg} aria-label={`${e.name} set ${i + 1} kg`}

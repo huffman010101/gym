@@ -98,6 +98,18 @@ export function advise(l: Lift, hist: Entry[], bw: number): Advice | null {
     // range, rounded down and given for the BOTTOM of the range so it ends with reps in reserve. Never below +1 step.
     const conv = Math.floor((e1rm(l, { kg: W, reps: first }, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0)) / l.step) * l.step;
     const kg = Math.max(W + l.step, conv);
+    // Does the next weight fit? On light dumbbells and stacks one step can be 15-25%, which would land far under the
+    // range and need dropping again. If today's set-1 strength would not give the bottom of the range at the new
+    // weight, keep the weight and push reps past the top until it does ("rep out, then jump").
+    const adj = l.bw ? bw : 0;
+    // Conservative on purpose (logged reps, no reserve added): a simulation of every exercise showed that assuming
+    // a spare rep made jumps fire early, land under the range and bounce back down.
+    const predicted = 30 * (e1rm(l, { kg: W, reps: first }, bw) / (kg + adj) - 1);
+    if (!oldRange(l, last) && predicted < l.lo) {
+      const need = Math.ceil(30 * (((kg + adj) * (1 + l.lo / 30)) / (W + adj) - 1));
+      const next = first + 1;
+      return { kg: W, reps: next, dir: 'same', msg: `The next weight (${fmt(kg)}kg) is a big jump from ${w}, so not yet: keep ${w} and push set 1 past the range — aim for ${next}. Once set 1 reaches ${need}, the jump will land you in the ${l.lo}-${l.hi} range.` };
+    }
     const msg = oldRange(l, last)
       ? `New ${l.lo}-${l.hi} rep range. Start at ${fmt(kg)}kg for ${l.lo}+ reps a set and build to ${l.hi}.`
       : `Add weight. ${n > 1 ? `Set 1 hit ${first} and every set stayed at ${l.lo}+` : `You hit ${first}`} — go ${fmt(kg)}kg next session and aim for ${l.lo}+ reps.`;
@@ -107,13 +119,22 @@ export function advise(l: Lift, hist: Entry[], bw: number): Advice | null {
     return { kg: W, reps: l.hi, dir: 'same', msg: `Nearly. Set 1 hit ${first}, but set ${weakest} dropped to ${minR}. Stay at ${w}, rest a minute longer between sets, and get every set to ${l.lo}+ before adding weight.` };
   }
   if (first < l.lo) {
+    // Under the range. A weight jump often lands here (2.5kg can be 15-20% on a light dumbbell), so the rule is:
+    // keep the weight and add a rep each session. Drop 10% only when a SECOND under-range session at this weight
+    // added no rep — otherwise the app would add weight and then immediately take it away again.
     const prev = hist[1];
     const prevSame = prev ? setsOf(prev).filter(s => s.kg === W) : [];
-    if (prevSame.length && prevSame[0].reps < l.lo) {
+    const prevFirst = prevSame.length ? prevSame[0].reps : undefined;
+    if (prevFirst !== undefined && prevFirst < l.lo && first <= prevFirst) {
       const kg = Math.max(0, Math.floor((W * 0.9) / l.step) * l.step);
-      return { kg, reps: l.lo, dir: 'down', msg: `Two sessions under ${l.lo} reps at ${w}. Drop to ${fmt(kg)}kg and build back up — and check sleep and food first, they are usually why.` };
+      return { kg, reps: l.lo, dir: 'down', msg: `Two sessions under ${l.lo} reps at ${w} with no rep added. Drop to ${fmt(kg)}kg and build back up — and check sleep and food first, they are usually why.` };
     }
-    return { kg: W, reps: l.lo, dir: 'same', msg: `Heavy day — only ${first} on set 1. Same ${w} next time and aim for ${l.lo}. Miss it again and drop 10%.` };
+    const aim = Math.min(first + 1, l.lo);
+    const justUp = !!prev && Math.max(...setsOf(prev).map(s => s.kg)) < W;
+    const msg = justUp
+      ? `New weight — build into it. Same ${w}, aim for ${aim} on set 1 and add a rep each session until every set reaches ${l.lo}+. It only drops if a session adds no reps.`
+      : `Under ${l.lo} at ${w} — same weight, aim for ${aim} on set 1. If next time adds no rep, the app drops it 10%.`;
+    return { kg: W, reps: aim, dir: 'same', msg };
   }
   // In range → same weight, beat it.
   const prev = hist.slice(1).find(e => setsOf(e).some(s => s.kg === W));

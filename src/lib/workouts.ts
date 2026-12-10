@@ -47,10 +47,10 @@ export function previousSets(exId: string): DoneSet[] {
   return [];
 }
 
-const epley = (kg: number, reps: number) => kg * (1 + reps / 30);
+export const epley = (kg: number, reps: number) => kg * (1 + reps / 30);
 
 /** Best estimated max ever logged for an exercise before this workout (bw = bodyweight to add, for dips/pull-ups). */
-function priorBest(exId: string, bw: number): number {
+export function priorBest(exId: string, bw: number): number {
   let best = 0;
   for (const w of loadHistory()) for (const e of w.ex) if (e.id === exId) for (const s of e.sets) if (s.kg !== undefined && s.reps) best = Math.max(best, epley(s.kg + bw, s.reps));
   const lifts = read<Record<string, LiftEntry[]>>(KL, {});
@@ -99,6 +99,12 @@ export function finishWorkout(
   if (ex.length) write(KH, [saved, ...loadHistory().filter(w => w.id !== saved.id)].slice(0, 200));
   clearActive();
   return saved;
+}
+
+/** Finished workouts since Monday (local), this one included. */
+export function workoutsThisWeek(now = new Date()): number {
+  const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  return loadHistory().filter(w => w.start >= mon.getTime()).length;
 }
 
 export const volume = (w: SavedWorkout) =>
