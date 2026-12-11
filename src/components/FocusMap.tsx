@@ -29,7 +29,7 @@ const GOALS: Goal[] = [
     { to: '/combat?tab=gym', label: 'Combat → Strength & Power', why: 'Rotational power for fighting' },
   ] },
   { id: 'ankle', label: 'Fix my ankle', dests: [
-    { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Legs', why: 'The ankle finisher, end of leg day' },
+    { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Ankle routine', why: '5 minutes at home, Sat or before kickboxing' },
     { to: '/programs?tab=posture', label: 'Gym → Daily routine', why: 'Ankle and hip range, every day' },
     { to: '/football?tab=warmup', label: 'Football → Warm-Up', why: 'Your ankle on match day' },
   ] },

@@ -1,12 +1,13 @@
 /*
  * The ONE daily intake target, used by the Gym's "Eat today" card, the Fuel log and the AI
  * calorie page: the meal plan's 3,400 kcal and 180g protein, +500 kcal on kickboxing day,
- * nudged ±200 kcal by the weigh-in trend (the same 0.1-0.35 kg/week window BulkCheck uses).
+ * nudged ±150 kcal by the weigh-in trend (the same 0.125-0.25 kg/week window BulkCheck uses —
+ * the plan's "under 0.25kg in 2 weeks → +150, over 0.5kg → −150").
  * Plus "what to eat now", keyed to what the app actually knows — the time, whether today is
  * kickboxing, and whether a workout is in progress or finished today. It cannot know when
  * he trains, so pre-workout advice is worded "1-2 hours before".
  */
-import { weeklyRate } from '../components/BulkCheck';
+import { weeklyRate, LOW, HIGH } from '../components/BulkCheck';
 import { BREAKFAST, LUNCH, DINNER, SNACKS } from '../data/bulkPlan';
 import { loadActive, loadHistory } from './workouts';
 import { localDay, isKickboxingDay } from './cycle';
@@ -27,8 +28,8 @@ function trendAdjust(): { kcal: number; why?: string } {
   for (const p of [...phys, ...own]) byDay[p.d] = p;
   const r = weeklyRate(Object.values(byDay));
   if (!r || Number.isNaN(r.rate)) return { kcal: 0 };
-  if (r.rate < 0.1) return { kcal: 200, why: 'not gaining yet, +200' };
-  if (r.rate > 0.35) return { kcal: -200, why: 'gaining too fast, −200' };
+  if (r.rate < LOW) return { kcal: 150, why: 'not gaining enough, +150' };
+  if (r.rate > HIGH) return { kcal: -150, why: 'gaining too fast, −150' };
   return { kcal: 0, why: 'weight trend on track' };
 }
 
@@ -62,8 +63,10 @@ export function eatNow(now = new Date()): { title: string; text: string } {
   const h = now.getHours() + now.getMinutes() / 60;
   const dow = now.getDay();
   const pick = <T extends { name: string }>(xs: T[]) => xs[now.getDate() % xs.length].name;
-  const active = loadActive();
-  const finished = loadHistory().find(w => w.d === localDay(now));
+  // The ankle routine is not training for food purposes.
+  const a = loadActive();
+  const active = a && a.sess !== 'ankle' ? a : null;
+  const finished = loadHistory().find(w => w.d === localDay(now) && w.sess !== 'ankle');
 
   if (active) return { title: 'Mid-workout', text: 'Water between sets. Straight after: 40g+ protein and carbs — a shake and a bagel is fine.' };
   if (finished && now.getTime() - finished.end < 2 * 3600 * 1000) return { title: 'Post-workout — eat within 2 hours', text: `40g+ protein and plenty of carbs: ${pick(DINNER)}, or a shake and ${SNACKS.find(s => s.id === 'S5')?.name ?? 'a bagel'}.` };

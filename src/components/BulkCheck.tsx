@@ -12,7 +12,8 @@ import { Scale, Trash2 } from 'lucide-react';
 const K = 'gymforge_weighins';
 type W = { d: string; kg: number };
 
-const LOW = 0.1, HIGH = 0.35; // kg per week — lean-bulk target band
+// kg per week — lean-bulk target band: 0.5-1kg a month; under 0.25kg in 2 weeks → +150 kcal, over 0.5kg → −150.
+export const LOW = 0.125, HIGH = 0.25;
 
 const today = () => {
   const d = new Date();
@@ -68,15 +69,15 @@ export default function BulkCheck() {
     if (base) {
       const perMonth = ((last.waist - base.waist) / (dayNum(last.date) - dayNum(base.date))) * 30;
       waistNote = perMonth > 1
-        ? `Waist rising about ${perMonth.toFixed(1)}cm a month — faster than muscle explains. Trim 150-200 kcal a day to protect your jawline.`
+        ? `Waist rising about ${perMonth.toFixed(1)}cm a month — faster than muscle explains. Take 150 kcal a day off to protect your jawline.`
         : `Waist ${perMonth >= 0 ? '+' : ''}${perMonth.toFixed(1)}cm a month — fine, the gain is mostly going where you want it.`;
     }
   }
 
   let verdict: { tone: string; title: string; text: string } | null = null;
   if (r && !isNaN(r.rate)) {
-    if (r.rate < LOW) verdict = { tone: 'amber', title: 'Not gaining — eat more', text: 'This is the most likely reason your lifts are stuck. Add 200 kcal a day (a pint of whole milk, or a bowl of oats with peanut butter) and check again in two weeks.' };
-    else if (r.rate > HIGH) verdict = { tone: 'red', title: 'Gaining too fast', text: 'Above about 0.35kg a week, most of the extra is fat, and it shows on your face first. Drop 150-200 kcal a day — usually the snacks or the liquid calories.' };
+    if (r.rate < LOW) verdict = { tone: 'amber', title: 'Not gaining — eat more', text: 'This is the most likely reason your lifts are stuck. Add 150 kcal a day, from carbs (a bagel, or a bowl of oats), and check again in two weeks.' };
+    else if (r.rate > HIGH) verdict = { tone: 'red', title: 'Gaining too fast', text: 'Above about 0.25kg a week (0.5kg in two weeks), most of the extra is fat, and it shows on your face first. Take 150 kcal a day off — usually the snacks or the liquid calories.' };
     else verdict = { tone: 'emerald', title: 'On track', text: 'This is the lean-bulk window: fast enough to build, slow enough to keep your jawline. Change nothing and keep beating the logbook.' };
   }
   const tones: Record<string, string> = {
@@ -115,7 +116,7 @@ export default function BulkCheck() {
           <p className="text-xs opacity-85 leading-relaxed mt-0.5">{verdict.text}</p>
         </div>
       ) : (
-        <p className="text-xs text-gray-500">Needs 4 weigh-ins over at least 10 days{r ? ` — you have ${r.n}` : ''}. Target: +0.1 to +0.35kg a week.</p>
+        <p className="text-xs text-gray-500">Needs 4 weigh-ins over at least 10 days{r ? ` — you have ${r.n}` : ''}. Target: +0.125 to +0.25kg a week (0.5-1kg a month).</p>
       )}
       {waistNote && <p className="text-xs text-gray-300 border-l-2 border-orange-400/40 pl-2.5">{waistNote}</p>}
 

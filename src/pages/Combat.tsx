@@ -795,7 +795,7 @@ export default function Combat() {
             <Block title="The four things to add for fighting" items={[
               ['Neck — 3×/week, and it is not optional', 'Isometric holds in four directions 30s each, then harness or band work 2×15 for flexion, extension and both sides. A stronger neck reduces head acceleration when you get hit, which is the mechanism behind concussion. Build it over months — the neck responds to consistency, not intensity, and aggressive bridging on a fresh neck is how people get hurt.'],
               ['Grip — the clinch decider', 'Fat-bar or towel hangs 3×max, gi or rope pull-ups, plate pinches. Grip ENDURANCE loses more clinch exchanges than grip strength does, so train holds for time rather than heavy singles. Two minutes at the end of your Pull day.'],
-              ['Rotational throws, if you ever want them', 'Your gym plan leaves med balls out by choice. If you want them for striking later, rotational and shot-put throws — 3×5 each side, maximum intent, full rest — fit at the start of Push day.'],
+              ['Rotational throws — already in your plan', 'The med ball shot-put throw opens Push and the rotational scoop toss opens Shoulders & Arms: 3 × 3 each side, maximum intent, full rest. Same ball every time — chase speed, not weight.'],
               ['Thoracic mobility — 5 minutes daily', 'Open-books, thread-the-needle, foam roller extensions. Rotation you do not have is force you cannot produce, and a stiff upper back makes the lower back rotate instead — which is how backs get hurt.'],
             ]} />
 

@@ -15,8 +15,8 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, focusOf, plannedSets, ALL_EXERCISES, type Ex, type Session } from '../data/gymPlan';
-import { nextSession, SESSION_NAME, localDay, kickboxingDays, DOW_NAMES, type Sess } from '../lib/cycle';
+import { SESSIONS, ANKLE_ROUTINE, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
+import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, DOW_NAMES } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 
 /*
@@ -44,14 +44,14 @@ function resolveTab(t: string | null): Tab | null {
 }
 const groupOf = (t: Tab) => GROUPS.find(g => g.subs.some(x => x.id === t))!;
 
-function ExRow({ e, i, bw }: { e: Ex; i: number; bw: number }) {
+function ExRow({ e, num, ss, bw }: { e: Ex; num: number; ss?: string; bw: number }) {
   const [open, setOpen] = useState(false);
-  // The weight the app will pre-fill next time — visible before you press Start.
-  const a = e.log === 'kg' ? suggest(e, bw) : null;
+  // The weight the app will pre-fill next time — visible before you press Start (double progression only).
+  const a = suggest(e, bw);
   return (
-    <button onClick={() => setOpen(o => !o)} className="w-full text-left px-4 py-2.5 block">
+    <button onClick={() => setOpen(o => !o)} className={`w-full text-left px-4 py-2.5 block ${ss ? 'bg-orange-500/[0.04]' : ''}`}>
       <div className="flex items-baseline gap-3">
-        <span className="text-orange-500/70 font-black text-[11px] w-4 flex-shrink-0">{i + 1}</span>
+        <span className={`font-black text-[11px] w-5 flex-shrink-0 ${ss ? 'text-orange-300' : 'text-orange-500/70'}`} data-testid={ss ? 'ss-label' : undefined}>{ss ?? num}</span>
         <span className="flex-1 min-w-0 text-[13px] text-gray-200">
           {e.name}
           {e.heavy && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/90 bg-red-500/10 rounded px-1 py-0.5">heavy</span>}
@@ -60,7 +60,7 @@ function ExRow({ e, i, bw }: { e: Ex; i: number; bw: number }) {
           <span className="block text-[11px] font-bold text-orange-400/90">{e.sets}</span>
           {a && (
             <span className={`block text-[10px] font-semibold tabular-nums ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-gray-400'}`} data-testid="ex-next">
-              {e.bw ? '+' : ''}{a.kg}kg × {a.reps}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}
+              {e.bw ? '+' : ''}{a.kg}kg × {a.reps}{e.unit === 'm' ? 'm' : ''}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}
             </span>
           )}
         </span>
@@ -69,7 +69,8 @@ function ExRow({ e, i, bw }: { e: Ex; i: number; bw: number }) {
         <div className="pl-7 pt-1.5 space-y-1">
           <p className="text-xs text-gray-400 leading-relaxed"><span className="text-emerald-300/80 font-semibold">How: </span>{e.how}</p>
           {a && <p className="text-xs text-gray-400 leading-relaxed"><span className="text-orange-300/80 font-semibold">Next time: </span>{a.msg}</p>}
-          {(() => { const f = focusOf(e); return f ? <p className="text-xs text-gray-400 leading-relaxed"><span className="text-orange-300/80 font-semibold">{f.label}: </span>{f.text}{f.cue ? ` Form: ${f.cue}` : ''}</p> : null; })()}
+          {(() => { const f = focusOf(e); return f ? <p className="text-xs text-gray-400 leading-relaxed">{f.label && <span className="text-orange-300/80 font-semibold">{f.label}: </span>}{f.text}{f.cue ? `${f.text ? ' ' : ''}Form: ${f.cue}` : ''}</p> : null; })()}
+          <p className="text-xs text-gray-500 leading-relaxed"><span className="text-orange-300/80 font-semibold">Rest: </span>{e.rest ? mmss(e.rest) : '—'}</p>
           <p className="text-xs text-gray-500 leading-relaxed"><span className="text-orange-300/80 font-semibold">Why: </span>{e.why}</p>
         </div>
       )}
@@ -77,15 +78,17 @@ function ExRow({ e, i, bw }: { e: Ex; i: number; bw: number }) {
   );
 }
 
-function SessionCard({ s, isNext, today, onStart }: { s: Session; isNext: boolean; today?: boolean; onStart: () => void }) {
+function SessionCard({ s, isNext, today, onStart }: { s: Session<SessId>; isNext: boolean; today?: boolean; onStart: () => void }) {
   const [open, setOpen] = useState(isNext);
   const bw = latestBodyweight() ?? 80;
+  const nums = itemNumbers(s);
+  const extra = s.id === 'ankle';
   return (
     <div className={`bg-[#111] border rounded-2xl overflow-hidden ${isNext ? 'border-orange-400/45' : 'border-white/8'}`} data-session={s.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
         <span className="min-w-0">
           <span className="block font-black text-gray-100">
-            {s.name}{isNext && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-orange-300 bg-orange-500/15 rounded-full px-2 py-0.5 align-middle">{today ? 'today' : 'next'}</span>}
+            {s.name}{extra && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-500/15 rounded-full px-2 py-0.5 align-middle">optional · home</span>}{isNext && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-orange-300 bg-orange-500/15 rounded-full px-2 py-0.5 align-middle">{today ? 'today' : 'next'}</span>}
           </span>
           <span className="block text-[11px] text-gray-500 mt-0.5">{s.focus}</span>
         </span>
@@ -97,10 +100,22 @@ function SessionCard({ s, isNext, today, onStart }: { s: Session; isNext: boolea
             <button onClick={onStart} className={`w-full rounded-xl py-2.5 text-sm font-black inline-flex items-center justify-center gap-2 ${isNext ? 'bg-orange-500 text-black' : 'bg-white/8 text-gray-200 border border-white/10'}`} data-start={s.id}>
               <Play size={14} fill="currentColor" /> Start {s.name}
             </button>
-            <p className="text-[11px] text-gray-500 mt-2">{s.note} The weight under each set count is what the app will pre-fill. Tap an exercise for how and why.</p>
+            <p className="text-[11px] text-gray-500 mt-2">{s.note}{extra ? ' Tap a drill for how.' : ' The weight under each set count is what the app will pre-fill. Tap an exercise for how and why.'}</p>
           </div>
           <div className="divide-y divide-white/5 border-t border-white/5">
-            {s.exercises.map((e, i) => <ExRow key={e.name} e={e} i={i} bw={bw} />)}
+            {s.exercises.map(e => {
+              const ss = supersetOf(s, e);
+              return (
+                <div key={e.id}>
+                  {ss?.pos === 1 && (
+                    <p className="px-4 pt-2 text-[10px] font-black uppercase tracking-wider text-orange-300/90" data-testid="superset-head">
+                      {nums[e.id]} · Superset — one set of A1, one of A2, rest {mmss(ss.partner.rest)}, repeat
+                    </p>
+                  )}
+                  <ExRow e={e} num={nums[e.id]} ss={ss?.tag} bw={bw} />
+                </div>
+              );
+            })}
           </div>
         </>
       )}
@@ -212,7 +227,7 @@ export default function Programs() {
     // Line an in-progress workout up with the current plan: keep sets for exercises still in the session,
     // add new ones blank, drop ones the plan no longer has (a plan change mid-workout).
     const a = loadActive();
-    const s = a && SESSIONS.find(x => x.id === a.sess);
+    const s = a && sessionById(a.sess);
     if (!a || !s) return null;
     return { ...a, ex: s.exercises.map(e => a.ex.find(x => x.id === e.id) ?? { id: e.id, sets: Array.from({ length: plannedSets(e) }, () => ({ kg: '', reps: '', done: false })) }) };
   });
@@ -227,9 +242,9 @@ export default function Programs() {
   }, []);
   useEffect(() => { if (!active || !hidden) return; const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, [active, hidden]);
   const update = (w: ActiveWorkout) => { setActive(w); saveActive(w); };
-  const start = (sess: Sess) => {
-    if (active && !window.confirm(`Discard the ${SESSION_NAME[active.sess]} workout in progress and start ${SESSION_NAME[sess]}?`)) return;
-    const s = SESSIONS.find(x => x.id === sess)!;
+  const start = (sess: SessId) => {
+    if (active && !window.confirm(`Discard the ${sessName(active.sess)} workout in progress and start ${sessName(sess)}?`)) return;
+    const s = sessionById(sess)!;
     update({ sess, start: Date.now(), ex: s.exercises.map(e => ({ id: e.id, sets: Array.from({ length: plannedSets(e) }, () => ({ kg: '', reps: '', done: false })) })) });
     setHidden(false); setSaved(null); setTab('plan'); window.scrollTo(0, 0);
   };
@@ -240,8 +255,9 @@ export default function Programs() {
     const left = active.ex.reduce((t, x) => t + x.sets.filter(s => !s.done).length, 0);
     if (!done) { if (window.confirm('Nothing ticked yet — discard this workout?')) { clearActive(); setActive(null); } return; }
     if (left && !window.confirm(`${left} set${left > 1 ? 's are' : ' is'} not ticked and won't be saved. Finish anyway?`)) return;
-    const s = SESSIONS.find(x => x.id === active.sess)!;
-    const meta = Object.fromEntries(s.exercises.map(e => [e.id, { name: e.name, log: e.log, unit: e.unit }]));
+    const s = sessionById(active.sess)!;
+    // pr: only double-progression lifts counted in reps can set a "new best" (not throws, holds or carries).
+    const meta = Object.fromEntries(s.exercises.map(e => [e.id, { name: e.name, log: e.log, unit: e.unit, pr: e.progression === 'double' && e.unit !== 'm' }]));
     const tracked = Object.fromEntries(LIFTS.map(l => [l.id, { bw: l.bw }]));
     const result = finishWorkout(active, meta, tracked, latestBodyweight() ?? 80);
     setSaved(result.ex.length ? result : null);
@@ -250,7 +266,7 @@ export default function Programs() {
   const inWorkout = !!active && !hidden && tab === 'plan';
   // A workout finished today means today is done: point at the next session. Lifts logged by hand in the
   // tracker (no finished workout) keep today's session highlighted, since you may still be mid-session.
-  const finishedToday = loadHistory().some(x => x.d === localDay());
+  const finishedToday = loadHistory().some(x => x.d === localDay() && x.sess !== 'ankle');
   const focus = next.doneToday && !finishedToday ? next.doneToday : next.sess;
 
   return (
@@ -277,7 +293,7 @@ export default function Programs() {
 
         {active && (hidden || tab !== 'plan') && (
           <button onClick={() => { setHidden(false); setTab('plan'); }} className="w-full mb-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between text-left" data-testid="resume">
-            <span className="text-sm font-bold text-emerald-200">Workout in progress · {SESSION_NAME[active.sess]}</span>
+            <span className="text-sm font-bold text-emerald-200">Workout in progress · {sessName(active.sess)}</span>
             <span className="text-xs text-emerald-300 tabular-nums">{mmss((Date.now() - active.start) / 1000)} · Resume</span>
           </button>
         )}
@@ -289,8 +305,8 @@ export default function Programs() {
           <div className="fade-up space-y-3" data-testid="gym-plan">
             {saved && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4" data-testid="summary">
-                <p className="font-black text-emerald-200">Workout saved — {SESSION_NAME[saved.sess]}</p>
-                <p className="text-[11px] text-emerald-300/80 mt-0.5" data-testid="week-count">{(() => { const n = workoutsThisWeek(); return `Workout ${n} this week${n >= 4 ? ' — full cycle pace' : ''}`; })()}</p>
+                <p className="font-black text-emerald-200">Workout saved — {sessName(saved.sess)}</p>
+                <p className="text-[11px] text-emerald-300/80 mt-0.5" data-testid="week-count">{saved.sess === 'ankle' ? 'Ankle routine done — it does not move the gym cycle on.' : (() => { const n = workoutsThisWeek(); return `Workout ${n} this week${n >= 4 ? ' — full cycle pace' : ''}`; })()}</p>
                 <div className="grid grid-cols-4 gap-1.5 mt-2.5" data-testid="summary-tiles">
                   {[
                     ['Time', duration(saved.end - saved.start)],
@@ -305,8 +321,8 @@ export default function Programs() {
                   ))}
                 </div>
                 {saved.prs.map(p => <p key={p} className="text-xs text-amber-200 mt-1 flex items-center gap-1.5"><Trophy size={12} /> New best — {p}</p>)}
-                <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {SESSION_NAME[saved.sess]} — lift this</p>
+                {saved.sess !== 'ankle' && <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {sessName(saved.sess)} — lift this</p>
                   {saved.ex.map(x => {
                     const def = ALL_EXERCISES.find(e => e.id === x.id);
                     const a = def ? suggest(def, latestBodyweight() ?? 80) : null;
@@ -314,11 +330,11 @@ export default function Programs() {
                     return (
                       <p key={x.id} className="text-xs text-gray-300 flex justify-between gap-3 py-0.5">
                         <span className="truncate">{x.name}</span>
-                        <span className={`flex-shrink-0 font-semibold ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-orange-200'}`}>{a.kg}{def?.bw ? 'kg added' : 'kg'} × {a.reps}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}</span>
+                        <span className={`flex-shrink-0 font-semibold ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-orange-200'}`}>{a.kg}{def?.bw ? 'kg added' : 'kg'} × {a.reps}{def?.unit === 'm' ? 'm' : ''}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}</span>
                       </p>
                     );
                   })}
-                </div>
+                </div>}
                 <p className="text-[11px] text-gray-400 mt-1.5">These are pre-filled next time. Next session: {SESSION_NAME[next.sess]}.</p>
                 <button onClick={() => setSaved(null)} className="mt-2 text-xs font-bold text-emerald-200">OK</button>
               </div>
@@ -339,9 +355,9 @@ export default function Programs() {
               <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> The cycle</p>
               <p className="text-lg font-black text-white mt-1">Push → Pull → Shoulders &amp; Arms → Legs → repeat</p>
               <p className="text-[13px] text-gray-400 leading-relaxed mt-1.5">
-                Whenever you train, do the next one. Legs only once a week and never the day before kickboxing — if it comes
-                round early, skip to Push. Usual week: Mon Push · Wed Pull · Thu Shoulders · Fri Legs · Sat bag rounds or catch-up
-                (optional) · Sun rest · kickboxing {kickboxingDays().map(d => DOW_NAMES[d]).join(' + ')}.
+                Whenever you train, do the next one. Legs: once a week, never on or the day before kickboxing. If Legs comes up the
+                day before kickboxing, do Push instead and Legs next session. Usual week: Mon Push · Wed Pull · Thu Shoulders &amp; Arms ·
+                Fri Legs · Sat bag rounds + ankle routine (or catch-up) · Sun rest · kickboxing {kickboxingDays().map(d => DOW_NAMES[d]).join(' + ')}.
               </p>
               <div className="mt-2.5"><KickboxingDays onChange={() => tick(x => x + 1)} /></div>
               <p className="text-[13px] text-orange-100 mt-2.5 bg-black/25 rounded-lg px-3 py-2" data-testid="next-up">
@@ -351,8 +367,11 @@ export default function Programs() {
               </p>
             </div>
 
-            <FoldLines testid="before-fold" title="Before you train — warm-up and pre-workout snack" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, the warm-up" items={BEFORE_TRAINING} />
+            <FoldLines testid="reps-fold" title="Sets, reps and how to do them" tag="By goal — explosive, strength, muscle, abs, prehab — and what each tag means" items={[...SETS_BY_GOAL, ...HOW_REPS]} />
+            <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, feeder sets, throws and sprints" items={WARMUP_SETS} />
+            <FoldLines testid="before-fold" title="Before you train — pre-workout food" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, water" items={BEFORE_TRAINING} />
             {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
+            <SessionCard s={ANKLE_ROUTINE} isNext={false} onStart={() => start('ankle')} />
 
             <div className="bg-[#111] border border-white/8 rounded-2xl p-4" data-testid="progression">
               <h3 className="font-bold text-orange-300">How your weights go up</h3>
@@ -369,10 +388,11 @@ export default function Programs() {
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Heavy lifts work the same way with 3-5. After a jump you may land under the range — keep the weight and add a rep each time; it only drops 10% if a session adds no reps. You never have to work this out — the grey numbers in a workout already do it.</p>
+              <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Heavy lifts work the same way with 3-5. After a jump you may land under the range — keep the weight and add a rep each time; it only drops 10% if a session adds no reps. You never have to work this out — the grey numbers in a workout already do it. Throws, sprints and jumps don't use this: keep the implement the same and chase speed.</p>
             </div>
             <Lines title="How to run it" items={RULES} />
-            <FoldLines title="How to train for muscle — the evidence" tag="Effort, reps, sets a week, how often, rest, squeezing, the stretch" items={TRAINING} />
+            <FoldLines testid="food-fold" title="Adjusting food" tag="+0.5-1kg a month: when to add or take off 150 kcal" items={ADJUSTING_FOOD} />
+            <FoldLines title="How to train for muscle — the evidence" tag="Effort, reps, sets a week, how often, rest, supersets, the stretch, fight transfer" items={TRAINING} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Kickboxing is your conditioning — set your class days in the cycle card. Technique for every punch and kick: Combat → Striking.
             </p>
@@ -390,16 +410,16 @@ export default function Programs() {
             <BulkCheck />
             <Lines title="The bulk, short" items={[
               ['Target', 'The Hemsworth build: about 92-98kg lean, 84-88cm waist, 41-43cm arms at 6ft 4. Years, not months — tall frames take longer to fill.'],
-              ['Rate', 'Gain 0.1-0.35kg a week. Gaining weight and losing fat at once only happens slowly — so bulk slowly, keep the waist steady, and cut later. Faster gain is mostly fat, and it shows on your face first.'],
-              ['Eat for the day', 'The Eat-today card on the Plan gives the number: 3,400 kcal and 180g protein, +500 on kickboxing day, nudged ±200 by your weigh-ins. Food → Meal plan has the week.'],
+              ['Rate', 'Gain 0.5-1kg a month (about 0.12-0.25kg a week), judged on the weekly average. Gaining weight and losing fat at once only happens slowly — so bulk slowly, keep the waist steady, and cut later. Faster gain is mostly fat, and it shows on your face first.'],
+              ['Eat for the day', 'The Eat-today card on the Plan gives the number: 3,400 kcal and 180g protein, +500 on kickboxing day, nudged ±150 by your weigh-ins. Food → Meal plan has the week.'],
               ['Stuck lifts', 'Almost always food first, then sleep, then effort. The tracker flags any lift that stops moving.'],
               ['Rock hard when you tense', 'Muscle size + being lean (12-14%) + practising the squeeze: squeeze at the top of size reps and flex the muscle 10-20s after the set.'],
-              ['Visible abs while you grow', 'Abs show at about 10-12% body fat, and a bulk adds a little fat, so you cannot have the fastest growth and sharp abs at once. Gain slowly (0.1-0.35kg a week), train abs twice a week (cable crunch on Push, leg raises on Shoulders) so they show through sooner, and check your waist at the navel every 2 weeks in Physique: up 2-3cm → 4-6 week mini-cut, then carry on.'],
+              ['Visible abs while you grow', 'Abs show at about 10-12% body fat, and a bulk adds a little fat, so you cannot have the fastest growth and sharp abs at once. Gain slowly (0.5-1kg a month), train abs twice a week (cable crunch on Push, leg raises on Shoulders) so they show through sooner, and check your waist at the navel every 2 weeks in Physique: up 2-3cm → 4-6 week mini-cut, then carry on.'],
               ['Keep your jawline', 'If it softens, do a 4-6 week mini-cut 400-500 kcal under maintenance with the same lifting, then bulk again.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Sets per muscle per week, as written: chest 10, back 10, quads 10, biceps 9, triceps 9, side delts 7, rear delts 6,
-              abs 6, hamstrings 3 + the trap bar, traps 3, calves 3 — plus what the compounds add. Doing 2 sets of everything halves all of it.
+              Sets per muscle per week, as written: chest 10, back 10, quads 10, side delts 10, biceps 9, triceps 9, rear delts 6,
+              abs 6, hamstrings 5-6 + the trap bar, traps 3 + carries, calves 3 — plus what the compounds add. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
