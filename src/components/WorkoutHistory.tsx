@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { ChevronDown, Trash2, Trophy } from 'lucide-react';
-import { SESSION_NAME } from '../lib/cycle';
+import { sessName } from '../lib/cycle';
 import { loadHistory, deleteWorkout, volume, duration, type SavedWorkout, type SavedEx } from '../lib/workouts';
 
 /* Gym → Track → History: every finished workout, newest first. Tap one for its sets. */
 
 const fmt = (n?: number) => (n === undefined ? '' : Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
-const setText = (e: SavedEx) => e.sets.map(s => (e.log === 'kg' ? `${fmt(s.kg)}×${fmt(s.reps)}` : e.log === 'reps' ? fmt(s.reps) : '✓')).join(', ');
+const u = (e: SavedEx) => (e.unit === 'm' || e.unit === 's' ? e.unit : '');
+const setText = (e: SavedEx) => e.sets.map(s => (e.log === 'kg' ? `${fmt(s.kg)}×${fmt(s.reps)}${u(e)}` : e.log === 'reps' ? `${fmt(s.reps)}${u(e)}` : '✓')).join(', ');
 
 function Card({ w, onDelete }: { w: SavedWorkout; onDelete: () => void }) {
   const [open, setOpen] = useState(false);
@@ -16,7 +17,7 @@ function Card({ w, onDelete }: { w: SavedWorkout; onDelete: () => void }) {
     <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-workout={w.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full text-left px-4 py-3 flex items-center gap-3">
         <span className="flex-1 min-w-0">
-          <span className="block font-bold text-gray-100">{SESSION_NAME[w.sess]} <span className="text-[11px] font-normal text-gray-500">· {date}</span></span>
+          <span className="block font-bold text-gray-100">{sessName(w.sess)} <span className="text-[11px] font-normal text-gray-500">· {date}</span></span>
           <span className="block text-[11px] text-gray-500 mt-0.5">
             {duration(w.end - w.start)} · {Math.round(volume(w)).toLocaleString()} kg · {sets} sets
             {w.prs.length > 0 && <span className="text-amber-300 font-semibold"> · {w.prs.length} new best{w.prs.length > 1 ? 's' : ''}</span>}

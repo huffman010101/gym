@@ -2,8 +2,9 @@
  * The gym runs as a continuous cycle — Push → Pull → Shoulders & Arms → Legs —
  * not fixed weekdays. Whatever session you logged last in the lift tracker
  * (gymforge_lifts), the next one in the cycle is up. Legs comes round at most
- * once in seven days and never the day before a kickboxing day; if it is
- * due early, skip to Push. With nothing logged yet, the default week is used:
+ * once in seven days and never on or the day before a kickboxing day; if it
+ * is due then, the next upper session goes first. The ankle routine is not in
+ * the cycle and never moves it on. With nothing logged yet, the default week is used:
  * Mon Push · Wed Pull · Thu Shoulders · Fri Legs.
  */
 
@@ -12,6 +13,8 @@ import { SESSIONS } from '../data/gymPlan';
 export type Sess = 'push' | 'pull' | 'shoulders' | 'legs';
 export const CYCLE: Sess[] = ['push', 'pull', 'shoulders', 'legs'];
 export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', shoulders: 'Shoulders & Arms', legs: 'Legs' };
+/** Display name for any startable session, the ankle routine included. */
+export const sessName = (id: Sess | 'ankle') => (id === 'ankle' ? 'Ankle routine' : SESSION_NAME[id]);
 export const SESSION_SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', shoulders: 'Shldr', legs: 'Legs' };
 
 /**

@@ -137,38 +137,51 @@ WHOOP panel, accountability bot); future days in the DailyPlan strip show the de
 session and its "Next session" targets follow `nextSession()`. The meal plan's `WEEK` training labels follow the default week.
 The owner has NO weekend football (said 2026-11-30) — do not plan around a match.
 
-**Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `RULES`) — rebuilt 2026-12-05 from the owner's own list, which
-overrides the earlier "fixed for 8 weeks" plan; the new one is fixed to the end of January 2027. The owner does NOT want: med
-balls (throws/slams), weighted dips, farmer's carries, barbell bench or push press (wrists — keep pressing to dumbbells,
-machines and cables). Push: speed push-ups on handles (no clapping/landing; standard since 2026-12-10) → incline DB press (heavy 4 × 6-8) →
-machine chest press → high-to-low cable fly → lateral raise → pushdown → overhead cable extension → cable crunch. Pull: explosive pull-up →
-weighted pull-up (heavy 4 × 3-5) → chest-supported row → lat pulldown → face pull → incline curl → hammer curl → optional neck.
-Shoulders & Arms: seated DB press (heavy 4 × 6-8) → lateral → rear delt → DB shrug → preacher/Bayesian → single-arm pushdown → hanging leg raise
-(abs twice a week, added 2026-12-05 for visible abs; Track has the "Visible abs while you grow" line).
-Legs (his list): warm-up → sprints (speed) → box jump (standard since 2026-12-10) → trap bar (heavy 4 × 3-5) →
-leg press (`legpress`, 3 × 8-12, added 2026-12-10 to close the quads gap — the owner may ask to drop it) → leg curl → leg extension → calves →
-ankle finisher (ankle still rehabbing). **Every exercise is defined once there** — log type, rest, weight `step`, `load`,
-`bw`, `track`, `since`, `heavy` — and the tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus a LEGACY map for old
-ids: bench, dips, bss, pushpress) are derived from it. `heavy` comes from the data, not the rep range. Keep the Track
-sets-per-muscle line in step.
+**Sessions** live in `src/data/gymPlan.ts` (`SESSIONS`, `ANKLE_ROUTINE`, `RULES`) — rebuilt 2026-12-11 from the owner's own pasted
+plan (fixed to the end of January 2027). **Med ball throws and the farmer carry are back at his request (2026-12-11)**, reversing
+the earlier "no med balls / no carries". Still out: weighted dips, barbell bench and push press (wrists — pressing stays on
+dumbbells, machines, cables and the med ball). Push: med ball shot-put throw (`mb_shotput`, replaced `speed_pushup` — fresh
+history, no migration) → incline DB press (heavy 4 × 6-8) → machine chest press → high-to-low fly → **superset A** lateral raise
++ pushdown → overhead extension → cable crunch. Pull: explosive pull-up → weighted pull-up (heavy 4 × 3-5) → row → pulldown →
+face pull → **superset A** incline curl + single-arm cable lateral (`cable_lateral`; side delts 7 → 10 sets) → hammer curl → neck
+(no longer optional). Shoulders & Arms (≥48h after Push): rotational med ball scoop toss (`mb_scoop`) → seated DB press (heavy) →
+lateral 4 × 12-20 → rear delt → shrug → farmer carry (`farmer`, 3 × 30-40m) → **superset A** preacher + single-arm pushdown →
+hanging leg raise. Legs: warm-up → sprints (rest 2:00) → box jump → trap bar (heavy; straps only when grip fails) → leg press →
+seated leg curl → **superset A** leg extension + calves → Nordic curl (`nordic`, 2-3 × 3-5) → Copenhagen (`copenhagen`, 2 × 15-30s).
+The ankle finisher left Legs: **`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) is a separate optional
+card at home. It is NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle'` is used only by workouts (`sessionById`,
+`sessName`), and everything that reads "a workout was finished" ignores it — `loggedSessions()` (CYCLE filter), `finishedToday`,
+intake's eat-now, `workoutsThisWeek()`. Isolation rest defaults to 1:30; supersets 1:00.
 
-Plan order (made simple 2026-12-06): Eat today → **The whole game** (`THE_GAME`, 4 numbered steps) → the cycle → session
-cards → **How your weights go up** (`PROGRESSION_EXAMPLE`, a worked incline example at his real weights — best 40kg × 5
-per hand unassisted, 42.5 with a spot (2026-12-06), so 4 × 6-8 starts at 37.5 — that must match `advise()`). His gym's dumbbells
-go up in 2.5kg, so every `kg per hand` exercise has `step: 2.5` → How to run
-it (`RULES`) → the training fold. Bench stays out (wrists); RULES says so once.
+**Every exercise is defined once there** — log type, rest, `step`, `load`, `bw`, `track`, `since`, `heavy`, plus (2026-12-11):
+- `mode` — the tag: explode / throw / heavy / squeeze / prehab (`focusOf()`; untagged exercises — farmer, leg raise — show
+  only their cue, never the Squeeze "to failure" text).
+- `progression` — `double` (the tracker's `advise()`, unchanged; every weighted lift), `ballistic` (throws, sprints, jumps,
+  explosive pull-ups: no auto increases, no failure prompts; the ball weight is kept), `hold` (Copenhagen: +5s to the top, then
+  "harder variant"), `bodyweight` (Nordic, leg raise: +1 rep to the top, then "add load or a harder variant"), `none` (warm-up and
+  routine ticks). The farmer carry is `double` with reps in metres (`unit: 'm'`) and its own rule in `suggest()` (all sets at
+  40m → +step) — it never goes through `advise()`. `guide()` in workouts.ts turns any progression into the workout's pre-fill and
+  "This time:" line. Epley bests, trophies, the Finish "next weights" and `volume()` count only double lifts in reps.
+- `superset` — a group letter; the first listed is A1, the second A2. Ticking A1 starts no timer; A2 starts the rest (1:00).
+  The Plan numbers a superset as one item (`itemNumbers`, `supersetOf`).
+- `feeder` (leg curl, preacher: 1 feeder set ~50% × 8) and `emptyBar` (trap bar: empty bar × 5 before the ramp).
+`plannedSets("2-3 × 3-5")` = 2. The tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus a LEGACY map for old ids: bench,
+dips, bss, pushpress) are derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step
+(chest/back/quads/side delts 10, biceps/triceps 9, rear delts/abs 6, hamstrings 5-6, calves 3).
 
-Warm-up and pre-workout (2026-12-09): Push, Pull and Shoulders open with a `tick` Warm-up exercise (`warmup_push`,
-`warmup_pull`, `warmup_sh`); the workout shows ramp-up sets on the heavy lift from `warmupSets()` (≈50/70/85% of the day's
-target, rounded down to the step; pull-ups: bodyweight then half the added weight). A collapsed **Before you train** fold
-(`BEFORE_TRAINING`) above the session cards covers the 1-2h meal, the 30-60 min snack, caffeine, water, creatine, after.
-
-Under How to run it, a collapsed **How to train for muscle** fold (`TRAINING` in gymPlan.ts): effort, reps, weekly sets,
-frequency, rest, squeezing, the stretch, intent, progress, recovery — the evidence behind RULES, behind a tap. Its per-muscle
-numbers must match SESSIONS.
+Plan order: Eat today → **The whole game** (`THE_GAME`) → the cycle → folds **Sets, reps and how to do them**
+(`SETS_BY_GOAL` + `HOW_REPS`), **Warm-up sets** (`WARMUP_SETS`), **Before you train** (`BEFORE_TRAINING`, pre-workout food;
+caffeine 200-250mg — a double espresso is only ~130-150mg) → the four session cards → the Ankle routine card → **How your
+weights go up** (`PROGRESSION_EXAMPLE`, a worked incline example at his real weights — best 40kg × 5 per hand unassisted,
+42.5 with a spot (2026-12-06), so 4 × 6-8 starts at 37.5 — that must match `advise()`) → How to run it (`RULES`; deload when
+2+ lifts go backwards twice or joints ache, else every ~8-10 weeks) → **Adjusting food** (`ADJUSTING_FOOD`) → **How to train
+for muscle** (`TRAINING`). His gym's dumbbells go up in 2.5kg, so every `kg per hand` exercise has `step: 2.5`. Every
+heavy-lift workout shows ramp sets from `warmupSets()` (≈50/70/85%, rounded down to the step; pull-ups: bodyweight then half
+the added weight).
 
 **Eat today** (top of ★ Plan, `src/lib/intake.ts`): the ONE daily target — 3,400 kcal / 180g protein (the meal plan),
-+500 on kickboxing day, ±200 from the weigh-in trend (same 0.1-0.35 kg/week window as BulkCheck). The Fuel log and the
++500 on kickboxing day, ±150 from the weigh-in trend (same 0.125-0.25 kg/week window as BulkCheck — `LOW`/`HIGH`
+exported from BulkCheck.tsx; it matches the plan's "under 0.25kg in 2 weeks → +150, over 0.5kg → −150", aligned 2026-12-11). The Fuel log and the
 embedded AI page use the same `targetMacros()`. Shows eaten-so-far vs a 7am→10pm pace only when today has a fuel log
 (`gymforge_food_<UTC date>`), and one "eat now" line keyed to what the app knows: time, kickboxing day, workout in progress,
 workout finished in the last 2 hours. It cannot know when he trains, so pre-workout is "1-2 hours before". Recomputed on
@@ -326,7 +339,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v93`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v94`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

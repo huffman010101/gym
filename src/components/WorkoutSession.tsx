@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown } from 'lucide-react';
-import { SESSIONS, plannedReps, focusOf, warmupSets, type Ex } from '../data/gymPlan';
-import { SESSION_NAME } from '../lib/cycle';
+import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, type Ex } from '../data/gymPlan';
+import { sessName } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
-import { previousSets, suggest, mmss, priorBest, epley, type ActiveWorkout, type DoneSet } from '../lib/workouts';
+import { previousSets, guide, mmss, priorBest, epley, type ActiveWorkout, type DoneSet, type Guide } from '../lib/workouts';
 
 /*
  * Gym → ★ Plan → Start workout. One table per exercise — SET · PREVIOUS · KG · REPS · ✓ —
@@ -13,7 +13,10 @@ import { previousSets, suggest, mmss, priorBest, epley, type ActiveWorkout, type
  */
 
 const fmt = (n?: number) => (n === undefined ? '' : Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
-const prevText = (e: Ex, s?: DoneSet) => !s ? '—' : e.log === 'kg' ? `${fmt(s.kg)} × ${fmt(s.reps)}` : e.log === 'reps' ? `${fmt(s.reps)}` : '✓';
+const unitOf = (e: Ex) => (e.unit === 'm' ? 'm' : e.unit === 's' ? 's' : '');
+const prevText = (e: Ex, s?: DoneSet) => !s ? '—' : e.log === 'kg' ? `${fmt(s.kg)} × ${fmt(s.reps)}${unitOf(e)}` : e.log === 'reps' ? `${fmt(s.reps)}${unitOf(e)}` : '✓';
+/** Epley bests only mean something on double-progression lifts counted in reps (not throws, holds or carries). */
+const countsForBest = (e: Ex) => e.log === 'kg' && e.progression === 'double' && e.unit !== 'm';
 const lowerReps = (e: Ex) => { const m = plannedReps(e).match(/^\d+/); return m ? m[0] : ''; };
 
 /*
@@ -83,7 +86,7 @@ function Rest({ w, update }: { w: ActiveWorkout; update: (w: ActiveWorkout) => v
 export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinimise }: {
   w: ActiveWorkout; update: (w: ActiveWorkout) => void; onFinish: () => void; onDiscard: () => void; onMinimise: () => void;
 }) {
-  const session = SESSIONS.find(s => s.id === w.sess)!;
+  const session = sessionById(w.sess)!;
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, []);
   const [howOpen, setHowOpen] = useState<string | null>(null);
@@ -99,16 +102,15 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
     return () => { lock?.release().catch(() => {}); };
   }, []);
 
-  // Last time's sets, and the tracker's target for the tracked lifts — worked out once per workout.
+  // Last time's sets, and each exercise's target from its progression — worked out once per workout.
   const bw = latestBodyweight() ?? 80;
   const info = useMemo(() => {
-    const out: Record<string, { prev: DoneSet[]; best: number; target?: { kg: number; reps: number; dir: string; msg: string } }> = {};
+    const out: Record<string, { prev: DoneSet[]; best: number; target?: Guide }> = {};
     for (const e of session.exercises) {
-      const a = suggest(e, bw);
       out[e.id] = {
         prev: previousSets(e.id),
-        best: e.log === 'kg' ? priorBest(e.id, e.bw ? bw : 0) : 0,
-        target: a ? { kg: a.kg, reps: a.reps, dir: a.dir, msg: a.msg } : undefined,
+        best: countsForBest(e) ? priorBest(e.id, e.bw ? bw : 0) : 0,
+        target: guide(e, bw) ?? undefined,
       };
     }
     return out;
@@ -120,14 +122,14 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   const isBest = (e: Ex, kg: string, reps: string) => {
     const best = info[e.id]?.best ?? 0;
     const k = parseFloat(kg), r = parseInt(reps, 10);
-    return e.log === 'kg' && best > 0 && !isNaN(k) && r > 0 && epley(k + (e.bw ? bw : 0), r) > best + 0.01;
+    return countsForBest(e) && best > 0 && !isNaN(k) && r > 0 && epley(k + (e.bw ? bw : 0), r) > best + 0.01;
   };
   const fill = (e: Ex, i: number) => {
     const { prev, target } = info[e.id] ?? { prev: [] };
     const p = prev[i] ?? prev[prev.length - 1];
     return {
-      kg: target ? fmt(target.kg) : fmt(p?.kg),
-      reps: target ? String(target.reps) : p?.reps !== undefined ? fmt(p.reps) : lowerReps(e),
+      kg: target?.kg !== undefined ? fmt(target.kg) : fmt(p?.kg),
+      reps: target?.reps !== undefined ? String(target.reps) : p?.reps !== undefined ? fmt(p.reps) : lowerReps(e),
     };
   };
 
@@ -145,7 +147,9 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
     if ((e.log === 'kg' && (kg === '' || reps === '')) || (e.log === 'reps' && reps === '')) { setMissing(`${exId}:${i}`); return; }
     setMissing(null);
     buzz(isBest(e, kg, reps) ? [30, 50, 30, 50, 60] : 15);
-    const rest = e.rest > 0 ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : {};
+    // Supersets: A1 goes straight into A2, so only A2 starts the rest timer.
+    const ss = supersetOf(session, e);
+    const rest = e.rest > 0 && ss?.pos !== 1 ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : {};
     setEx(exId, s => s.map((x, j) => (j === i ? { kg: e.log === 'kg' ? kg : '', reps: e.log === 'tick' ? '' : reps, done: true } : x)), rest);
   };
 
@@ -161,7 +165,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
       <div className="sticky top-0 z-30 -mx-5 bg-[#06080b]/95 backdrop-blur border-b border-white/8">
         <div className="px-5 py-2.5 flex items-center gap-3">
           <div className="flex-1 min-w-0">
-            <p className="font-black text-white truncate">{SESSION_NAME[w.sess]}</p>
+            <p className="font-black text-white truncate">{sessName(w.sess)}</p>
             <p className="text-[11px] text-gray-500 tabular-nums">
               {mmss(elapsed)} · {doneSets}/{totalSets} sets
               {bests > 0 && <span className="ml-1.5 text-amber-300 font-semibold" data-testid="bests-count"><Trophy size={10} className="inline -mt-0.5" /> {bests} new best{bests > 1 ? 's' : ''}</span>}
@@ -176,7 +180,9 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
       </div>
 
       <p className="text-[11px] text-gray-400 leading-relaxed px-1" data-testid="before-start">
-        Before you start: the Warm-up tick below, and the warm-up sets shown on the heavy lift. Not eaten for 3+ hours? A banana or a bagel with honey now.
+        {w.sess === 'ankle'
+          ? 'Slow and controlled — tick each set. This routine does not move the gym cycle on.'
+          : 'Before you start: the Warm-up tick below, and the warm-up sets shown on the heavy lift. Not eaten for 3+ hours? A banana or a bagel with honey now.'}
       </p>
       {w.ex.map(x => {
         const e = exOf(x.id);
@@ -185,7 +191,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
         const cols = e.log === 'kg' ? 'grid-cols-[1.6rem_1fr_4.2rem_3.6rem_2.4rem]' : e.log === 'reps' ? 'grid-cols-[1.6rem_1fr_3.6rem_2.4rem]' : 'grid-cols-[1.6rem_1fr_2.4rem]';
         const allDone = x.sets.every(s => s.done);
         if (allDone && !reopened.includes(x.id)) {
-          const shown = x.sets.map(s => (e.log === 'kg' ? `${s.kg}×${s.reps}` : e.log === 'reps' ? s.reps : '')).filter(Boolean).join(' · ');
+          const shown = x.sets.map(s => (e.log === 'kg' ? `${s.kg}×${s.reps}${unitOf(e)}` : e.log === 'reps' ? `${s.reps}${unitOf(e)}` : '')).filter(Boolean).join(' · ');
           const pr = x.sets.some(s => isBest(e, s.kg, s.reps));
           return (
             <button key={x.id} onClick={() => setReopened(r => [...r, x.id])} data-ex={x.id} data-collapsed="1"
@@ -200,42 +206,54 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
             </button>
           );
         }
+        const ss = supersetOf(session, e);
+        const tUnit = unitOf(e) || (e.log === 'reps' ? ' reps' : '');
         return (
-          <div key={x.id} className={`bg-[#111] border rounded-2xl overflow-hidden ${allDone ? 'border-emerald-500/30' : 'border-white/8'}`} data-ex={x.id}>
+          <div key={x.id} className={`bg-[#111] border rounded-2xl overflow-hidden ${allDone ? 'border-emerald-500/30' : 'border-white/8'} ${ss ? 'border-l-2 border-l-orange-400/60' : ''}`} data-ex={x.id}>
             <div className="px-3 pt-3 pb-1.5">
               <div className="flex items-start gap-2">
                 <p className="flex-1 min-w-0 font-bold text-[15px] text-orange-200">
+                  {ss && <span className="mr-1.5 text-[10px] font-black text-black bg-orange-400 rounded px-1 py-0.5 align-middle" data-testid="ss-tag">{ss.tag}</span>}
                   {e.name}
                   {e.heavy && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/90 bg-red-500/10 rounded px-1 py-0.5 align-middle">heavy</span>}
                 </p>
                 <button onClick={() => setHowOpen(howOpen === e.id ? null : e.id)} aria-label="How" className="text-gray-500 p-0.5"><Info size={15} /></button>
               </div>
               <p className="text-[11px] text-gray-500 mt-0.5">
-                {e.sets}{e.rest ? ` · rest ${mmss(e.rest)}` : ''}
-                {target && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.reps}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
+                {e.sets}{ss?.pos === 1 ? ` · then straight to ${ss.partner.name}` : e.rest ? ` · rest ${mmss(e.rest)}${ss ? `, then back to ${ss.partner.name}` : ''}` : ''}
+                {target && e.progression === 'double' && target.kg !== undefined && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.reps}{unitOf(e)}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
+                {target && target.kg === undefined && target.reps !== undefined && <> · <span className={target.dir === 'variant' ? 'text-emerald-300 font-semibold' : 'text-orange-200'}>target {target.reps}{tUnit}{target.dir === 'variant' ? ' — harder variant' : ''}</span></>}
 
               </p>
               {(() => {
                 const f = focusOf(e);
-                const tone = f?.label === 'Explode' ? 'bg-sky-500/15 text-sky-200' : f?.label === 'Heavy' ? 'bg-red-500/15 text-red-200' : 'bg-emerald-500/15 text-emerald-200';
+                const tone = f?.label === 'Explode' || f?.label === 'Throw' ? 'bg-sky-500/15 text-sky-200' : f?.label === 'Heavy' ? 'bg-red-500/15 text-red-200' : f?.label === 'Prehab' ? 'bg-amber-500/15 text-amber-200' : 'bg-emerald-500/15 text-emerald-200';
+                const feeder = feederSet(e, target?.kg ?? prev[0]?.kg);
                 return (
                   <div className="mt-1.5 space-y-1" data-testid="ex-guide">
                     {e.heavy && (
                       <p className="text-[11px] leading-relaxed text-gray-300" data-testid="warmup-sets">
-                        <span className="font-bold text-gray-100">Warm-up sets first (not logged): </span>
+                        <span className="font-bold text-gray-100">Warm-up sets first (not logged, ~1 min between, ~2 min before set 1): </span>
                         {warmupSets(e, target?.kg ?? prev[0]?.kg)}
                       </p>
                     )}
-                    {e.log === 'kg' && (
-                      <p className="text-[11px] leading-relaxed text-gray-300">
+                    {feeder && (
+                      <p className="text-[11px] leading-relaxed text-gray-300" data-testid="feeder-set">
+                        <span className="font-bold text-gray-100">Warm-up (not logged): </span>{feeder}
+                      </p>
+                    )}
+                    {(target || (e.log === 'kg' && e.progression === 'double')) && (
+                      <p className="text-[11px] leading-relaxed text-gray-300" data-testid="this-time">
                         <span className="font-bold text-gray-100">This time: </span>
-                        {target ? target.msg : `First time — pick a weight you can do for ${plannedReps(e).split('-')[0]} reps with 1-2 left in the tank. From next time the app sets it.`}
+                        {target ? target.msg : e.unit === 'm'
+                          ? `First time — pick the heaviest dumbbells you can carry ${plannedReps(e).split('-')[0]}m+ with a tall chest. From next time the app sets it.`
+                          : `First time — pick a weight you can do for ${plannedReps(e).split('-')[0]} reps with 1-2 left in the tank. From next time the app sets it.`}
                       </p>
                     )}
                     {f && (
                       <p className="text-[11px] leading-relaxed text-gray-400">
-                        <span className={`mr-1.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${tone}`}>{f.label}</span>
-                        {f.text}{f.cue && <span className="text-gray-300"> Form: {f.cue}</span>}
+                        {f.label && <span className={`mr-1.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${tone}`} data-testid="mode-tag">{f.label}</span>}
+                        {f.text}{f.cue && <span className="text-gray-300">{f.text ? ' ' : ''}Form: {f.cue}</span>}
                       </p>
                     )}
                   </div>
@@ -246,7 +264,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
             <div className={`grid ${cols} gap-1.5 px-3 pb-1 text-[10px] font-black uppercase tracking-wider text-gray-600`}>
               <span>Set</span><span>Previous</span>
               {e.log === 'kg' && <span className="text-center">{e.bw ? '+kg' : 'kg'}</span>}
-              {e.log !== 'tick' && <span className="text-center">{e.unit === 'm' ? 'm' : 'reps'}</span>}
+              {e.log !== 'tick' && <span className="text-center">{e.unit === 'm' ? 'm' : e.unit === 's' ? 'sec' : 'reps'}</span>}
               <span />
             </div>
             {x.sets.map((s, i) => {

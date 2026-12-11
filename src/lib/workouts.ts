@@ -8,17 +8,16 @@
  * pullup, trap, …) into gymforge_lifts as that day's entry, so the tracker's
  * next-session advice, stall detection and the gym cycle keep working.
  */
-import type { Sess } from './cycle';
 import { localDay } from './cycle';
 import { advise, type Advice } from '../components/LiftTracker';
-import { liftOf, type Ex } from '../data/gymPlan';
+import { liftOf, plannedReps, plannedSets, type Ex, type SessId } from '../data/gymPlan';
 
 export interface WSet { kg: string; reps: string; done: boolean }
 export interface WEx { id: string; sets: WSet[] }
-export interface ActiveWorkout { sess: Sess; start: number; ex: WEx[]; restEnd?: number; restFor?: number }
+export interface ActiveWorkout { sess: SessId; start: number; ex: WEx[]; restEnd?: number; restFor?: number }
 export interface DoneSet { kg?: number; reps?: number }
 export interface SavedEx { id: string; name: string; log: 'kg' | 'reps' | 'tick'; unit?: string; sets: DoneSet[] }
-export interface SavedWorkout { id: string; sess: Sess; d: string; start: number; end: number; ex: SavedEx[]; prs: string[] }
+export interface SavedWorkout { id: string; sess: SessId; d: string; start: number; end: number; ex: SavedEx[]; prs: string[] }
 
 const KA = 'gymforge_workout_active';
 const KH = 'gymforge_workouts';
@@ -64,7 +63,7 @@ export function priorBest(exId: string, bw: number): number {
  */
 export function finishWorkout(
   a: ActiveWorkout,
-  meta: Record<string, { name: string; log: 'kg' | 'reps' | 'tick'; unit?: string }>,
+  meta: Record<string, { name: string; log: 'kg' | 'reps' | 'tick'; unit?: string; pr?: boolean }>,
   tracked: Record<string, { bw?: boolean }>,
   bodyweight: number,
 ): SavedWorkout {
@@ -86,7 +85,7 @@ export function finishWorkout(
     const valid = sets.filter(s => s.reps);
     if (!valid.length) continue;
     const top = valid.reduce((b, s) => (epley((s.kg ?? 0) + bw, s.reps!) > epley((b.kg ?? 0) + bw, b.reps!) ? s : b));
-    const prior = priorBest(e.id, bw);
+    const prior = m.pr === false ? 0 : priorBest(e.id, bw); // throws and carries never count as a "new best"
     if (prior > 0 && epley((top.kg ?? 0) + bw, top.reps!) > prior + 0.01) prs.push(`${m.name}: ${top.kg}kg × ${top.reps}`);
     if (tracked[e.id]) {
       const entry: LiftEntry = { d, kg: top.kg ?? 0, reps: top.reps!, sets: valid.map(s => ({ kg: s.kg ?? 0, reps: s.reps! })) };
@@ -101,14 +100,15 @@ export function finishWorkout(
   return saved;
 }
 
-/** Finished workouts since Monday (local), this one included. */
+/** Finished cycle workouts since Monday (local), this one included — the ankle routine does not count. */
 export function workoutsThisWeek(now = new Date()): number {
   const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-  return loadHistory().filter(w => w.start >= mon.getTime()).length;
+  return loadHistory().filter(w => w.start >= mon.getTime() && w.sess !== 'ankle').length;
 }
 
+/** kg × reps over the workout. Carries log metres, not reps, so they are left out. */
 export const volume = (w: SavedWorkout) =>
-  w.ex.reduce((t, e) => t + e.sets.reduce((s, x) => s + (x.kg ?? 0) * (x.reps ?? 0), 0), 0);
+  w.ex.reduce((t, e) => t + (e.unit === 'm' ? 0 : e.sets.reduce((s, x) => s + (x.kg ?? 0) * (x.reps ?? 0), 0)), 0);
 export const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.max(0, Math.floor(sec % 60))).padStart(2, '0')}`;
 export const duration = (ms: number) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`; };
 
@@ -130,8 +130,63 @@ export function exerciseHistory(exId: string): LiftEntry[] {
   return Object.values(byDay).sort((a, b) => b.d.localeCompare(a.d));
 }
 
-/** Next session's weight and reps for a weighted exercise, from its whole history. */
+const fmtKg = (n: number) => (Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
+const range = (e: Ex) => { const [lo, hi] = plannedReps(e).split('-').map(Number); return { lo: lo || 1, hi: hi || lo || 1 }; };
+
+/**
+ * Next session's weight and reps for a double-progression exercise, from its whole history.
+ * Carries (reps logged in metres) have their own rule — all sets at the top of the range → add a step —
+ * because the tracker's maths (Epley, +1 rep, the rep-out check) means nothing on metres.
+ */
 export function suggest(e: Ex, bodyweight: number): Advice | null {
-  if (e.log !== 'kg') return null;
+  if (e.log !== 'kg' || e.progression !== 'double') return null;
+  if (e.unit === 'm') return carryAdvice(e);
   return advise(liftOf(e), exerciseHistory(e.id), bodyweight);
+}
+
+function carryAdvice(e: Ex): Advice | null {
+  const last = exerciseHistory(e.id)[0];
+  if (!last) return null;
+  const sets = last.sets?.length ? last.sets : [{ kg: last.kg, reps: last.reps }];
+  const W = Math.max(...sets.map(s => s.kg));
+  const work = sets.filter(s => s.kg === W);
+  const { lo, hi } = range(e);
+  const n = plannedSets(e);
+  const step = e.step ?? 2.5;
+  if (work.length >= n && work.every(s => s.reps >= hi)) {
+    return { kg: W + step, reps: lo, dir: 'up', msg: `All ${n} sets hit ${hi}m at ${fmtKg(W)}kg → ${fmtKg(W + step)}kg next time. Aim for ${lo}m+ unbroken, then build back to ${hi}m.` };
+  }
+  return { kg: W, reps: hi, dir: 'same', msg: `Same ${fmtKg(W)}kg — aim for ${hi}m unbroken on every set. Weight goes up once all ${n} sets do.` };
+}
+
+/** What the workout pre-fills and says for an exercise, whatever its progression. */
+export interface Guide { kg?: number; reps?: number; dir: 'up' | 'same' | 'down' | 'variant' | 'keep'; msg: string }
+
+export function guide(e: Ex, bodyweight: number): Guide | null {
+  if (e.progression === 'double') return suggest(e, bodyweight);
+  const prev = previousSets(e.id);
+  const { lo, hi } = range(e);
+  if (e.progression === 'ballistic') {
+    if (e.log !== 'kg') return null; // jumps and explosive pull-ups: the Explode tag says it all
+    const kg = prev[0]?.kg;
+    return kg !== undefined
+      ? { kg, dir: 'keep', msg: `Same ${fmtKg(kg)}kg ball as last time — chase speed, not weight. Only go heavier if a heavier ball moves just as fast.` }
+      : { dir: 'keep', msg: 'Pick a ball you can throw fast (the weight is under How) and keep it the same — chase speed, not weight.' };
+  }
+  if (e.progression === 'hold' || e.progression === 'bodyweight') {
+    const hold = e.progression === 'hold';
+    const unit = hold ? 's' : '';
+    const done = prev.filter(s => s.reps !== undefined).map(s => s.reps!);
+    if (!done.length) return { reps: lo, dir: 'same', msg: hold ? `Start at ${lo}s each side and build to ${hi}s.` : `Start with ${lo} clean reps and build to ${hi}.` };
+    if (done.length >= plannedSets(e) && done.every(r => r >= hi)) {
+      return { reps: lo, dir: 'variant', msg: hold
+        ? `Every set hit ${hi}s — move to the harder variant (${e.id === 'copenhagen' ? 'foot on the bench, long lever' : 'the next progression'}) and start again at ${lo}s.`
+        : `Every set hit ${hi} — add load or a harder variant${e.id === 'nordic' ? ' (control further down, then hold a plate)' : e.id === 'legraise' ? ' (straighter legs, then a light dumbbell between the feet)' : ''}, and start again at ${lo}.` };
+    }
+    const t = Math.min(hi, done[0] + (hold ? 5 : 1));
+    return { reps: t, dir: 'same', msg: hold
+      ? `Aim for ${t}${unit} on each set. At ${hi}s on every set, move to the harder variant.`
+      : `Aim for ${t} reps. At ${hi} on every set, add load or a harder variant.` };
+  }
+  return null;
 }
