@@ -142,15 +142,15 @@ export const SHAKES: PlanItem[] = [
  * Lunches follow the prep: chilli batch Mon–Wed, peri chicken batch Thu–Sat.
  */
 export const WEEK: { day: string; training: string; ids: string[] }[] = [
-  { day: 'Mon', training: 'Push', ids: ['B1', 'L3', 'D1', 'S5', 'S6', 'S7'] },
-  { day: 'Tue', training: 'Kickboxing', ids: ['B3', 'L3', 'D2', 'S1', 'S5', 'S6'] },
-  { day: 'Wed', training: 'Pull', ids: ['B1', 'L3', 'D6', 'S5', 'S6', 'S7'] },
-  { day: 'Thu', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D1', 'S5', 'S6', 'S7'] },
+  { day: 'Mon', training: 'Upper', ids: ['B1', 'L3', 'D1', 'S5', 'S6', 'S7'] },
+  { day: 'Tue', training: 'Lower', ids: ['B3', 'L3', 'D2', 'S1', 'S5', 'S6'] },
+  { day: 'Wed', training: 'Push', ids: ['B1', 'L3', 'D6', 'S5', 'S6', 'S7'] },
+  { day: 'Thu', training: 'Pull', ids: ['B1', 'L5', 'D1', 'S5', 'S6', 'S7'] },
   { day: 'Fri', training: 'Legs', ids: ['B1', 'L5', 'D3', 'S3', 'S5', 'S6'] },
-  { day: 'Sat', training: 'Conditioning or rest', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
+  { day: 'Sat', training: 'Bag rounds or rest', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
   { day: 'Sun', training: 'Rest', ids: ['B1', 'L6', 'D5', 'S3', 'S5', 'S6'] },
 ];
-export const SPORT_EXTRA = 'Kickboxing (Tue), and a big night out: add a shake on top — Banana Oat Mass Shake (+735 kcal) or Berry Yoghurt Shake (+362) — to cover the extra burn. Protein runs a little over 190g on those days — that is fine.';
+export const SPORT_EXTRA = 'Kickboxing days (+500 kcal) and a big night out: add a shake on top — Banana Oat Mass Shake (+735 kcal) or Berry Yoghurt Shake (+362) — to cover the extra burn. Protein runs a little over 190g on those days — that is fine.';
 
 export const PREP: { when: string; time: string; steps: [string, string][] }[] = [
   { when: 'Sunday', time: '≈60 min', steps: [

@@ -795,7 +795,7 @@ export default function Combat() {
             <Block title="The four things to add for fighting" items={[
               ['Neck — 3×/week, and it is not optional', 'Isometric holds in four directions 30s each, then harness or band work 2×15 for flexion, extension and both sides. A stronger neck reduces head acceleration when you get hit, which is the mechanism behind concussion. Build it over months — the neck responds to consistency, not intensity, and aggressive bridging on a fresh neck is how people get hurt.'],
               ['Grip — the clinch decider', 'Fat-bar or towel hangs 3×max, gi or rope pull-ups, plate pinches. Grip ENDURANCE loses more clinch exchanges than grip strength does, so train holds for time rather than heavy singles. Two minutes at the end of your Pull day.'],
-              ['Rotational throws — already in your plan', 'The med ball shot-put throw opens Push and the rotational scoop toss opens Shoulders & Arms: 3 × 3 each side, maximum intent, full rest. Same ball every time — chase speed, not weight.'],
+              ['Rotational throws — already in your plan', 'The med ball shot-put throw opens Upper and the rotational scoop toss opens Pull: 3 × 3 each side, maximum intent, full rest. Same ball every time — chase speed, not weight.'],
               ['Thoracic mobility — 5 minutes daily', 'Open-books, thread-the-needle, foam roller extensions. Rotation you do not have is force you cannot produce, and a stiff upper back makes the lower back rotate instead — which is how backs get hurt.'],
             ]} />
 
@@ -815,10 +815,9 @@ export default function Combat() {
             <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-4">
               <p className="text-gray-300 text-sm font-semibold mb-1.5">Your weekly schedule lives in Programs, not here</p>
               <p className="text-gray-400 text-xs leading-relaxed mb-3">
-                You already run a Push / Big Leg Day / Pull / Explosive / Shoulders split. Everything above is a set of
-                QUALITIES, and almost all of them already have a home in those five days — so the answer is not a second
-                programme competing with the first. Gym → ★ Plan maps each quality onto the day it belongs on,
-                lists the four finishers worth adding, and covers what to cut when MMA and football are also in the week.
+                You already run a five-day Upper / Lower / Push / Pull / Legs cycle with throws, sprints, jumps, a heavy hinge,
+                carries and neck work built in. Everything above is a set of QUALITIES, and most of them already have a home
+                there — so the answer is not a second programme competing with the first. Gym → ★ Plan has the sessions.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link to="/programs?tab=plan" className="inline-block text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">

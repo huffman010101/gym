@@ -147,9 +147,9 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
     if ((e.log === 'kg' && (kg === '' || reps === '')) || (e.log === 'reps' && reps === '')) { setMissing(`${exId}:${i}`); return; }
     setMissing(null);
     buzz(isBest(e, kg, reps) ? [30, 50, 30, 50, 60] : 15);
-    // Supersets: A1 goes straight into A2, so only A2 starts the rest timer.
-    const ss = supersetOf(session, e);
-    const rest = e.rest > 0 && ss?.pos !== 1 ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : {};
+    // Each exercise's own rest runs after its set. In a superset, A1 usually has none (straight into A2);
+    // the heavy pair on Upper rests after each set.
+    const rest = e.rest > 0 ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : {};
     setEx(exId, s => s.map((x, j) => (j === i ? { kg: e.log === 'kg' ? kg : '', reps: e.log === 'tick' ? '' : reps, done: true } : x)), rest);
   };
 
@@ -220,7 +220,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                 <button onClick={() => setHowOpen(howOpen === e.id ? null : e.id)} aria-label="How" className="text-gray-500 p-0.5"><Info size={15} /></button>
               </div>
               <p className="text-[11px] text-gray-500 mt-0.5">
-                {e.sets}{ss?.pos === 1 ? ` · then straight to ${ss.partner.name}` : e.rest ? ` · rest ${mmss(e.rest)}${ss ? `, then back to ${ss.partner.name}` : ''}` : ''}
+                {e.sets}{ss && !e.rest ? ` · then straight to ${ss.partner.name}` : e.rest ? ` · rest ${mmss(e.rest)}${ss ? `, then ${ss.partner.name}` : ''}` : ''}
                 {target && e.progression === 'double' && target.kg !== undefined && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.reps}{unitOf(e)}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
                 {target && target.kg === undefined && target.reps !== undefined && <> · <span className={target.dir === 'variant' ? 'text-emerald-300 font-semibold' : 'text-orange-200'}>target {target.reps}{tUnit}{target.dir === 'variant' ? ' — harder variant' : ''}</span></>}
 

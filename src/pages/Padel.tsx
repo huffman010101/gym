@@ -139,13 +139,13 @@ export default function Padel() {
             <Block title="Running football and padel together" items={[
               ['They complement each other well', 'Both need lateral movement, reactive agility and rotational power — the same gym work serves both. Padel is also far lower impact than football, so it is a good session in a heavy week.'],
               ['Do not stack both on a heavy gym day', 'Padel on your Legs + Speed day is a lot of leg volume. Put it on an upper-body day or a lighter one.'],
-              ['Shoulder load is the thing to watch', 'Overheads in padel plus pressing in the gym plus any Muay Thai adds up on the same joint. Keep the face pulls and rear delt work in — that is what keeps this sustainable.'],
+              ['Shoulder load is the thing to watch', 'Overheads in padel plus pressing in the gym plus any Muay Thai adds up on the same joint. Keep the rear delt work and the band external rotations in your warm-ups — that is what keeps this sustainable.'],
               ['Pick a priority per block', 'Trying to improve maximally at both at once splits your focus. Six weeks with football as the priority, then six with padel, beats permanently half-committing to each.'],
             ]} />
             <Fold title="What padel needs from the gym" tag="The qualities — the lifting itself is in Gym → ★ Plan" items={[
               ['Lateral quickness over straight-line speed', 'A small court is side-to-side and split-steps, not long sprints. Lateral bounds with a held landing, and side shuffles, matter more here than top speed.'],
-              ['Rotational power for the smash and bandeja', 'Rotational med ball throws train the exact pattern — hips leading, shoulders following. Your gym plan has them: the rotational scoop toss opens Shoulders & Arms.'],
-              ['Shoulder health is the non-negotiable', 'Overheads are repetitive overhead load. Band external rotations and face pulls 2-3×/week. Face pulls are already on your Pull day; the external rotations are the padel-specific addition.'],
+              ['Rotational power for the smash and bandeja', 'Rotational med ball throws train the exact pattern — hips leading, shoulders following. Your gym plan has them: the rotational scoop toss opens Pull day.'],
+              ['Shoulder health is the non-negotiable', 'Overheads are repetitive overhead load. Band external rotations and rear delt work 2-3×/week. Both are already in your plan — external rotations in the Upper and Push warm-ups, rear delt flyes on Pull.'],
               ['Reactive agility', 'A partner calling a direction, or a ball dropped for you to chase. Pre-planned cone drills never train the decision, which is the half padel actually demands.'],
               ['Do not run a separate padel programme', 'One gym plan covers all of it. These are the four things to bias toward within it, not a second routine.'],
             ]} />

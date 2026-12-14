@@ -76,7 +76,7 @@ export function eatNow(now = new Date()): { title: string; text: string } {
     if (h < 17) return { title: 'Kickboxing today', text: `2-3 hours before class: carbs + protein, low fat — ${pick(LUNCH)}. 30-60 min before: a banana.` };
     return { title: 'After class', text: `40g+ protein and carbs: ${pick(DINNER)} — plus the extra shake on a kickboxing day.` };
   }
-  const liftingDay = [1, 3, 4, 5, 6].includes(dow) && !finished;
+  const liftingDay = dow !== 0 && !finished; // the cycle can land on any day but Sunday
   if (liftingDay && h < 20) return { title: 'Training today? 1-2 hours before', text: `Carbs + lean protein, low fat and fibre: ${pick(LUNCH)}, or a bagel with honey and a yoghurt. 30 min before: a banana.` };
   if (h < 15) return { title: 'Lunch', text: `${pick(LUNCH)}.` };
   if (h < 18) return { title: 'Snack', text: `Keep protein coming every 3-4 hours: ${pick(SNACKS)}.` };
