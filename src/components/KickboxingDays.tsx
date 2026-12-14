@@ -3,14 +3,14 @@ import { DOW_NAMES, kickboxingDays, setKickboxingDays } from '../lib/cycle';
 
 /*
  * Pick your kickboxing days (group + 1-to-1). Stored in gymforge_kickboxing_days (synced). The gym cycle keeps
- * legs off the day before any of them, today's session shows Kickboxing, and Eat today adds 500 kcal on them.
+ * leg sessions off them and the day before, today's session shows Kickboxing, and Eat today adds 500 kcal on them.
+ * None picked = on a break: the cycle runs on its own.
  */
 export default function KickboxingDays({ onChange }: { onChange?: () => void }) {
   const [days, setDays] = useState<number[]>(kickboxingDays);
   const order = [1, 2, 3, 4, 5, 6, 0];
   const toggle = (d: number) => {
     const next = days.includes(d) ? days.filter(x => x !== d) : [...days, d];
-    if (!next.length) return;
     setDays(next); setKickboxingDays(next); onChange?.();
   };
   return (
@@ -24,6 +24,7 @@ export default function KickboxingDays({ onChange }: { onChange?: () => void }) 
           </button>
         ))}
       </div>
+      {!days.length && <p className="text-[11px] text-gray-500 mt-1.5">None picked — on a break. Tap your class days when you go back.</p>}
     </div>
   );
 }

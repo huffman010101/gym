@@ -136,18 +136,20 @@ export async function importWhoopFile(file: File): Promise<number> {
 export interface TodaySession { title: string; to: string; detail: string }
 
 /**
- * Today: Tuesday is kickboxing, Sunday rest, Saturday optional bag rounds (or a catch-up);
- * any other day is the next session in the gym cycle (src/lib/cycle.ts). Future days in
- * the week strip show the default week, since the cycle depends on what actually gets done.
+ * Today: a kickboxing day is kickboxing, Sunday rest, Saturday the optional home bag session (or a catch-up
+ * when this round of the cycle isn't finished); any other day is the next session in the gym cycle
+ * (src/lib/cycle.ts), or rest when the cycle's guards say so. Future days in the week strip show the
+ * default week, since the cycle depends on what actually gets done.
  */
 export function todaysSession(zone: Zone | null, date = new Date()): TodaySession {
   const dow = date.getDay(); // 0 Sun
   const isToday = localDay(date) === localDay();
   const next = isToday ? nextSession(date) : null;
-  if (kickboxingDays().includes(dow)) return { title: 'Kickboxing', to: '/combat', detail: `Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
+  if (kickboxingDays().includes(dow)) return { title: 'Kickboxing', to: '/combat', detail: `Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday && !next.rest ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
   if (dow === 0) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Full rest. Walk, eat, sleep, and the daily routine. Growth happens today.' };
-  if (dow === 6) return { title: 'Bag rounds (optional)', to: '/programs?tab=plan', detail: next ? `6 × 3-min heavy-bag rounds + the 5-min ankle routine — or catch up: ${SESSION_NAME[next.sess]} is next.` : '6 × 3-min heavy-bag rounds + the 5-min ankle routine, or catch up a missed session.' };
   if (next?.doneToday) return { title: SESSION_NAME[next.doneToday], to: '/programs?tab=plan', detail: `Logged today. Next time: ${SESSION_NAME[next.sess]}.` };
+  if (dow === 6 && (!next || next.rest || next.left === 5)) return { title: 'Bag rounds (optional)', to: '/combat?tab=manual', detail: '6 × 3-min rounds on the bag at home + the 5-min ankle routine — or rest.' };
+  if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk and do the daily routine.` };
   const sess = next ? next.sess : DEFAULT_WEEK[dow];
   if (!sess) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Rest, walk, and the daily routine.' };
   const p = { title: SESSION_NAME[sess], to: '/programs?tab=plan' };
