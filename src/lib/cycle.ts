@@ -17,8 +17,8 @@ import { SESSIONS } from '../data/gymPlan';
 export type Sess = 'push' | 'pull' | 'legs' | 'shoulders';
 export const CYCLE: Sess[] = ['push', 'pull', 'legs', 'shoulders'];
 export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulders: 'Shoulders & Arms' };
-/** Names of sessions from earlier plans, for workout history. */
-const OLD_NAME: Record<string, string> = { upper: 'Upper', lower: 'Lower', ankle: 'Ankle routine' };
+/** Names of the home extras and of sessions from earlier plans, for workout history. */
+const OLD_NAME: Record<string, string> = { upper: 'Upper', lower: 'Lower', ankle: 'Ankle routine', bag: 'Home bag session' };
 /** Display name for any session id — current, the ankle routine, or one from an earlier plan. */
 export const sessName = (id: string) => SESSION_NAME[id as Sess] ?? OLD_NAME[id] ?? id;
 export const SESSION_SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulders: 'Shldr' };

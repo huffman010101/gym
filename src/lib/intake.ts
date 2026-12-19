@@ -17,6 +17,7 @@ export const BASE_KCAL = 3400;
 export const PROTEIN = 180;
 const FAT = 80;
 const KICKBOXING_EXTRA = 500;
+const BAG_EXTRA = 300;
 
 const read = <T,>(k: string, f: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : f; } catch { return f; } };
 
@@ -37,6 +38,8 @@ export function dailyTarget(now = new Date()): { kcal: number; protein: number; 
   const notes: string[] = [];
   let kcal = BASE_KCAL;
   if (isKickboxingDay(now)) { kcal += KICKBOXING_EXTRA; notes.push(`kickboxing +${KICKBOXING_EXTRA}`); }
+  // The home bag session burns roughly 300-400 kcal in 40 minutes; on a bulk, eat it back.
+  else if (loadActive()?.sess === 'bag' || loadHistory().some(w => w.d === localDay(now) && w.sess === 'bag')) { kcal += BAG_EXTRA; notes.push(`home bag session +${BAG_EXTRA}`); }
   const t = trendAdjust();
   kcal += t.kcal;
   if (t.why) notes.push(t.why);

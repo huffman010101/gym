@@ -10,11 +10,12 @@
  */
 import { localDay } from './cycle';
 import { advise, type Advice } from '../components/LiftTracker';
-import { liftOf, plannedReps, plannedSets, type Ex, type SessId } from '../data/gymPlan';
+import { liftOf, plannedReps, plannedSets, isExtra, type Ex, type SessId } from '../data/gymPlan';
 
 export interface WSet { kg: string; reps: string; done: boolean }
 export interface WEx { id: string; sets: WSet[] }
-export interface ActiveWorkout { sess: SessId; start: number; ex: WEx[]; restEnd?: number; restFor?: number }
+/** restEnd/restFor time the rest — or, with phase 'work', a bag round (workEx/workSet = the round's set). */
+export interface ActiveWorkout { sess: SessId; start: number; ex: WEx[]; restEnd?: number; restFor?: number; phase?: 'work'; workEx?: string; workSet?: number }
 export interface DoneSet { kg?: number; reps?: number }
 export interface SavedEx { id: string; name: string; log: 'kg' | 'reps' | 'tick'; unit?: string; sets: DoneSet[] }
 export interface SavedWorkout { id: string; sess: SessId; d: string; start: number; end: number; ex: SavedEx[]; prs: string[] }
@@ -103,7 +104,7 @@ export function finishWorkout(
 /** Finished cycle workouts since Monday (local), this one included — the ankle routine does not count. */
 export function workoutsThisWeek(now = new Date()): number {
   const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-  return loadHistory().filter(w => w.start >= mon.getTime() && w.sess !== 'ankle').length;
+  return loadHistory().filter(w => w.start >= mon.getTime() && !isExtra(w.sess)).length;
 }
 
 /** kg × reps over the workout. Carries log metres, not reps, so they are left out. */
@@ -170,8 +171,8 @@ export function guide(e: Ex, bodyweight: number): Guide | null {
     if (e.log !== 'kg') return null; // jumps and explosive pull-ups: the Explode tag says it all
     const kg = prev[0]?.kg;
     return kg !== undefined
-      ? { kg, dir: 'keep', msg: `Same ${fmtKg(kg)}kg ball as last time — chase speed, not weight. Only go heavier if a heavier ball moves just as fast.` }
-      : { dir: 'keep', msg: 'Pick a ball you can throw fast (the weight is under How) and keep it the same — chase speed, not weight.' };
+      ? { kg, dir: 'keep', msg: `Same ${fmtKg(kg)}kg ${e.load?.includes('kettlebell') ? 'bell' : 'ball'} as last time — chase speed, not weight. Only go heavier if a heavier one moves just as fast.` }
+      : { dir: 'keep', msg: e.load?.includes('kettlebell') ? 'Pick a bell you can swing fast for all 15 — usually 16-24kg — and keep it. Chase snap, not weight.' : 'Pick a ball you can throw fast (the weight is under How) and keep it the same — chase speed, not weight.' };
   }
   if (e.progression === 'hold' || e.progression === 'bodyweight') {
     const hold = e.progression === 'hold';

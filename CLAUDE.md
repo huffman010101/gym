@@ -159,9 +159,22 @@ overhead extension → cable crunch. Pull: explosive pull-up → weighted pull-u
 scoop toss (`mb_scoop`) → seated DB press (heavy) → lateral 4 × 12-20 → rear delt → shrug → farmer carry → **A** preacher
 (`feeder`) + single-arm pushdown → hanging leg raise. The 5-day trial's ids (`incline_machine`, `fly_low`, `cable_row`,
 `warmup_upper`, `warmup_legs`) are gone from the plan but stay in LEGACY and in history.
-**`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) is a separate optional card at home. It is NOT in
-`SESSIONS` or `Sess`: `SessId = Sess | 'ankle'` is used only by workouts (`sessionById`, `sessName`), and everything that reads "a
-workout was finished" ignores it — `loggedSessions()` (CYCLE filter), `finishedToday`, intake's eat-now, `workoutsThisWeek()`.
+**Home extras** (`EXTRAS`, `isExtra()`): **`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) and
+**`HOME_BAG`** (id `bag`, "Home: bag + weights", 2026-12-19 — he has a heavy bag, kettlebells and light dumbbells at home and is on
+a kickboxing break): warm-up → 4 × 1 min power rounds → 3 × 3 min technique rounds (round 1 = the solo drill of his Combat →
+★ This Session focus) → 3 × 2 min conditioning (kept short: bulking) → KB swing (`ballistic`, "keep the bell") → **A** wrist curl
++ reverse wrist curl (his hook wrist pain; strikeManual's fix) → KB halo → cool-down. No weighted punching, push press or
+leg plyos (wrists, leg day). Not the day before Legs. Extras are NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle' | 'bag'`
+is used only by workouts (`sessionById`, `sessName`), and everything that reads "a gym workout was finished" ignores them —
+`loggedSessions()` (CYCLE filter), `finishedToday`, `workoutsThisWeek()`. Intake's eat-now ignores only the ankle routine; a bag
+session active or finished today adds +300 kcal in `dailyTarget()` (not on top of a kickboxing day). Saturday's
+`todaysSession()` points at it. The old "Muay Thai home session" note in docNotes (push press, weighted uppercuts, split squats)
+is now a two-line pointer here.
+
+**Round timer** (bag work): an exercise with `round` (seconds) shows ▶ instead of ✓; tapping it sets `phase: 'work'`,
+`workEx`/`workSet` and reuses `restEnd`/`restFor` as the round clock (red bar, "End round"). One beep at 10 s left, the bell at 0,
+then `endRound()` ticks that set and starts the exercise's `rest`. It ends itself even if the round finished while the app
+was hidden (the bell only sounds if it ends on screen).
 
 **Every exercise is defined once there** — log type, rest, `step`, `load`, `bw`, `track`, `since`, `heavy`, plus (2026-12-11):
 - `mode` — the tag: explode / throw / heavy / squeeze / prehab (`focusOf()`; untagged exercises — farmer, leg raise — show
@@ -350,7 +363,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v96`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v97`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

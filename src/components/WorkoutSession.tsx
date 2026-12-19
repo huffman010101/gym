@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown } from 'lucide-react';
-import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, type Ex } from '../data/gymPlan';
+import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown, Play } from 'lucide-react';
+import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, isExtra, type Ex } from '../data/gymPlan';
 import { sessName } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
 import { previousSets, guide, mmss, priorBest, epley, type ActiveWorkout, type DoneSet, type Guide } from '../lib/workouts';
@@ -33,11 +33,11 @@ function unlockAudio() {
     if (audio.state === 'suspended') audio.resume().catch(() => {});
   } catch { /* no audio */ }
 }
-function beep() {
+function beep(single = false) {
   try {
     if (!audio || audio.state !== 'running') return;
     const t = audio.currentTime;
-    [[0, 880], [0.22, 1175]].forEach(([d, f]) => {
+    (single ? [[0, 660]] : [[0, 880], [0.22, 1175]]).forEach(([d, f]) => {
       const o = audio!.createOscillator(); const g = audio!.createGain();
       o.type = 'sine'; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t + d);
@@ -50,10 +50,22 @@ function beep() {
 }
 const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* not supported */ } };
 
-function Rest({ w, update }: { w: ActiveWorkout; update: (w: ActiveWorkout) => void }) {
+/** The rest timer — and, for bag work, the round timer: one beep at 10 seconds left, the bell at the end. */
+function Rest({ w, update, onRoundEnd, roundName }: { w: ActiveWorkout; update: (w: ActiveWorkout) => void; onRoundEnd: () => void; roundName?: string }) {
   const left = w.restEnd ? Math.ceil((w.restEnd - Date.now()) / 1000) : -999;
   const buzzed = useRef<number | undefined>(undefined);
+  const warned = useRef<number | undefined>(undefined);
+  const work = w.phase === 'work';
   useEffect(() => {
+    if (work && w.restEnd) {
+      if (left === 10 && warned.current !== w.restEnd) { warned.current = w.restEnd; buzz(80); beep(true); }
+      if (left <= 0 && buzzed.current !== w.restEnd) {
+        buzzed.current = w.restEnd;
+        if (left > -4) { buzz([300, 100, 300]); beep(); }
+        onRoundEnd(); // ticks the round and starts its rest, even if the round ended while the app was hidden
+      }
+      return;
+    }
     // Only when it actually runs out on screen — not when an old, long-finished rest is reloaded.
     if (w.restEnd && left <= 0 && left > -4 && buzzed.current !== w.restEnd) {
       buzzed.current = w.restEnd;
@@ -61,7 +73,25 @@ function Rest({ w, update }: { w: ActiveWorkout; update: (w: ActiveWorkout) => v
       beep();
     }
   }, [left, w.restEnd]);
-  if (!w.restEnd || left < -4) return null;
+  if (!w.restEnd || left < -4 || (work && left <= 0)) return null;
+  if (work) {
+    const pct = w.restFor ? Math.max(0, Math.min(100, (left / w.restFor) * 100)) : 0;
+    return (
+      <div className="fixed left-0 right-0 bottom-24 z-50 px-4 pointer-events-none" data-testid="round-timer">
+        <div className="max-w-2xl mx-auto pointer-events-auto rounded-2xl border shadow-2xl overflow-hidden bg-red-950/95 border-red-400/50 backdrop-blur">
+          <div className="h-1 bg-white/5"><div className="h-full bg-red-400 motion-safe:transition-all motion-safe:duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
+          <div className="flex items-center gap-2 px-3 py-2">
+            <Timer size={16} className="text-red-300" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-[10px] font-black uppercase tracking-wider text-red-200/80 truncate">{roundName} · round {(w.workSet ?? 0) + 1}</span>
+              <span className={`font-hud text-xl font-bold tabular-nums ${left <= 10 ? 'text-amber-200' : 'text-white'}`}>{mmss(left)}</span>
+            </span>
+            <button onClick={onRoundEnd} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-gray-100">End round</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const done = left <= 0;
   const pct = w.restFor ? Math.max(0, Math.min(100, (left / w.restFor) * 100)) : 0;
   const shift = (s: number) => update({ ...w, restEnd: (w.restEnd ?? Date.now()) + s * 1000, restFor: Math.max(1, (w.restFor ?? 0) + s) });
@@ -141,16 +171,31 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
     const cur = w.ex.find(x => x.id === exId)!.sets[i];
     unlockAudio();
     if (cur.done) { setEx(exId, s => s.map((x, j) => (j === i ? { ...x, done: false } : x))); return; }
+    // Bag rounds: the tap starts the round timer; the round ticks itself when the bell goes.
+    if (e.round) {
+      if (w.phase === 'work' && w.workEx === exId && w.workSet === i) return;
+      buzz(15);
+      update({ ...w, restEnd: Date.now() + e.round * 1000, restFor: e.round, phase: 'work', workEx: exId, workSet: i });
+      return;
+    }
     const f = fill(e, i);
     const kg = cur.kg || f.kg;
     const reps = cur.reps || f.reps;
     if ((e.log === 'kg' && (kg === '' || reps === '')) || (e.log === 'reps' && reps === '')) { setMissing(`${exId}:${i}`); return; }
     setMissing(null);
     buzz(isBest(e, kg, reps) ? [30, 50, 30, 50, 60] : 15);
-    // Each exercise's own rest runs after its set. In a superset, A1 usually has none (straight into A2);
-    // the heavy pair on Upper rests after each set.
+    // Each exercise's own rest runs after its set. In a superset, A1 usually has none (straight into A2).
     const rest = e.rest > 0 ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : {};
     setEx(exId, s => s.map((x, j) => (j === i ? { kg: e.log === 'kg' ? kg : '', reps: e.log === 'tick' ? '' : reps, done: true } : x)), rest);
+  };
+
+  /** The bell: tick the round that was running and start its rest. */
+  const endRound = () => {
+    if (w.phase !== 'work' || !w.workEx) return;
+    const e = exOf(w.workEx), i = w.workSet ?? 0;
+    const rest = e?.rest ? { restEnd: Date.now() + e.rest * 1000, restFor: e.rest } : { restEnd: undefined, restFor: undefined };
+    update({ ...w, ...rest, phase: undefined, workEx: undefined, workSet: undefined,
+      ex: w.ex.map(x => (x.id === w.workEx ? { ...x, sets: x.sets.map((y, j) => (j === i ? { kg: '', reps: '', done: true } : y)) } : x)) });
   };
 
   const elapsed = Math.floor((Date.now() - w.start) / 1000);
@@ -180,7 +225,9 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
       </div>
 
       <p className="text-[11px] text-gray-400 leading-relaxed px-1" data-testid="before-start">
-        {w.sess === 'ankle'
+        {w.sess === 'bag'
+          ? 'Wraps and gloves on. Tap a round\'s ▶ to start it — one beep at 10 seconds left, the bell at the end, then the rest timer. Keep the screen on. This session does not move the gym cycle on.'
+          : isExtra(w.sess)
           ? 'Slow and controlled — tick each set. This routine does not move the gym cycle on.'
           : 'Before you start: the Warm-up tick below, and the warm-up sets shown on the heavy lift. Not eaten for 3+ hours? A banana or a bagel with honey now.'}
       </p>
@@ -286,10 +333,15 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                       onChange={ev => setEx(x.id, ss => ss.map((y, j) => (j === i ? { ...y, reps: ev.target.value } : y)))}
                       className={`${input} ${miss ? 'border-red-400/70' : 'border-white/10'}`} />
                   )}
-                  <button onClick={() => toggle(x.id, i)} aria-label={`Set ${i + 1} done`} aria-pressed={s.done}
-                    className={`h-9 rounded-lg flex items-center justify-center border ${s.done ? 'bg-emerald-500 border-emerald-400 text-black' : 'bg-white/5 border-white/10 text-gray-500'}`}>
-                    <Check size={16} strokeWidth={3} />
-                  </button>
+                  {e.round && !s.done
+                    ? <button onClick={() => toggle(x.id, i)} aria-label={`Start round ${i + 1}`}
+                        className={`h-9 rounded-lg flex items-center justify-center border ${w.phase === 'work' && w.workEx === x.id && w.workSet === i ? 'bg-red-500 border-red-400 text-black motion-safe:animate-pulse' : 'bg-red-500/15 border-red-400/40 text-red-200'}`}>
+                        <Play size={15} fill="currentColor" />
+                      </button>
+                    : <button onClick={() => toggle(x.id, i)} aria-label={`Set ${i + 1} done`} aria-pressed={s.done}
+                        className={`h-9 rounded-lg flex items-center justify-center border ${s.done ? 'bg-emerald-500 border-emerald-400 text-black' : 'bg-white/5 border-white/10 text-gray-500'}`}>
+                        <Check size={16} strokeWidth={3} />
+                      </button>}
                 </div>
               );
             })}
@@ -306,7 +358,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
 
       <button onClick={onDiscard} className="w-full rounded-xl py-2.5 text-xs font-semibold border border-red-500/30 text-red-300 inline-flex items-center justify-center gap-1.5"><X size={13} /> Discard workout</button>
       <p className="text-[11px] text-gray-600 text-center">Empty boxes use the grey numbers when you tick. Saved as you go.</p>
-      <Rest w={w} update={update} />
+      <Rest w={w} update={update} onRoundEnd={endRound} roundName={w.workEx ? exOf(w.workEx)?.name : undefined} />
     </div>
   );
 }

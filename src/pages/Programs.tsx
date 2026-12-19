@@ -15,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, ANKLE_ROUTINE, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
+import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, DOW_NAMES } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 
@@ -82,7 +82,7 @@ function SessionCard({ s, isNext, today, onStart }: { s: Session<SessId>; isNext
   const [open, setOpen] = useState(isNext);
   const bw = latestBodyweight() ?? 80;
   const nums = itemNumbers(s);
-  const extra = s.id === 'ankle';
+  const extra = isExtra(s.id);
   return (
     <div className={`bg-[#111] border rounded-2xl overflow-hidden ${isNext ? 'border-orange-400/45' : 'border-white/8'}`} data-session={s.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
@@ -100,7 +100,7 @@ function SessionCard({ s, isNext, today, onStart }: { s: Session<SessId>; isNext
             <button onClick={onStart} className={`w-full rounded-xl py-2.5 text-sm font-black inline-flex items-center justify-center gap-2 ${isNext ? 'bg-orange-500 text-black' : 'bg-white/8 text-gray-200 border border-white/10'}`} data-start={s.id}>
               <Play size={14} fill="currentColor" /> Start {s.name}
             </button>
-            <p className="text-[11px] text-gray-500 mt-2">{s.note}{extra ? ' Tap a drill for how.' : ' The weight under each set count is what the app will pre-fill. Tap an exercise for how and why.'}</p>
+            <p className="text-[11px] text-gray-500 mt-2">{s.note}{extra ? ' Tap an item for how and why.' : ' The weight under each set count is what the app will pre-fill. Tap an exercise for how and why.'}</p>
           </div>
           <div className="divide-y divide-white/5 border-t border-white/5">
             {s.exercises.map(e => {
@@ -266,7 +266,7 @@ export default function Programs() {
   const inWorkout = !!active && !hidden && tab === 'plan';
   // A workout finished today means today is done: point at the next session. Lifts logged by hand in the
   // tracker (no finished workout) keep today's session highlighted, since you may still be mid-session.
-  const finishedToday = loadHistory().some(x => x.d === localDay() && x.sess !== 'ankle');
+  const finishedToday = loadHistory().some(x => x.d === localDay() && !isExtra(x.sess));
   const focus = next.doneToday && !finishedToday ? next.doneToday : next.sess;
 
   return (
@@ -306,7 +306,7 @@ export default function Programs() {
             {saved && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4" data-testid="summary">
                 <p className="font-black text-emerald-200">Workout saved — {sessName(saved.sess)}</p>
-                <p className="text-[11px] text-emerald-300/80 mt-0.5" data-testid="week-count">{saved.sess === 'ankle' ? 'Ankle routine done — it does not move the gym cycle on.' : (() => { const n = workoutsThisWeek(); return `Workout ${n} this week${n >= 4 ? ' — full cycle pace' : ''}`; })()}</p>
+                <p className="text-[11px] text-emerald-300/80 mt-0.5" data-testid="week-count">{isExtra(saved.sess) ? `${sessName(saved.sess)} done — it does not move the gym cycle on.` : (() => { const n = workoutsThisWeek(); return `Workout ${n} this week${n >= 4 ? ' — full cycle pace' : ''}`; })()}</p>
                 <div className="grid grid-cols-4 gap-1.5 mt-2.5" data-testid="summary-tiles">
                   {[
                     ['Time', duration(saved.end - saved.start)],
@@ -321,7 +321,7 @@ export default function Programs() {
                   ))}
                 </div>
                 {saved.prs.map(p => <p key={p} className="text-xs text-amber-200 mt-1 flex items-center gap-1.5"><Trophy size={12} /> New best — {p}</p>)}
-                {saved.sess !== 'ankle' && <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
+                {!isExtra(saved.sess) && <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
                   <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {sessName(saved.sess)} — lift this</p>
                   {saved.ex.map(x => {
                     const def = ALL_EXERCISES.find(e => e.id === x.id);
@@ -358,7 +358,7 @@ export default function Programs() {
                 Whenever you train, do the next one — a missed day comes back, nothing is skipped. Legs once a week, never on or the
                 day before kickboxing. Shoulders &amp; Arms never the day after Push or Pull (shared shoulders, triceps, biceps): when a
                 missed day would do that, the app picks the next one that fits. Usual week: Mon Push · Tue Pull · Wed Legs ·
-                Thu Shoulders &amp; Arms · Fri catch-up or rest · Sat bag rounds at home + ankle routine · Sun rest · kickboxing {kickboxingDays().length ? kickboxingDays().map(d => DOW_NAMES[d]).join(' + ') : 'on a break'}.
+                Thu Shoulders &amp; Arms · Fri catch-up or rest · Sat the home bag session + ankle routine (both below, optional) · Sun rest · kickboxing {kickboxingDays().length ? kickboxingDays().map(d => DOW_NAMES[d]).join(' + ') : 'on a break'}.
               </p>
               <div className="mt-2.5"><KickboxingDays onChange={() => tick(x => x + 1)} /></div>
               <p className="text-[13px] text-orange-100 mt-2.5 bg-black/25 rounded-lg px-3 py-2" data-testid="next-up">
@@ -372,7 +372,7 @@ export default function Programs() {
             <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, feeder sets, throws and sprints" items={WARMUP_SETS} />
             <FoldLines testid="before-fold" title="Before you train — pre-workout food" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, water" items={BEFORE_TRAINING} />
             {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
-            <SessionCard s={ANKLE_ROUTINE} isNext={false} onStart={() => start('ankle')} />
+            {EXTRAS.map(s => <SessionCard key={s.id} s={s} isNext={false} onStart={() => start(s.id)} />)}
 
             <div className="bg-[#111] border border-white/8 rounded-2xl p-4" data-testid="progression">
               <h3 className="font-bold text-orange-300">How your weights go up</h3>
