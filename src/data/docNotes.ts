@@ -403,14 +403,9 @@ export const STRIKING: NoteGroup[] = [
     ],
   },
   {
-    title: "Muay Thai home session", tag: "Heavy bag, dumbbells, bodyweight — about an hour", items: [
-      ["Warm-up (10-15 min)", "3 min skipping, leg swings, hip and arm circles, 3 × 2 min shadowboxing."],
-      ["Bag — 3 × 3 min, 1 min rest", "Round 1 combos: jab-cross-left kick, jab-cross-hook-right kick, jab-cross-left teep. Round 2 power: 10 low kicks, 10 body kicks, 10 knees each side. Round 3 freestyle with elbows and knees."],
-      ["Dumbbells — 3 × 8-12", "Light dumbbell uppercuts (2-4kg), push press, Bulgarian split squats, renegade rows."],
-      ["Plyo and core", "Jump squats, explosive push-up to shoulder tap, plank knee drives; bicycle crunches, Russian twists, leg raises."],
-      ["Conditioning", "Tabata on the bag (20s max, 10s off, 4 min), burpees 3 × 10-15, 3 min teep-and-block."],
-      ["Cool-down", "Hamstrings, hip flexors, butterfly, side splits, shoulders and triceps, slow breathing."],
-      ["Fit it round the gym plan", "Do the bag and skill parts, keep the strength bits light on days after legs, and never stack the plyos on leg day."],
+    title: "Home session — bag + weights", tag: "Now in Gym → ★ Plan, with a round timer", items: [
+      ["Where it lives", "Gym → ★ Plan → Home: bag + weights. About 40 minutes: power, technique and conditioning rounds on the bag, then kettlebell swings, wrist curls and halos. Tap ▶ on a round and the app times it, with a beep at 10 seconds and the bell at the end."],
+      ["What changed from the old hour-long version", "Push press is out (your wrists), and so are weighted uppercuts (they teach a slower punch). Split squats and plyos are out too, because they clash with leg day. Conditioning is cut to three short rounds while you are bulking."],
     ],
   },
   {

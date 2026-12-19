@@ -148,7 +148,7 @@ export function todaysSession(zone: Zone | null, date = new Date()): TodaySessio
   if (kickboxingDays().includes(dow)) return { title: 'Kickboxing', to: '/combat', detail: `Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday && !next.rest ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
   if (dow === 0) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Full rest. Walk, eat, sleep, and the daily routine. Growth happens today.' };
   if (next?.doneToday) return { title: SESSION_NAME[next.doneToday], to: '/programs?tab=plan', detail: `Logged today. Next time: ${SESSION_NAME[next.sess]}.` };
-  if (dow === 6 && (!next || next.rest || next.left === CYCLE.length)) return { title: 'Bag rounds (optional)', to: '/combat?tab=manual', detail: '6 × 3-min rounds on the bag at home + the 5-min ankle routine — or rest.' };
+  if (dow === 6 && (!next || next.rest || next.left === CYCLE.length)) return { title: 'Home bag session (optional)', to: '/programs?tab=plan', detail: '40 min at home: power, technique and conditioning rounds on the bag, then kettlebell swings and wrist work — Gym → ★ Plan → Home: bag + weights. Ankle routine after. Or rest.' };
   if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk and do the daily routine.` };
   const sess = next ? next.sess : DEFAULT_WEEK[dow];
   if (!sess) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Rest, walk, and the daily routine.' };

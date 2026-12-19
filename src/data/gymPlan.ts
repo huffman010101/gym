@@ -23,8 +23,8 @@ export type Mode = 'explode' | 'throw' | 'heavy' | 'squeeze' | 'prehab';
  * top, then add load or a harder variant · none = warm-ups and routine ticks.
  */
 export type Progression = 'double' | 'ballistic' | 'hold' | 'bodyweight' | 'none';
-/** A session that can be started: the four in the cycle, plus the ankle routine (outside the cycle). */
-export type SessId = Sess | 'ankle';
+/** A session that can be started: the four in the cycle, plus the optional home extras (outside the cycle). */
+export type SessId = Sess | 'ankle' | 'bag';
 
 /** log: 'kg' = weight + reps · 'reps' = reps only · 'tick' = just tick it off. unit labels the reps column ('m', 's'). rest in seconds. */
 export interface Ex {
@@ -36,6 +36,8 @@ export interface Ex {
   superset?: string;
   /** Warm-up extras: a feeder set at ~50% × 8, or an empty-bar set before the ramp. */
   feeder?: boolean; emptyBar?: boolean;
+  /** Timed rounds (bag work): seconds of work. Tapping a set starts a round timer; it ticks itself and starts the rest. */
+  round?: number;
 }
 export interface Session<I extends SessId = Sess> { id: I; name: string; focus: string; note: string; exercises: Ex[] }
 
@@ -101,7 +103,29 @@ export const ANKLE_ROUTINE: Session<'ankle'> = {
   ],
 };
 
-export const ALL_SESSIONS: Session<SessId>[] = [...SESSIONS, ANKLE_ROUTINE];
+/**
+ * Optional, at home, ~40 min: a boxing session on the bag plus a short weights finisher with what's at home
+ * (kettlebells, light dumbbells). Not part of the cycle. Built for the kickboxing break (2026-12): power while
+ * fresh, then technique, then a little conditioning — kept short because he's bulking.
+ */
+export const HOME_BAG: Session<'bag'> = {
+  id: 'bag', name: 'Home: bag + weights', focus: 'Home, ~40 min — Saturday, or any day off the gym', note: 'Optional, and it doesn\'t move the gym cycle on. Not the day before Legs (sprints and the trap bar need fresh legs). Wraps and 14-16oz gloves. Eat ~300 kcal extra today (Eat today adds it). Do the ankle routine straight after if you have 5 minutes.', exercises: [
+    { id: 'warmup_bag', log: 'tick', rest: 0, progression: 'none', name: 'Warm-up', sets: '6 min', how: 'Wrap your hands. 2 min skipping or an easy bounce, arm and hip circles, 10 bodyweight squats. Then 2 easy minutes of shadowboxing: jab, cross, slip, roll, step out.', why: 'Warm wrists, shoulders and hips before you hit anything hard.' },
+    { id: 'bag_power', log: 'tick', round: 60, rest: 60, mode: 'explode', progression: 'none', name: 'Power rounds', sets: '4 × 1 min', how: 'One combo at full power, then reset your stance and breathe for 3-4 seconds, then the next. Round 1: jab-cross. Round 2: cross into rear round kick. Round 3: lead hook (top two knuckles, wrist straight). Round 4: your choice. Stop the round early if the power drops.', why: 'Power is trained fresh and fast, like the throws in the gym — first, before anything tires you.' },
+    { id: 'bag_tech', log: 'tick', round: 180, rest: 60, progression: 'none', name: 'Technique rounds', sets: '3 × 3 min', how: '60-70% power, sharp and relaxed, hands back to your face after every strike. Round 1: the solo drill for your current focus in Combat → ★ This Session. Round 2: 2-4 punch combos, step off at an angle after each. Round 3: kicks — rear round kick and teep, back to guard every time.', why: 'Keeps your skill sharp while classes are off. Technique is where the real gains are.' },
+    { id: 'bag_cond', log: 'tick', round: 120, rest: 60, progression: 'none', name: 'Conditioning rounds', sets: '3 × 2 min', how: '20 seconds of non-stop straight punches as fast as you can, then 10 seconds bouncing with your guard up. Repeat until the bell. Stay on the balls of your feet and breathe out on every punch.', why: 'Hand speed and gas tank. Only 3 short rounds because you\'re bulking — more would burn the calories you need to grow.' },
+    { id: 'kb_swing', log: 'kg', rest: 75, mode: 'explode', progression: 'ballistic', step: 4, load: 'kg kettlebell', name: 'Kettlebell swing', sets: '3 × 15', how: 'Feet a bit wider than hips. Hike the bell back between your legs, then snap your hips forward so it floats to chest height. Your arms are ropes; the hips do the work. Flat back, squeeze your glutes at the top.', why: 'Hip snap is where punches and kicks get their power. It also trains your hamstrings and grip in 3 minutes, with nothing on your wrists.' },
+    { id: 'wrist_curl', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', step: 1, load: 'kg per hand', name: 'Wrist curl', sets: '2 × 15-20', how: 'Forearms on your thighs, palms up, wrists just past your knees. Let the dumbbell roll to your fingertips, then curl it back up. Slow.', why: 'Your hook wrist hurts — strong wrist flexors hold the fist rigid when it lands. Combat → Every strike has the full fix.' },
+    { id: 'rev_wrist_curl', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 1, load: 'kg per hand', name: 'Reverse wrist curl', sets: '2 × 15-20', how: 'Same position, palms down, lighter weight. Lift the back of your hand up, lower slowly.', why: 'The other side of the wrist. Together they protect it on every hook and cross.' },
+    { id: 'kb_halo', log: 'tick', rest: 45, mode: 'prehab', progression: 'none', name: 'Kettlebell halo', sets: '2 × 8 each way', how: 'Hold a light bell upside down by the horns at your chest. Circle it slowly round your head, close to your skull, ribs down, without leaning back. Then the other way.', why: 'Shoulder mobility under a light load, after a lot of punching.' },
+    { id: 'cooldown_bag', log: 'tick', rest: 0, progression: 'none', name: 'Cool-down', sets: '3 min', how: '2 minutes of slow shadowboxing, then 1 minute of breathing: in through your nose for 4 seconds, out for 6. Unwrap and stretch your forearms.', why: 'Brings your heart rate down so the rest of the day feels normal.' },
+  ],
+};
+
+export const EXTRAS: Session<SessId>[] = [ANKLE_ROUTINE, HOME_BAG];
+/** The optional home sessions: they never move the cycle on or count as a gym workout. */
+export const isExtra = (id: string) => id === 'ankle' || id === 'bag';
+export const ALL_SESSIONS: Session<SessId>[] = [...SESSIONS, ...EXTRAS];
 export const sessionById = (id: SessId) => ALL_SESSIONS.find(s => s.id === id);
 
 /** Planned number of sets from "4 × 3-5" → 4, "2-3 × 3-5" → 2 (the lower number); anything without "×" ("10 min") is one. */
@@ -172,6 +196,13 @@ const CUES: Record<string, string> = {
   calves: 'Pause in the full stretch at the bottom — no bouncing.',
   nordic: 'Body straight from knees to head; lower as slowly as you can.',
   copenhagen: 'Hips high, body in one straight line.',
+  bag_power: 'Turn the back foot and hip, exhale sharply on impact, back to guard.',
+  bag_tech: 'Hands back to your face after every strike; chin down.',
+  bag_cond: 'Fast and loose — snap the punch back faster than it went out.',
+  kb_swing: 'Snap the hips; the bell floats, the arms do nothing.',
+  wrist_curl: 'Full range — let it roll to your fingertips.',
+  rev_wrist_curl: 'Lighter than you think, slow on the way down.',
+  kb_halo: 'Ribs down, bell close to your head.',
 };
 
 const MODE_TEXT: Record<Mode, [string, string]> = {

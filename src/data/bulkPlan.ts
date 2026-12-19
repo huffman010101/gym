@@ -147,7 +147,7 @@ export const WEEK: { day: string; training: string; ids: string[] }[] = [
   { day: 'Wed', training: 'Legs', ids: ['B1', 'L3', 'D6', 'S5', 'S6', 'S7'] },
   { day: 'Thu', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D1', 'S5', 'S6', 'S7'] },
   { day: 'Fri', training: 'Catch-up or rest', ids: ['B1', 'L5', 'D3', 'S3', 'S5', 'S6'] },
-  { day: 'Sat', training: 'Bag rounds or rest', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
+  { day: 'Sat', training: 'Home bag session or rest', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
   { day: 'Sun', training: 'Rest', ids: ['B1', 'L6', 'D5', 'S3', 'S5', 'S6'] },
 ];
 export const SPORT_EXTRA = 'Kickboxing days (+500 kcal) and a big night out: add a shake on top — Banana Oat Mass Shake (+735 kcal) or Berry Yoghurt Shake (+362) — to cover the extra burn. Protein runs a little over 190g on those days — that is fine.';
