@@ -20,8 +20,8 @@ import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, DOW_NAME
 import KickboxingDays from '../components/KickboxingDays';
 
 /*
- * Gym, condensed (2026-12): four tabs. ★ Plan is the cycle — Upper → Lower →
- * Push → Pull → Legs (5-day, since 2026-12-14) — with one card per session (tap an
+ * Gym, condensed (2026-12): four tabs. ★ Plan is the cycle — Push → Pull →
+ * Legs → Shoulders & Arms, legs once a week — with one card per session (tap an
  * exercise for how and why) and the rules, each stated once. Track holds the
  * lift tracker, weigh-ins and physique; Food the meal plan, fuel log and AI
  * calorie plan; Routine the daily posture + mobility routine.
@@ -274,8 +274,8 @@ export default function Programs() {
       {bat && <SkinBackdrop kind="bat" />}
       <div className={`max-w-2xl mx-auto px-5 ${bat ? '' : 'pt-6'}`}>
         {bat
-          ? <BatHero title="GYM" subtitle="Upper → Lower → Push → Pull → Legs, on repeat." />
-          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Upper → Lower → Push → Pull → Legs, on repeat" />}
+          ? <BatHero title="GYM" subtitle="Push → Pull → Legs → Shoulders, on repeat." />
+          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push → Pull → Legs → Shoulders, on repeat" />}
 
         <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />
         {group.subs.length > 1 && (
@@ -353,12 +353,12 @@ export default function Programs() {
             </div>
             <div className="bg-gradient-to-br from-orange-500/15 to-[#111] border border-orange-500/35 rounded-2xl p-4" data-testid="cycle">
               <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> The cycle</p>
-              <p className="text-lg font-black text-white mt-1">Upper → Lower → Push → Pull → Legs → repeat</p>
+              <p className="text-lg font-black text-white mt-1">Push → Pull → Legs → Shoulders &amp; Arms → repeat</p>
               <p className="text-[13px] text-gray-400 leading-relaxed mt-1.5">
-                Whenever you train, do the next one — a missed day comes back, nothing is skipped. No big muscle two days running,
-                and no leg session on or the day before kickboxing: when one would break that, the app picks the next one that fits.
-                Usual week: Mon Upper · Tue Lower · Wed Push · Thu Pull · Fri Legs · Sat bag rounds at home + ankle routine (or catch-up) ·
-                Sun rest · kickboxing {kickboxingDays().length ? kickboxingDays().map(d => DOW_NAMES[d]).join(' + ') : 'on a break'}.
+                Whenever you train, do the next one — a missed day comes back, nothing is skipped. Legs once a week, never on or the
+                day before kickboxing. Shoulders &amp; Arms never the day after Push or Pull (shared shoulders, triceps, biceps): when a
+                missed day would do that, the app picks the next one that fits. Usual week: Mon Push · Tue Pull · Wed Legs ·
+                Thu Shoulders &amp; Arms · Fri catch-up or rest · Sat bag rounds at home + ankle routine · Sun rest · kickboxing {kickboxingDays().length ? kickboxingDays().map(d => DOW_NAMES[d]).join(' + ') : 'on a break'}.
               </p>
               <div className="mt-2.5"><KickboxingDays onChange={() => tick(x => x + 1)} /></div>
               <p className="text-[13px] text-orange-100 mt-2.5 bg-black/25 rounded-lg px-3 py-2" data-testid="next-up">
@@ -369,7 +369,7 @@ export default function Programs() {
             </div>
 
             <FoldLines testid="reps-fold" title="Sets, reps and how to do them" tag="By goal — explosive, strength, muscle, abs, prehab — and what each tag means" items={[...SETS_BY_GOAL, ...HOW_REPS]} />
-            <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, the heavy pair on Upper, throws and sprints" items={WARMUP_SETS} />
+            <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, feeder sets, throws and sprints" items={WARMUP_SETS} />
             <FoldLines testid="before-fold" title="Before you train — pre-workout food" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, water" items={BEFORE_TRAINING} />
             {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
             <SessionCard s={ANKLE_ROUTINE} isNext={false} onStart={() => start('ankle')} />
@@ -415,12 +415,12 @@ export default function Programs() {
               ['Eat for the day', 'The Eat-today card on the Plan gives the number: 3,400 kcal and 180g protein, +500 on kickboxing day, nudged ±150 by your weigh-ins. Food → Meal plan has the week.'],
               ['Stuck lifts', 'Almost always food first, then sleep, then effort. The tracker flags any lift that stops moving.'],
               ['Rock hard when you tense', 'Muscle size + being lean (12-14%) + practising the squeeze: squeeze at the top of size reps and flex the muscle 10-20s after the set.'],
-              ['Visible abs while you grow', 'Abs show at about 10-12% body fat, and a bulk adds a little fat, so you cannot have the fastest growth and sharp abs at once. Gain slowly (0.5-1kg a month), train abs twice a week (leg raises on Lower, cable crunch on Legs) so they show through sooner, and check your waist at the navel every 2 weeks in Physique: up 2-3cm → 4-6 week mini-cut, then carry on.'],
+              ['Visible abs while you grow', 'Abs show at about 10-12% body fat, and a bulk adds a little fat, so you cannot have the fastest growth and sharp abs at once. Gain slowly (0.5-1kg a month), train abs twice a week (cable crunch on Push, leg raises on Shoulders & Arms) so they show through sooner, and check your waist at the navel every 2 weeks in Physique: up 2-3cm → 4-6 week mini-cut, then carry on.'],
               ['Keep your jawline', 'If it softens, do a 4-6 week mini-cut 400-500 kcal under maintenance with the same lifting, then bulk again.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Hard sets per muscle per week (a helper muscle counts half): biceps 16, back 13, triceps 12, side delts 12, chest 10,
-              rear delts 10, quads 10, hamstrings 10, abs 7, glutes 6, calves 4; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
+              Hard sets per muscle per week (a helper muscle counts half): triceps 14, biceps 14, side delts 12, rear delts 11, chest 10,
+              back 10, hamstrings 9, quads 8, abs 6, glutes 6, calves 3; traps from shrugs, carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
