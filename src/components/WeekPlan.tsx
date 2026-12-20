@@ -47,8 +47,8 @@ export function weekPlanText(now = new Date()): string {
   const mon = weekStart(now);
   const lw = lastWeek(now);
   const lines = [`GYM PLAN: week of ${fmtDay(mon)} (from GymForge, built from your last sessions)`,
-    `Last week: ${lw.gym} of ~6 gym sessions${lw.extra ? `, ${lw.extra} home` : ''}${lw.prs.length ? `, ${lw.prs.length} new best${lw.prs.length > 1 ? 's' : ''}` : ''}.`,
-    'Split: Push > Pull > Shoulders & Arms > Legs > rest > Push > Pull > Shoulders & Arms > repeat.', ''];
+    `Last week: ${lw.gym} of 5 gym sessions${lw.extra ? `, ${lw.extra} home` : ''}${lw.prs.length ? `, ${lw.prs.length} new best${lw.prs.length > 1 ? 's' : ''}` : ''}.`,
+    'Week: Mon Push > Tue Pull > Wed Legs > Thu Chest & Back > Fri Shoulders & Arms > weekend rest (Saturday = catch-up).', ''];
   for (const s of [...SESSIONS, ...EXTRAS]) {
     lines.push(s.name.toUpperCase());
     s.exercises.forEach((e, i) => {
@@ -82,7 +82,7 @@ export default function WeekPlan() {
           <span className="block font-black text-white">This week's weights</span>
           <span className="block text-[11px] text-gray-400 mt-0.5">Week of {fmtDay(mon)} · built from your last sessions</span>
           <span className="block text-[11px] text-gray-500 mt-1 tabular-nums" data-testid="last-week">
-            Last week: {lw.gym} of ~6 sessions{lw.extra ? ` + ${lw.extra} home` : ''}{lw.prs.length ? ` · ${lw.prs.length} best${lw.prs.length > 1 ? 's' : ''}` : ''} · <span className={ups ? 'text-emerald-300 font-semibold' : ''}>{ups} weight{ups === 1 ? '' : 's'} up</span>
+            Last week: {lw.gym} of 5 sessions{lw.extra ? ` + ${lw.extra} home` : ''}{lw.prs.length ? ` · ${lw.prs.length} best${lw.prs.length > 1 ? 's' : ''}` : ''} · <span className={ups ? 'text-emerald-300 font-semibold' : ''}>{ups} weight{ups === 1 ? '' : 's'} up</span>
           </span>
         </span>
         <ChevronDown size={16} className={`text-gray-500 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />

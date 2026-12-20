@@ -7,7 +7,7 @@
 import { SESSIONS, RULES, WORK, rirOf, plannedSets, plannedReps, type Muscle, type Ex } from '../data/gymPlan';
 import { CYCLE, SPLIT, type Sess } from './cycle';
 
-/** Times each session comes up per 7 days in the 8-day split. */
+/** Times each session comes up per 7 days (SPLIT is one week, Monday first). */
 const PER_WEEK = (id: Sess) => (SPLIT.filter(x => x === id).length * 7) / SPLIT.length;
 
 /** The muscles the weekly checks are about (forearms, traps, neck and adductors are counted but not required). */

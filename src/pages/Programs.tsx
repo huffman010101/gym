@@ -216,9 +216,9 @@ function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
   );
 }
 
-const SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulders: 'S & A' };
+const SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'C & B', shoulders: 'S & A' };
 
-/** His 8-day split as a track (done this round · today/next · to come) and the next 7 days as a strip. */
+/** His week as seven tiles (done · today/next · to come · weekend rest) and the next 7 days as a strip. */
 function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: boolean; onKb: () => void }) {
   const [kbOpen, setKbOpen] = useState(false);
   const kb = kickboxingDays();
@@ -228,18 +228,18 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
   return (
     <div className="rounded-[1.25rem] border border-white/[0.08] bg-[#16171f]/80 p-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]" data-testid="cycle">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your split</p>
-        <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this round</p>
+        <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your week</p>
+        <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this week</p>
       </div>
-      <ol className="grid grid-cols-4 gap-1.5 mt-3" aria-label="Push, Pull, Shoulders and Arms, Legs, rest, Push, Pull, Shoulders and Arms, then repeat">
+      <ol className="grid grid-cols-7 gap-1 mt-3" aria-label="Monday Push, Tuesday Pull, Wednesday Legs, Thursday Chest and Back, Friday Shoulders and Arms, weekend rest">
         {SPLIT.map((c, i) => {
           const done = next.doneSlots.includes(i);
           const on = i === onSlot;
           return (
-            <li key={i} className={`relative rounded-xl px-2 pt-2 pb-2.5 border ${on ? 'bg-orange-400 border-orange-300 text-black' : done ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200' : c === 'rest' ? 'bg-transparent border-dashed border-white/[0.1] text-gray-500' : 'bg-white/[0.04] border-white/[0.07] text-gray-300'}`} data-step={i}>
+            <li key={i} className={`relative rounded-xl px-1 pt-1.5 pb-2 text-center border ${on ? 'bg-orange-400 border-orange-300 text-black' : done ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200' : c === 'rest' ? 'bg-transparent border-dashed border-white/[0.1] text-gray-500' : 'bg-white/[0.04] border-white/[0.07] text-gray-300'}`} data-step={i}>
               <span className="flex items-center justify-between">
-                <span className="font-hud text-[22px] font-black leading-none">{i + 1}</span>
-                {done && !on && <Check size={14} />}
+                <span className="text-[10px] font-black leading-none uppercase tracking-wide">{DOW_NAMES[(i + 1) % 7]}</span>
+                {done && !on && <Check size={11} />}
               </span>
               <span className={`block text-[11px] font-bold mt-1.5 leading-tight ${on ? 'text-black' : ''}`}>{c === 'rest' ? 'Rest' : SHORT[c]}</span>
               {on && <span className="block text-[9px] font-black uppercase tracking-wider mt-0.5 text-black/70">{next.doneToday && !finishedToday ? 'today' : next.rest ? (next.doneToday ? 'tomorrow' : 'today') : 'next'}</span>}
@@ -247,7 +247,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
           );
         })}
       </ol>
-      <p className="text-[11px] text-gray-500 mt-1.5">→ then back to 1. A missed day just waits; nothing is skipped.{next.owedLegs ? ' Legs is owed — it comes on the first day it fits.' : ''}</p>
+      <p className="text-[11px] text-gray-500 mt-1.5">Missed one? It comes later in the week — Saturday is the catch-up. Monday always starts fresh at Push.{next.owedLegs ? ' Legs comes on the first day it fits.' : ''}</p>
 
       <div className="mt-3 rounded-xl bg-black/25 px-3 py-2.5" data-testid="next-up">
         <p className="text-[14px] font-black text-orange-100">{head}</p>
@@ -269,8 +269,8 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
         })}
       </div>
       <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
-        Legs once per split, never on or the day before kickboxing — if it would be, the next session goes first and Legs comes on
-        the first day it fits. Rested the day before the rest slot? It moves straight on. Home bag class optional, max 2 a week.
+        Five sessions, Monday to Friday, about an hour each. Legs once a week, never on or the day before kickboxing —
+        then the next session goes first and Legs comes on the first day it fits. Home bag class optional, max 2 a week.
         Kickboxing: {kb.length ? kb.map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : 'on a break'}.
       </p>
       <button onClick={() => setKbOpen(o => !o)} className="mt-2 text-[12px] font-semibold text-orange-300 flex items-center gap-1" aria-expanded={kbOpen}>
@@ -428,8 +428,8 @@ export default function Programs() {
       {bat && <SkinBackdrop kind="bat" />}
       <div className={`max-w-2xl mx-auto px-5 ${bat ? '' : 'pt-6'}`}>
         {bat
-          ? <BatHero title="GYM" subtitle="Push · Pull · Shoulders · Legs · rest · Push · Pull · Shoulders." />
-          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push · Pull · Shoulders · Legs · rest · Push · Pull · Shoulders" />}
+          ? <BatHero title="GYM" subtitle="Mon Push · Tue Pull · Wed Legs · Thu Chest & Back · Fri Shoulders." />
+          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Mon Push · Tue Pull · Wed Legs · Thu Chest & Back · Fri Shoulders" />}
 
         <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />
         {group.subs.length > 1 && (
@@ -578,8 +578,8 @@ export default function Programs() {
               ['Abs — the honest bit', 'Abs show at about 10-12% body fat. A recomp is slower than a dedicated cut for abs. If abs are not showing after 16 weeks and lifts are fine, switch to an 8-week cut.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Hard sets per muscle per week on your 8-day split (a helper muscle counts half): biceps 30, triceps 25, side delts 21, rear delts 19,
-              abs 18, chest 17.5, lats 17.5, mid back 16.5, front delts 13, quads 9, hamstrings 9, glutes 7, calves 2.5; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
+              Hard sets per muscle per week (a helper muscle counts half): biceps 18.5, lats 16, triceps 14.5, chest 13, rear delts 12.5, mid back 12.5,
+              side delts 12, quads 11, abs 10.5, hamstrings 10, glutes 8.5, front delts 7.5 (plus both heavy presses), calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
