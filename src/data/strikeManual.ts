@@ -87,6 +87,33 @@ export const PUNCHES: StrikeGroup[] = [
     ['When', 'Against a lazy jab or someone who drops their lead hand when they jab.'],
     ['The fault', 'Looping it wide without moving your head — you just walk into their cross.'],
   ] },
+  { title: 'Straight punches to the body', tag: 'The jab and cross that drop the guard', items: [
+    ['The sequence', 'Bend the KNEES to bring your head down to their chest height — never bend at the waist. Fire the jab or cross straight into the solar plexus or the ribs, chin tucked behind the lead shoulder, then come back up into stance.'],
+    ['Why', 'Body shots make them lower the hands, and the head opens. Body jab to measure, cross to the body, then the same cross upstairs.'],
+    ['The fault', 'Bending forward at the waist: your head drops onto their knee and uppercut.'],
+    ['Drill', 'Bag: 1 body - 1 head - 2 head; 2 body - 2 head. Level change with the legs on every body shot.'],
+  ] },
+  { title: 'Shovel hook', tag: 'Half hook, half uppercut — under the elbow', items: [
+    ['The sequence', 'Elbow tight against your own hip, palm facing up and in, the fist travelling at about 45° — up and across into the liver or under the ribs. Dip on that side and turn the hip and shoulder up through it.'],
+    ['When', 'In close, when their elbows cover the sides — it slips under them. Lead shovel to the body is one of the best inside shots there is.'],
+    ['The fault', 'The elbow flaring out turns it into a weak, wide hook.'],
+  ] },
+  { title: 'Check hook', tag: 'The counter for someone charging in', items: [
+    ['The sequence', 'As they rush in, throw the lead hook while you pivot on the lead foot and swing the rear foot round behind you (90° or more). They run into the hook and past where you were.'],
+    ['When', 'Against pressure fighters and anyone who lunges. Perfect for a long fighter: they have to rush to reach you.'],
+    ['The fault', 'Throwing the hook without the pivot — you stay in their path and eat the rest of the combination.'],
+    ['Drill', 'Partner walks forward with pads, you jab, jab, then check hook and pivot. Shadowbox it against an imaginary charge.'],
+  ] },
+  { title: 'Spinning backfist', tag: 'A surprise shot — use it rarely', items: [
+    ['The sequence', 'Step the lead foot across (or pivot on it), whip round, SPOT the target over your rear shoulder first, then the rear arm swings round with the back of the fist or forearm. Hands up again at once.'],
+    ['When', 'After a kick that misses and turns you, or when they circle the same way every time. Legal in most kickboxing; check your gym\'s rules.'],
+    ['The fault', 'Spinning without looking — you show your back to a fighter you can\'t see.'],
+  ] },
+  { title: 'Superman punch', tag: 'The rear straight with a fake kick', items: [
+    ['The sequence', 'Chamber the rear knee as if to kick, kick it BACK down behind you, and use that push to drive the rear straight forward from long range.'],
+    ['When', 'After you\'ve kicked them a few times — they react to the knee and drop the hands. Once or twice a fight; overuse and they time it.'],
+    ['The fault', 'Jumping straight up — you lose the forward drive and land off balance.'],
+  ] },
 ];
 
 export const KICKS: StrikeGroup[] = [
@@ -134,6 +161,32 @@ export const KICKS: StrikeGroup[] = [
     ['From the clinch', 'Grip behind their head (hands on top of each other, not interlocked fingers), elbows squeezing in, pull their head and posture down as the knee drives up. The pull is half the power.'],
     ['Stepping knee', 'When they duck in or charge: step in, hips forward, knee up through the middle.'],
     ['The fault', 'Leaning back with the hips behind you — the knee then has no bodyweight in it.'],
+    ['Flying knee', 'When they duck in or drop their head: step forward with the rear foot, jump off it and drive the opposite knee up through the chin or chest, hands framing or pulling the head. High reward, easy to time — use it as a surprise.'],
+  ] },
+  { title: 'Lead low kick (inside and outside)', tag: 'Fast, short, and it sets up everything', items: [
+    ['Inside low kick', 'From stance, a small step of the rear foot if you need it, then the lead shin or instep chops the inside of their lead thigh. Short and fast — it breaks their stance and their base.'],
+    ['Outside low kick', 'Small skip or step to bring the hips round, then the lead shin into the outside of their lead thigh. Turn the hip over like any roundhouse.'],
+    ['When', 'After the jab, or to answer their jab. Against a fighter in the opposite stance the lead legs line up — the inside kick is always there.'],
+    ['The fault', 'Flicking it with no hip: they feel nothing and catch it.'],
+  ] },
+  { title: 'Side kick', tag: 'A long, straight stopping kick', items: [
+    ['The sequence', 'Lift the knee across your body, pivot the standing foot so the heel points at them, then drive the HEEL straight out, hips and shoulders in a line behind it. Retract on the same line.'],
+    ['Targets', 'Body and the lead thigh (the oblique kick to the knee is banned in most rule sets and wrecks knees in sparring — don\'t).'],
+    ['When', 'As they step in — your long legs make it a wall. It works like a teep with more power.'],
+  ] },
+  { title: 'Spinning back kick', tag: 'The body shot that ends fights', items: [
+    ['The sequence', 'Turn on the lead foot (heel toward them), spot the target over your rear shoulder, then drive the rear HEEL straight back into their body — a straight line like a donkey kick, not a swing round.'],
+    ['When', 'When they step in after your kick or they follow you; also as a counter to their body kick. Hands stay up through the turn.'],
+    ['The fault', 'Swinging the leg wide (it becomes a slow spinning hook kick) or turning without looking.'],
+    ['Drill', 'Slow on the bag, 5 each side, freeze at full extension: heel, hip and shoulder in one line.'],
+  ] },
+  { title: 'Question mark kick', tag: 'Looks like a body kick, lands on the head', items: [
+    ['The sequence', 'Start exactly like a body kick (knee up, hip turning), then as their arm drops to block, rotate the hip further over and whip the foot UP to the head.'],
+    ['When', 'Only after you\'ve landed body kicks — the body kick is what sells it. Needs good hip mobility (see Hips & power).'],
+  ] },
+  { title: 'Axe kick', tag: 'Over the top of the guard', items: [
+    ['The sequence', 'The leg rises high (straight or bent knee) outside their guard, then drives DOWN with the heel onto the head, shoulder or collarbone.'],
+    ['When', 'Rarely, against a fighter who covers with a tight high guard and stands square. It needs hamstring flexibility — and it leaves you open if it misses.'],
   ] },
 ];
 
@@ -263,4 +316,99 @@ export const FROM_THE_GREATS: [string, string][] = [
   ['Every southpaw coach — win the foot battle', 'Get your lead (right) foot OUTSIDE theirs against an orthodox fighter. From there your left straight and left kick go down the middle and their right hand has to travel further. Lose the foot battle and you walk into their right hand.'],
   ['Bruce Lee — no telegraph', 'The punch starts with the hand, then the body follows — no wind-up, no shoulder dip, no breath-in first. Full detail in "How to get faster" below.'],
   ['How to use these', 'One a week, not all at once: pick one, tell your coach in the 1-to-1, rep it in group, and make it the theme of your home bag class.'],
+];
+
+/** Elbows — Muay Thai rules (most kickboxing rules ban them). */
+export const ELBOWS: StrikeGroup[] = [
+  { title: 'Elbows', tag: 'The shortest, sharpest weapon — Muay Thai rules', items: [
+    ['Horizontal elbow', 'Like a short hook: the hand stays near your own head, the hip and shoulder turn, the point of the elbow slices across the brow or jaw. Turn the foot as you would for a hook.'],
+    ['Uppercut elbow', 'Up the middle between their gloves: elbow rises vertically past your own face, the forearm close to your head. Great when they duck in or cover with a tight high guard.'],
+    ['Downward / diagonal elbow', 'From above onto the brow or the top of the head, dropping your bodyweight into it — the counter when they duck or charge in low. (Straight down 12-6 elbows are banned in MMA; diagonal is fine in Muay Thai.)'],
+    ['Spinning back elbow', 'Pivot on the lead foot, look over the rear shoulder, and the rear elbow swings round at head height. Close range only, as a surprise after a missed strike.'],
+    ['In the clinch', 'Free one hand from the clinch and elbow as they pull back — or push them off with one arm and elbow into the space you create.'],
+    ['The fault', 'Throwing from too far: the elbow only lands at kissing distance. Step in, or catch them stepping in.'],
+    ['Drill', 'Bag at close range: 2-3 — elbow; 1 — step in — uppercut elbow. Your home bag class rounds use them.'],
+  ] },
+];
+
+/** Defence — every attack and its answer. Generic: "the side the strike comes from" works in either stance. */
+export const DEFENCE: StrikeGroup[] = [
+  { title: 'Defence principles', tag: 'Read these first — they stop most of the damage', items: [
+    ['Distance is the first defence', 'Out of range, nothing lands. Use your reach to stay just outside theirs, and step back or angle off when they come.'],
+    ['Eyes open, chin down', 'You can\'t defend what you don\'t see. Look at the chest; tuck the chin behind the shoulder when you\'re close.'],
+    ['Hands back after every strike', 'Most knockdowns land while a hand is on the way back, or still out.'],
+    ['Defend and hit in one beat', 'A block, slip or check with no counter just invites the next shot. Every defence ends in a strike.'],
+    ['Never back up straight', 'Straight back in a line is where people get finished. Angle off, pivot, or step in and tie up.'],
+    ['Stay relaxed', 'A tense guard tires fast and you react slower. Breathe out, shoulders down.'],
+  ] },
+  { title: 'Against punches', tag: 'Parry, slip, roll, cover, catch', items: [
+    ['Jab', 'Parry it with the hand on the side it comes from — a small push of the palm, not a reach — or catch it on the palm, or step back out of range. Then counter with your own straight.'],
+    ['Cross / rear straight', 'Slip OUTSIDE it (head moves to the side the punch comes from, by bending the knees and turning the shoulders), which leaves you set for your own counter. Or parry with the rear hand and fire back.'],
+    ['Hooks', 'High guard: forearm against the side of the head, elbow tight, glove against the ear — as if answering a phone. Or roll under: a U-shape with the knees, under the punch and up on the other side, hands up throughout.'],
+    ['Uppercuts', 'Close the elbows, catch it on the forearms or the palm, or pull the hips back so it misses. Don\'t duck forward into it.'],
+    ['Body shots', 'Drop the elbow onto the hip on that side, turn slightly into it and breathe out hard. Don\'t bend forward.'],
+    ['Combinations', 'Cover up tight, then get out: pivot, step off, or step in and clinch. Don\'t freeze in the shell.'],
+  ] },
+  { title: 'Against kicks', tag: 'Check, block, catch, move', items: [
+    ['Low kick', 'Check: lift the leg on the side it\'s coming, knee up and turned OUT so their shin meets yours, not your thigh. Or step back so it misses, or step IN and punch as they kick.'],
+    ['Body kick', 'Check high (knee and elbow close together) or catch it: let it land on the arm, then scoop the leg — one arm under, one over. Then punch, sweep their standing leg, or push them over.'],
+    ['Head kick', 'High guard: the arm on that side up, forearm against your head and the elbow down. Better: lean back out of range, or move to the inside.'],
+    ['Teep', 'Parry it to the side (scoop with the rear hand), or step off at an angle so it goes past. Catch it and they are on one leg.'],
+    ['Spinning kicks', 'Step in and smother them, or step out of range. They are slow to come back — counter as they land.'],
+  ] },
+  { title: 'Against the clinch and knees', tag: 'Inside position and posture', items: [
+    ['Frame early', 'Forearm across their collarbone or hand on their bicep or hip to keep the space; it stops the knee before it starts.'],
+    ['Win the inside', 'Swim your arms inside theirs (pummel). Hands inside = you control their head and posture.'],
+    ['Posture up', 'Head UP, hips forward and close to theirs. A bent-over head is where the knees go.'],
+    ['Break it', 'Push their head away with the forearm and step out at an angle, or turn them and knee first.'],
+  ] },
+  { title: 'Drilling defence', tag: 'Defence only becomes a reflex under pressure', items: [
+    ['Slip rope / tennis ball', 'Two rounds before bag work: slip and roll under the rope, eyes on the ball.'],
+    ['Partner tap drill', 'Partner throws light punches and kicks at 30%; you only defend, then defend + one counter.'],
+    ['Defence-only rounds', 'One round of shadowboxing where every strike you throw first has a defence (slip-2, check-2-kick).'],
+    ['Light sparring', 'Spar at 30-50% and win the round on not getting hit. Your 1-to-1 coach can feed you the attacks you struggle with.'],
+    ['On the street', 'The best defence is not being there: walk away, keep a hand up in a "fence" (palms open, between you and them) and leave as soon as you can. UK law allows only reasonable force to protect yourself — a fight you could have walked away from is one you can be charged for.'],
+  ] },
+];
+
+/** Using his reach (195cm). Strategy → Fighting as the taller man has the tactics; this is the how. */
+export const REACH: [string, string][] = [
+  ['Why tall fighters waste it', 'They stand at a range where both people can hit. Your edge only exists at the distance where YOU land and THEY don\'t — about half a step further out than feels natural.'],
+  ['Find your range', 'Stand at a distance where your jab lands at full extension with a small step. That is your home range. Every time they step into it, you hit; every time they step past it, you leave or tie up.'],
+  ['Punch long, properly', 'Extend fully: turn the shoulder in so it rises to the chin, turn the fist over, and the rear foot heel turns. Don\'t lean the head forward to reach — the reach comes from the shoulder and the hip turn, not the waist.'],
+  ['Stance', 'Slightly longer and more side-on than a short fighter\'s, weight a touch back. It keeps the head away and lets you teep and step back fast.'],
+  ['Long guard / the frame', 'Lead hand extended toward their face or shoulders to block their view and measure range (palm or glove out). It stops them walking in and sets up the rear straight.'],
+  ['The jab and teep are your walls', 'Jab to the head, jab to the body, teep to the belly. Each time they come in, one of them meets them. Most of your rounds should be these two.'],
+  ['Make them reach, then counter', 'Step back just out of range as they throw, and come back with the straight as their hand comes home (the pull counter). Long fighters own this.'],
+  ['Leave at an angle', 'After a combination, step back and to the side, or pivot. They have to chase you around your jab again.'],
+  ['Drill', 'Partner (or cone) range drill: 3 min where you only jab, teep and step out. Partner tries to walk in; you score when you hit and they don\'t.'],
+];
+
+/**
+ * Hip flexibility for kicking (2026-12-20, owner: "how my hips need to be more flexible"). Short static holds only
+ * after training or as a separate session — long holds right before power work cost output (Behm/Chaabene).
+ */
+export const HIP_FLEX: [string, string][] = [
+  ['What limits your kicks', 'Head and body kicks need four things: the standing hip to open (abduction), the kicking hip to turn over (internal rotation), long hip flexors and adductors, and loose hamstrings. Tall fighters usually lose on adductors and hamstrings. Also: a standing foot that doesn\'t pivot makes any hip look stiff — check that first (Every strike → Rear roundhouse).'],
+  ['Test it (every 4 weeks)', 'Film a slow head kick side-on and hold it at the top; measure your side split (hands on the floor, how far the feet go); 90/90 sit — can you sit upright with both knees at 90° without hands? Same three tests, same place, so you see the change.'],
+  ['Before training — 5 min, moving', 'Leg swings front-back and side-to-side 10 each; hip circles (knee drawn in big circles) 8 each way; Cossack squat 6 each side; slow kick-and-hold to the bag at waist height 5 each side. No long static holds here.'],
+  ['After training or at night — 10-12 min', 'Each 2 × 45-60s, breathing slowly: frog stretch (adductors); couch stretch (hip flexor, back knee against a wall); pigeon or 90/90 forward lean (outer hip); half split (hamstring); seated straddle, walking the hands forward (adductors). 4-6 days a week.'],
+  ['Make it usable — active flexibility', 'Passive range doesn\'t lift your leg in a fight; strength at the end of the range does. Standing knee-raise holds and slow kicks held at the top 3 × 5s each side; side-lying leg raises 2 × 10; Cossack squats with your 12kg weight 2 × 8 each side.'],
+  ['Contract-relax for the splits', 'In the side straddle: ease into a mild stretch, push the legs into the floor for 5s (no movement), relax and sink a little further. Three times, then hold 30s. The fastest way to gain split range — twice a week, never cold.'],
+  ['How long it takes', 'Noticeable change in 4-6 weeks of near-daily work, a big one in 3-6 months. Stop if it\'s a sharp or pinching pain in the front of the hip — that\'s the joint, not the muscle.'],
+  ['Where it lives', 'The moving warm-up is already in your home bag class; the static stretches fit the evening after the Daily routine (Gym → Daily routine).'],
+];
+
+/**
+ * Takedowns for a striker. Kickboxing (K-1) rules ban them; Muay Thai allows catch-and-sweep and clinch dumps;
+ * MMA and self-defence allow everything. The wrestling technique is above in the Takedowns tab.
+ */
+export const STRIKER_TAKEDOWNS: [string, string][] = [
+  ['Know the rules', 'Kickboxing (K-1 rules): no takedowns or sweeps — a catch is allowed for a moment only. Muay Thai: catch-and-sweep and clinch trips/dumps are legal and score. MMA and self-defence: everything below plus the wrestling shots above.'],
+  ['Catch and sweep (Muay Thai)', 'Catch their body kick (arm under, then the other arm over the leg), step OUTSIDE their standing leg, then sweep that leg out from the calf with your shin or foot while you push the caught leg up and across. They fall to the side they\'re kicking with.'],
+  ['Catch and dump', 'With the kick caught, step forward toward them and drive their leg up and back — they hop on one leg and fall back. Or simply punch the face while they\'re on one leg.'],
+  ['Clinch dump', 'In the clinch, step one foot to the side, turn your hips and pull their head and shoulders down and round the way you turned. Off-balance them with a knee first so their weight is on one leg.'],
+  ['Strike to shot (MMA)', 'Takedowns land when they react to strikes: 1-2 — they cover — level change into the double leg. The jab is the doorway: jab to the head, then drop under their raised arms.'],
+  ['Tall fighter\'s takedowns', 'A deep double leg is harder at 195cm. Your best options: the snap-down to front headlock (grab the head as they come in, snap it to the floor, go behind), the body lock trip from the clinch, and the outside trip — long legs reach further.'],
+  ['Where to learn it', 'A wrestling, Sanda, MMA or BJJ class once a week teaches takedowns safely — they need a live partner and mats. At home: penetration steps and sprawls (Drills tab), no throws onto a hard floor.'],
 ];

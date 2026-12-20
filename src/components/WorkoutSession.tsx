@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown, Play } from 'lucide-react';
 import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, isExtra, type Ex } from '../data/gymPlan';
-import { roundScript, roundLabel, currentClass, type ClassRound } from '../data/homeClass';
+import { roundScript, roundLabel, currentClass, strikesIn, STRIKE_TECH, type ClassRound } from '../data/homeClass';
 import HomeClassCard, { RoundScript } from './HomeClassCard';
 import { sessName } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
@@ -95,6 +95,7 @@ function Rest({ w, update, onRoundEnd, roundName, script }: { w: ActiveWorkout; 
               <p className="text-[11px] font-bold text-red-100">{script.title}</p>
               <p className="text-[13px] font-semibold text-white leading-snug">{script.combos.join('  ·  ')}</p>
               <p className="text-[11px] text-red-100/80 leading-snug mt-0.5">{script.cue}</p>
+              {strikesIn(script).map(k => <p key={k} className="text-[10.5px] text-red-50/75 leading-snug"><span className="font-bold text-red-50">{STRIKE_TECH[k].name.replace(/ \(.*\)$/, '')}:</span> {STRIKE_TECH[k].key}</p>)}
             </div>
           )}
         </div>

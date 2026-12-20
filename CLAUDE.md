@@ -133,38 +133,38 @@ kickboxing day, `nextSession()` already skips to the next one that fits (that is
 (12-14 → 12-19, rejected: do not re-propose an upper/lower split) → his four sessions in an 8-day rotation (v105/v106) → v107, after he
 said "put whatever plan you think will maximise my gains but make sure there's that routine of incline reps and that legs is only once a
 week". His answers then: the heavy incline DB press stays (4 × 4-6, rep out to 7 then +2.5), 5 lifting days, ~60 min a session, heavy
-incline and heavy seated press on SEPARATE days (Mon/Fri). Checked against his "Training Programming Reference"
+incline and heavy seated press on SEPARATE days. v109 (same day): "shouldn't I have a rest day after leg day" → rest Thursday, train
+Saturday; "idk about doing both trap bar and leg press" → leg press dropped. Checked against his "Training Programming Reference"
 (`docs/training-reference.md`, see **Plan check**). Owner's choices (do not override): legs ONCE a week (no second leg day, no leg work
 on upper days); chest pressing and the heavy shoulder press on different days; goal = very strong, powerful upper body, fast strong lower
 body, visible abs; fat loss by RECOMP, not a cut.
 
-**The week** (`src/lib/cycle.ts`, v107): `CYCLE` = push, pull, legs, chestback, shoulders and `SPLIT` = those + rest, rest — Mon Push ·
-Tue Pull · Wed Legs · Thu Chest & Back · Fri Shoulders & Arms · weekend rest. `nextSession()` is calendar-week based: the sessions
-logged since this Monday (`loggedSessions()`: finished workouts name their session, else lift-majority via `LIFT_SESSION`) are done;
-`remaining` = CYCLE minus those, in order, so a missed day pushes the rest of the week back one day. Sunday, or a weekend with nothing
-done that week → rest (`slot: (dow + 6) % 7`, Monday = 0). Saturday with sessions left → the catch-up day (`extra`). Monday always
-starts fresh at Push (a session missed by Friday/Saturday is dropped, not carried). Legs is blocked on or the day before a kickboxing
-day and within `LEGS_GAP` (6) days of the last Legs: then the next remaining session goes first (`extra`), and if only Legs is left it
-is rest with `owedLegs`. `Next` carries `remaining`, `slot`, `doneSlots`, `fresh` etc. `upcoming(days)` runs the week forward (resets to
-the full CYCLE each Monday, weekends rest, KB days 'kb') — the cycle card's "next 7 days" strip and `todaysSession()` for future dates.
-`PLAN_START` stays exported (deload.ts uses it). Simulated: follow it → exactly Mon-Fri; miss Tue → Wed Pull … Sat Shoulders; KB on
-Thu → Wed Chest & Back, Fri Legs, Sat Shoulders. `todaysSession()`: kickboxing day → done today → rest (bag class optional) → the
-session. `sessName()` takes any string. The meal plan's `WEEK` labels are weekday-based. NO weekend football (said 2026-11-30).
+**The week** (`src/lib/cycle.ts`, v109): `CYCLE` = push, pull, legs, chestback, shoulders; `SPLIT` = push, pull, legs, rest, chestback,
+shoulders, rest — Mon Push · Tue Pull · Wed Legs · Thu rest · Fri Chest & Back · Sat Shoulders & Arms · Sun rest. `nextSession()` is
+calendar-week based: sessions logged since this Monday (`loggedSessions()`) are done; `remaining` = CYCLE minus those, in order, so a
+missed day slides the rest of the week back. Sunday → rest. Thursday (a rest slot) is rest unless more sessions are left than training
+days after it (`trainingDaysAfter`, kickboxing days excluded) — then it is the catch-up (`extra`). Monday starts fresh at Push (a
+session not done by Saturday is dropped). Legs is blocked on or the day before a kickboxing day and within `LEGS_GAP` (6) days of the
+last Legs: the next remaining session goes first (`extra`); if only Legs is left it is rest with `owedLegs`. `slot`/`doneSlots`/`todaySlot`
+are SPLIT indices (Mon = 0) — the cycle card's tiles. `upcoming(days)` runs the same rules forward (the "next 7 days" strip and
+`todaysSession()` for future dates). `PLAN_START` stays exported (deload.ts). Simulated: follow it → exactly the week; miss Tue → Wed Pull,
+Thu Legs, Fri C&B, Sat Shoulders; KB Thu → Wed Chest & Back (legs not the day before KB), Fri Legs, Sat Shoulders. `sessName()` takes any
+string. NO weekend football (said 2026-11-30).
 
 **Sessions** live in `src/data/gymPlan.ts` (`SESSIONS` in week order, `ANKLE_ROUTINE`, `RULES`). Still out: weighted dips, barbell
 bench and push press (wrists). **Push** (Mon, ~60): warm-up → med ball shot-put (`mb_shotput`) → incline DB press (heavy 4 × 4-6,
 `since: STRENGTH`) → high-to-low fly → **A** lateral (`lateral_push`) + pushdown → **B** overhead extension (`ohtri`) + cable crunch →
 face pull → neck 4 ways (`neck_pull`, the id stays though it now sits on Push). **Pull** (Tue, ~60): warm-up → explosive pull-up →
 weighted pull-up (heavy 4 × 3-5) → row → pulldown → **A** incline curl + single-arm cable lateral → incline hammer curl
-(`incline_hammer`; old `hammer` is LEGACY) → ab wheel 3 × 6-12 (`ab_wheel`). **Legs** (Wed, ~65 — over the 60 asked; cut the Copenhagen,
-then the 3rd leg-extension set): warm-up → sprints 4 × 20m → trap bar (heavy, `emptyBar`) → Bulgarian split squat 3 × 6-10 (`bss`, one
-leg then straight into the other) → leg press 3 × 8-12 → seated leg curl (`feeder`) → **A** leg extension + calves → Nordic 3 × 3-5 →
-Copenhagen. Box jump (`jump`) dropped in v107 (the home bag primer has jumps). **Chest & Back** (Thu, ~45, new in v107, no heavy lift,
+(`incline_hammer`; old `hammer` is LEGACY) → ab wheel 3 × 6-12 (`ab_wheel`). **Legs** (Wed, ~55, v109 no leg press — `legpress` is LEGACY; cut the
+Copenhagen, then the 4th leg-extension set): warm-up → sprints 4 × 20m → trap bar (heavy, `emptyBar`) → Bulgarian split squat 4 × 6-10 (`bss`, one
+leg then straight into the other) → seated leg curl (`feeder`) → **A** leg extension 4 × 12-15 + calves → Nordic 3 × 3-5 →
+Copenhagen. Box jump (`jump`) dropped in v107 (the home bag primer has jumps). **Chest & Back** (Fri, ~45, new in v107, no heavy lift,
 light on arms): warm-up (`warmup_cb`) → scoop toss (`mb_scoop`) → machine chest press (`chestpress`) → seated cable row (`cable_row`,
-re-used id) → **A** pec deck (`pecdeck`, new — chosen over a low-to-high fly so Friday's press starts with fresh front delts) +
-straight-arm pulldown (`straight_pd`, new) → farmer carry. **Shoulders & Arms** (Fri, ~55): warm-up → landmine punch press 3 × 5 each
+re-used id) → **A** pec deck (`pecdeck`, new — chosen over a low-to-high fly so Saturday's press starts with fresh front delts) +
+straight-arm pulldown (`straight_pd`, new) → farmer carry. **Shoulders & Arms** (Sat, ~55): warm-up → landmine punch press 3 × 5 each
 side (`landmine_press`, allowed) → seated DB press (heavy 4 × 4-6) → **A** lateral 4 × 12-20 + rear delt → **B** preacher (`feeder`) +
-single-arm pushdown → **C** Bayesian curl + hanging leg raise → neck 4 ways (`neck_sh`). Abs 3× a week (Mon crunch, Tue wheel, Fri leg
+single-arm pushdown → **C** Bayesian curl + hanging leg raise → neck 4 ways (`neck_sh`). Abs 3× a week (Mon crunch, Tue wheel, Sat leg
 raise). Ids out of the plan but kept in history: `jump`, `fly_low`, `incline_machine`, `warmup_upper`, `warmup_legs`, `shrug`.
 **Home extras** (`EXTRAS`, `isExtra()`): **`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) and
 **`HOME_BAG`** (id `bag`, "Home: bag class", v102 2026-12-20: "say the specific things I do… simulate as if I went to the gym";
@@ -178,7 +178,7 @@ external rotation → `neck_band` → `bag_ankle` (no hops) → `bag_cooldown` s
 switch kicks), each with a brief, "watch all session", and a script for 2 shadow + 6 bag rounds (combos, cue, fault), written
 southpaw (`SOUTHPAW_KEY`). `gymforge_bag_class` = the next class; a bag workout stores `cls` at Start and finishing it moves the
 class on by one (v104: the Finish summary asks Sharp / OK / Sloppy — `rateClass()` logs `gymforge_bag_log` and Sloppy puts the same class back up); `HomeClassCard` (bag card on the Plan, with 1-4 picker; locked at the top of the workout) shows it, each round
-exercise lists its rounds' scripts, and the round timer shows the running round's combos + cue (`roundScript`). Max 2 a week, skipped in deload
+exercise lists its rounds' scripts, and the round timer shows the running round's combos + cue (`roundScript`). v109: `STRIKE_TECH` + `strikesIn()` (homeClass.ts) read each round's combos and give southpaw step-by-step technique for every strike it calls — a "How to throw them" fold on each round script, one-line keys on the running timer. Max 2 a week, skipped in deload
 weeks, never the day before Legs if done hard (all in its note). The wrist curls dropped out — strikeManual still prescribes them.
 Extras are NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle' | 'bag'`
 is used only by workouts (`sessionById`, `sessName`), and everything that reads "a gym workout was finished" ignores them —
@@ -207,7 +207,7 @@ was hidden (the bell only sounds if it ends on screen).
 - `feeder` (leg curl, preacher: 1 feeder set ~50% × 8) and `emptyBar` (trap bar: empty bar × 5 before the ramp).
 `plannedSets("2-3 × 3-5")` = 2. The tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus the LEGACY map for old ids) are
 derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step with the build's printout (v107, per week: biceps 18.5,
-lats 16, triceps 14.5, chest 13, rear delts 12.5, mid back 12.5, side delts 12, quads 11, abs 10.5, hamstrings 10, glutes 8.5, front
+lats 16, triceps 14.5, chest 13, rear delts 12.5, mid back 12.5, side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front
 delts 7.5, calves 3). Every counted exercise also needs a `WORK` entry and an RIR (`rirOf()`,
 from the mode tag; untagged farmer and leg raise carry `rir`).
 
@@ -216,13 +216,13 @@ from the mode tag; untagged farmer and leg raise carry `rir`).
 (primary 1.0 / helper 0.5; throws, jumps, sprints, landmine press, warm-ups and extras not counted), and `scripts/check-plan.mjs`
 prints them — it runs inside `npm run build` (never fails it) and as `npm run check:plan`. Legs are exempt from "≥ 2× a week"
 (his choice) but quads and hamstrings must stay ≥ 10. Weekly sets = each session's sets × its count in `SPLIT` × 7/7 (`PER_WEEK`; SPLIT is one week).
-Known failures in v107 (reported to him): front delts 7.5 (both heavy presses hit them hard), glutes 8.5 and calves 3 under 10 (legs
-once a week); back-to-back Push → Pull (side delts, abs, rear delts) and Chest & Back → Shoulders (forearms, from the farmer carry).
+Known failures in v107/v109 (reported to him): front delts 7.5 (both heavy presses hit them hard), glutes 8 and calves 3 under 10 (legs
+once a week); back-to-back Push → Pull (side delts, abs, rear delts) and Chest & Back (Fri) → Shoulders (Sat) (forearms, from the farmer carry).
 Checks 1 (every upper muscle 2×) and 3 (nothing over 25) pass since v107. "~10 per session" passes up to 11.
 When you change the plan, read the printed result and tell him any new failure.
 
 **Plan look (v100, 2026-12-20, "make the layout look cool"):** Eat today is a ring (eaten share, or the 7am→10pm pace when
-nothing is logged) + the big kcal number + Protein/Carbs/Fat tiles (`targetMacros()`). `CycleCard` ("Your week", v107) draws Mon-Sun as 7 tiles
+nothing is logged) + the big kcal number + Protein/Carbs/Fat tiles (`targetMacros()`). `CycleCard` ("Your week", v107) draws Mon-Sun as 7 tiles (SPLIT)
 (emerald ✓ = `Next.doneSlots`, filled = today/next, rest dashed) and the next 7 days from `upcoming()` (kickboxing days red); the kickboxing picker folds under "Kickboxing days". Session cards have a big cycle
 number, an "N exercises · N sets · heavy lift" line, mode chips and rest on each row, and supersets boxed as one group.
 The next card and Eat today use their own gradient classes, not `bg-[#111]` — the modern look's `!important` border on
@@ -365,7 +365,7 @@ Thirteen pages in six tabs (same `GROUPS` pattern as Gym). Striking opens on **E
 `src/data/strikeManual.ts`): power leaks, the guard, every punch and kick (sequence/power/speed/fault/drill), the
 knee-raise answer per kick, hook wrist pain, speed, cited research, a 6-week plan — plus (2026-12-05) the kickboxing-days picker,
 "1-to-1 + group" (`TWO_SESSIONS`), step-by-step hip rotation + drills (`HIP_ROTATION`, `HIP_DRILLS` — Hips & power links here
-instead of repeating it), footwork (`MOVEMENT`) and power/speed drills (`POWER_SPEED_DRILLS`). **Tips from the greats** (`FROM_THE_GREATS`, v108: "the best tips from people like Bas Rutten"): Rutten's liver shot, breathing and call-out rounds, Dekkers, the Dutch finish-with-a-kick, D'Amato, Lomachenko, the southpaw foot battle, Bruce Lee — paraphrased, never invented quotes, written southpaw. Stance & basics links there instead of
+instead of repeating it), footwork (`MOVEMENT`) and power/speed drills (`POWER_SPEED_DRILLS`). v109 ("make sure it covers all sorts of kicks and punches… use my reach… hips more flexible… defend myself… takedowns"): PUNCHES also has body straights, shovel hook, check hook, spinning backfist, superman; KICKS lead low kick, side kick, spinning back kick, question mark, axe; knees a flying knee; `ELBOWS`; `DEFENCE` (principles, vs punches, vs kicks, clinch, drilling, one street line on walking away and UK reasonable force); `REACH` (the how; Strategy keeps the tall-fighter tactics); `HIP_FLEX` (Hips & power tab); `STRIKER_TAKEDOWNS` (Takedowns tab: rules, catch-and-sweep, clinch dump, strike-to-shot, tall fighter's takedowns). **Tips from the greats** (`FROM_THE_GREATS`, v108: "the best tips from people like Bas Rutten"): Rutten's liver shot, breathing and call-out rounds, Dekkers, the Dutch finish-with-a-kick, D'Amato, Lomachenko, the southpaw foot battle, Bruce Lee — paraphrased, never invented quotes, written southpaw. Stance & basics links there instead of
 repeating the punches and kicks. The default tab is **★ This Session**
 (`FightFocus.tsx`): a 17-step kickboxing progression, one focus per class. Rating "nailed it" advances,
 anything else repeats; the log is `gymforge_fight_log`. Tuesday's session on Command links to it.
@@ -431,7 +431,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v108`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v109`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

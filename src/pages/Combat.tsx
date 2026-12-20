@@ -4,7 +4,7 @@ import { ArrowLeft, Shield, Swords, Hand, AlertTriangle, Target, Users, Zap, Che
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { STRIKING, COMBAT_POWER, STREET_ESCAPES } from '../data/docNotes';
-import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN, HIP_ROTATION, HIP_DRILLS, MOVEMENT, POWER_SPEED_DRILLS, TWO_SESSIONS, FROM_THE_GREATS } from '../data/strikeManual';
+import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN, HIP_ROTATION, HIP_DRILLS, MOVEMENT, POWER_SPEED_DRILLS, TWO_SESSIONS, FROM_THE_GREATS, ELBOWS, DEFENCE, REACH, HIP_FLEX, STRIKER_TAKEDOWNS } from '../data/strikeManual';
 import KickboxingDays from '../components/KickboxingDays';
 import FightFocus from '../components/FightFocus';
 
@@ -252,6 +252,7 @@ export default function Combat() {
                 { title: 'Snap down', desc: 'Not a trip but a gift: violently snap their head down with the collar tie as they push into you — many people face-plant or give up the front headlock.' },
               ]}
               keyDetail="All sweeps work off THEIR movement. Push them so they push back, then sweep into the direction of their push." />
+            <Fold title="Takedowns for a striker" tag="Rules, catch-and-sweep, clinch dumps, strike-to-shot, takedowns for a tall fighter" items={STRIKER_TAKEDOWNS} />
             <SectionTitle icon={Shield} title="Takedown Defence" sub="You can't strike if you can't stay standing." />
             <Technique name="The Sprawl" tag="The answer to every shot"
               steps={[
@@ -378,12 +379,16 @@ export default function Combat() {
             <Fold title="Hip rotation drills — 5 minutes" tag="Do them before every session and at home" items={HIP_DRILLS} />
             <Fold title="The guard — hands high and why they drop" tag="Rear hand on the cheek, elbows on the ribs, chin down" items={STRIKE_GUARD} />
             <Fold title="Movement — footwork that puts you in range" tag="Step-drag, in and out, angles, kicking range" items={MOVEMENT} />
+            <Fold title="Use your reach — the how (195cm)" tag="Your range, punching long, the long guard, the pull counter" items={REACH} />
             <SectionTitle icon={Hand} title="Punches" sub="Orthodox stance (left foot forward). Southpaw: mirror everything." />
             {PUNCHES.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
             <Fold title="Hook hurting your wrist? The fix" tag="It is the wrist bending at impact — eight things that stop it" items={HOOK_WRIST} />
-            <SectionTitle icon={Zap} title="Kicks and knees" sub="The hip turns over; the leg just follows it." />
+            <SectionTitle icon={Zap} title="Kicks, knees and elbows" sub="The hip turns over; the leg just follows it." />
             <Fold title="Lift the knee first? The answer, kick by kick" tag="No on the roundhouse; yes on the teep, knees and head kick" items={KNEE_QUESTION} />
             {KICKS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
+            {ELBOWS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
+            <SectionTitle icon={Shield} title="Defence" sub="Every attack and its answer — then how to drill it." />
+            {DEFENCE.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
             <Fold title="Tips from the greats — Bas Rutten and co." tag="Liver shot, breathing, call-outs, Dutch combos, angles — written for a southpaw" items={FROM_THE_GREATS} />
             <SectionTitle icon={Target} title="Speed, the research, and putting it into class" />
             <Fold title="Power and speed drills" tag="Singles, speed bursts, snap rounds, kick drills" items={POWER_SPEED_DRILLS} />
@@ -470,6 +475,8 @@ export default function Combat() {
               ['The sprawl is a hip drop', 'Hips down and back hard, legs kicked out behind, weight through the hips onto their head and shoulders. Sprawling with the chest while the hips stay high does nothing — they simply drive under you.'],
               ['Hip control in the clinch', 'Underhooks let you control their hips at range. An underhook plus a lowered hip is the setup for most of the clinch offence in MMA — and denying theirs is most of the defence.'],
             ]} />
+
+            <Fold title="Hip flexibility for kicking" tag="Test it, a 5-min warm-up, a 10-min stretch, and making the range usable" items={HIP_FLEX} />
 
             <Block title="How to actually train this" items={[
               ['Solo, daily, 10 minutes', 'Shrimps, bridges, technical stand-ups, hip heists. Free, no partner, and it builds the hip-first default that everything else depends on.'],
