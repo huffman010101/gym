@@ -109,7 +109,7 @@ function SessionCard({ s, isNext, today, onStart }: { s: Session<SessId>; isNext
                 <div key={e.id}>
                   {ss?.pos === 1 && (
                     <p className="px-4 pt-2 text-[10px] font-black uppercase tracking-wider text-orange-300/90" data-testid="superset-head">
-                      {nums[e.id]} · Superset — {e.rest ? `alternate: one set of each, ${mmss(e.rest)} rest after each` : `one set of A1, straight into A2, rest ${mmss(ss.partner.rest)}, repeat`}
+                      {nums[e.id]} · Superset — {e.rest ? `alternate: one set of each, ${mmss(e.rest)} rest after each` : `one set of ${e.superset}1, straight into ${e.superset}2, rest ${mmss(ss.partner.rest)}, repeat`}
                     </p>
                   )}
                   <ExRow e={e} num={nums[e.id]} ss={ss?.tag} bw={bw} />
@@ -419,7 +419,7 @@ export default function Programs() {
               ['Keep your jawline', 'If it softens, do a 4-6 week mini-cut 400-500 kcal under maintenance with the same lifting, then bulk again.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Hard sets per muscle per week (a helper muscle counts half): triceps 14, biceps 14, side delts 12, rear delts 11, chest 10,
+              Hard sets per muscle per week (a helper muscle counts half): triceps 14, biceps 17, side delts 12, rear delts 11, chest 10,
               back 10, hamstrings 9, quads 8, abs 6, glutes 6, calves 3; traps from shrugs, carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>

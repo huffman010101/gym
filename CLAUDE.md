@@ -131,7 +131,7 @@ intake.ts — never hard-code Tuesday.
 separately because I like to go heavy on both — keep the old routine." Do not re-propose an upper/lower split. The one
 change from his 12-11 plan is the ORDER — Legs moved between Pull and Shoulders & Arms — because the old order put Pull's
 curls and Shoulders' preacher curls on back-to-back days (his own complaint, 12-14). Checked against his pasted "Training
-Programming Reference" (ACSM 2026; fractional sets, helper muscle = 0.5): triceps ~14, biceps ~14, side delts ~12, rear delts
+Programming Reference" (ACSM 2026; fractional sets, helper muscle = 0.5): triceps ~14, biceps ~17, side delts ~12, rear delts
 ~11, chest 10, back 10, hamstrings 9, quads 8, abs 6, glutes ~6, calves 3; chest, back and legs are 1×/week (the reference
 says 2× — fine for size at equal volume, a compromise for strength). Legs under 10 is the cost of legs once a week — say so.
 
@@ -154,10 +154,10 @@ plan's `WEEK` labels follow the default week. The owner has NO weekend football 
 exercises. Still out: weighted dips, barbell bench and push press (wrists). Push: med ball shot-put (`mb_shotput`) → incline DB
 press (heavy 4 × 6-8) → machine chest press (`chestpress`) → high-to-low fly → **A** lateral (`lateral_push`) + pushdown →
 overhead extension → cable crunch. Pull: explosive pull-up → weighted pull-up (heavy 4 × 3-5) → row → pulldown → face pull →
-**A** incline curl + single-arm cable lateral → hammer curl → neck. Legs: warm-up → sprints → box jump → trap bar (heavy,
+**A** incline curl + single-arm cable lateral → incline hammer curl (`incline_hammer`; old `hammer` history is LEGACY) → neck. Legs: warm-up → sprints → box jump → trap bar (heavy,
 `emptyBar`) → leg press → seated leg curl (`feeder`) → **A** leg extension + calves → Nordic → Copenhagen. Shoulders & Arms:
 scoop toss (`mb_scoop`) → seated DB press (heavy) → lateral 4 × 12-20 → rear delt → shrug → farmer carry → **A** preacher
-(`feeder`) + single-arm pushdown → hanging leg raise. The 5-day trial's ids (`incline_machine`, `fly_low`, `cable_row`,
+(`feeder`) + single-arm pushdown → **B** Bayesian cable curl (`bayesian`) + hanging leg raise (2026-12-20: four curls, three angles). The 5-day trial's ids (`incline_machine`, `fly_low`, `cable_row`,
 `warmup_upper`, `warmup_legs`) are gone from the plan but stay in LEGACY and in history.
 **Home extras** (`EXTRAS`, `isExtra()`): **`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) and
 **`HOME_BAG`** (id `bag`, "Home: bag + weights", 2026-12-19 — he has a heavy bag, kettlebells and light dumbbells at home and is on
@@ -191,7 +191,7 @@ was hidden (the bell only sounds if it ends on screen).
 - `feeder` (leg curl, preacher: 1 feeder set ~50% × 8) and `emptyBar` (trap bar: empty bar × 5 before the ramp).
 `plannedSets("2-3 × 3-5")` = 2. The tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus the LEGACY map for old ids) are
 derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step (fractional: triceps ~14, biceps
-~14, side delts ~12, rear delts ~11, chest 10, back 10, hamstrings 9, quads 8, abs 6, glutes ~6, calves 3).
+~17, side delts ~12, rear delts ~11, chest 10, back 10, hamstrings 9, quads 8, abs 6, glutes ~6, calves 3).
 
 Plan order: Eat today → **The whole game** (`THE_GAME`) → the cycle → folds **Sets, reps and how to do them**
 (`SETS_BY_GOAL` + `HOW_REPS`), **Warm-up sets** (`WARMUP_SETS`), **Before you train** (`BEFORE_TRAINING`, pre-workout food;
@@ -363,7 +363,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v97`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v98`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

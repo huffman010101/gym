@@ -4,7 +4,7 @@ import type { Sess } from '../lib/cycle';
  * Gym → ★ Plan: the four sessions of the cycle plus the optional ankle routine — the owner's own plan
  * from 2026-12-11, restored 2026-12-19 at his request after a 5-day trial ("legs once a week, push and
  * shoulders separate so I can go heavy on both"). Same exercises; the cycle order is now
- * Push → Pull → Legs → Shoulders & Arms so biceps (Pull, then preacher curls on Shoulders) never land on
+ * Push → Pull → Legs → Shoulders & Arms so biceps (Pull's incline and incline hammer curls, then Shoulders' preacher and Bayesian curls) never land on
  * back-to-back days and Push and Shoulders keep 2+ days apart. Med ball throws and the farmer carry are
  * in at his request; still no barbell bench, push press or weighted dips (wrists).
  * Every exercise is defined once here: how it is logged, its rest, its weight step, its mode tag,
@@ -64,7 +64,7 @@ export const SESSIONS: Session[] = [
     { id: 'facepull', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg (stack)', name: 'Face pull', sets: '3 × 12-15', how: 'Rope at face height, pull apart towards your forehead, elbows high, knuckles to the ceiling. Light, two-second squeeze.', why: 'Rear delts and shoulder health.' },
     { id: 'curl', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg per hand', track: true, name: 'Incline DB curl', sets: '3 × 10-12', how: 'Bench at 45-60°, arms hanging behind you. Elbows stay back, lower slowly to a full stretch.', why: 'The stretch on the biceps long head is where the growth is.' },
     { id: 'cable_lateral', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg (stack)', name: 'Single-arm cable lateral raise', sets: '3 × 12-15 each arm', how: 'Cable at hip height on the opposite side, handle crossing in front of you. Lead with the elbow to shoulder height, 2-3 seconds down. The cable keeps tension at the bottom where dumbbells go slack.', why: 'Takes side delts from 7 to 10 sets a week — width is the look.' },
-    { id: 'hammer', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'Hammer curl', sets: '3 × 10-12', how: 'Palms facing each other, elbows still at your sides, no swinging.', why: 'Brachialis and forearms make the arm look thick from every angle.' },
+    { id: 'incline_hammer', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'Incline hammer curl', sets: '3 × 10-12', how: 'Same bench as the incline curl (45-60°), arms hanging straight down behind you, palms facing each other. Curl without letting the elbows drift forward, 2-3 seconds down to a full stretch. Start a step lighter than standing hammers.', why: 'Brachialis and forearms at a stretch — thickness you see from the front and side. The neutral grip is the kindest curl for your wrists.' },
     { id: 'neck_pull', log: 'kg', rest: 45, mode: 'prehab', progression: 'double', step: 1.25, load: 'kg', name: 'Neck flexion + extension', sets: '2 × 12-15 each', how: 'Lying on a bench, plate on a towel on your forehead (face up) or back of head (face down). Alternate directions. Slow, full range. Start with 0-2.5kg, add 1.25kg when both sets hit 15. Never jerk.', why: 'Keeps your head steady when you get hit, and a thick neck reads as dense.' },
   ] },
   { id: 'legs', name: 'Legs', focus: 'Speed first, then heavy, then machines, then prehab', note: 'Once a week, between Pull and Shoulders & Arms. Never on or the day before kickboxing. Sprints before any lifting.', exercises: [
@@ -87,9 +87,10 @@ export const SESSIONS: Session[] = [
     { id: 'reardelt', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'Rear delt fly / reverse pec deck', sets: '3 × 12-15', how: 'Arms slightly bent, sweep out wide and back, lead with the backs of your hands, squeeze a second.', why: 'Rear delts make the shoulders look round from every angle.' },
     { id: 'shrug', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'DB shrug', sets: '3 × 10-12', how: 'Heavy, straight up towards your ears, hold a second, lower slowly. No rolling.', why: 'Traps and neck are what make a frame look dense.' },
     { id: 'farmer', log: 'kg', unit: 'm', rest: 90, progression: 'double', step: 2.5, load: 'kg per hand', name: 'Farmer carry', sets: '3 × 30-40m', how: 'Heaviest dumbbells you can carry with a tall chest and no leaning. No straps. Add weight when all 3 sets hit 40m unbroken.', why: 'Grip for grappling, traps, and your trunk resisting a side-bend.' },
-    { id: 'preacher', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', feeder: true, step: 2.5, load: 'kg', name: 'Preacher or Bayesian cable curl', sets: '3 × 10-12', how: 'Preacher: armpits on the pad, lower all the way to a stretch, never bounce (EZ bar or DB if a straight bar hurts your wrists). Bayesian: facing away from a low cable, arm behind you, curl forward.', why: 'Biceps from the stretched position — the second biceps day of the week.' },
+    { id: 'preacher', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', feeder: true, step: 2.5, load: 'kg', name: 'Preacher curl', sets: '3 × 10-12', how: 'Armpits on the pad, lower all the way to a stretch, never bounce. EZ bar or one dumbbell at a time if a straight bar hurts your wrists.', why: 'Arms in front of you bias the short head and the bottom of the curl — the opposite end to Pull\'s incline curls.' },
     { id: 'sa_pushdown', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg (stack)', name: 'Single-arm cable pushdown', sets: '3 × 12-15', how: 'Elbow pinned to your side, full lockout, slow on the way up.', why: 'Second triceps hit of the week, easy on the wrists.' },
-    { id: 'legraise', log: 'reps', rest: 60, progression: 'bodyweight', name: 'Hanging leg raise', sets: '3 × 10-15', how: 'Curl the pelvis up towards your ribs, lower slowly, no swing. Bent knees until straight legs are possible. Straps if grip goes first.', why: 'Lower abs, the second ab hit of the week.' },
+    { id: 'bayesian', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'B', step: 2.5, load: 'kg (stack)', name: 'Bayesian cable curl', sets: '3 × 12-15 each arm', how: 'Low cable behind you, face away and take a step forward so the arm is pulled back behind your body. Curl forward and up without the elbow travelling, lower slowly to the full stretch. Light: the start is the hardest part.', why: 'Long head at a stretch with the cable loading the bottom, where dumbbells go slack — the fourth curl and the third angle.' },
+    { id: 'legraise', log: 'reps', rest: 60, progression: 'bodyweight', superset: 'B', name: 'Hanging leg raise', sets: '3 × 10-15', how: 'Curl the pelvis up towards your ribs, lower slowly, no swing. Bent knees until straight legs are possible. Straps if grip goes first.', why: 'Lower abs, the second ab hit of the week.' },
   ] },
 ];
 
@@ -176,7 +177,7 @@ const CUES: Record<string, string> = {
   facepull: 'Pull to your forehead with the elbows high; knuckles to the ceiling at the end.',
   curl: 'Elbows stay back, behind your body; full stretch at the bottom.',
   cable_lateral: 'Lead with the elbow to shoulder height; 2-3 seconds down.',
-  hammer: 'Elbows still at your sides, no swinging.',
+  incline_hammer: 'Arms hang straight down, palms in; elbows stay back, full stretch.',
   neck_pull: 'Slow and full range — never jerk.',
   mb_scoop: 'Power comes from the back foot and hip turning, not the arms.',
   ohp: 'Back flat on the pad, elbows slightly forward, press up and in.',
@@ -185,6 +186,7 @@ const CUES: Record<string, string> = {
   shrug: 'Straight up towards your ears, hold a second, no rolling.',
   farmer: 'Tall chest, no leaning, short quick steps.',
   preacher: 'Armpits on the pad, lower all the way, never bounce.',
+  bayesian: 'Arm behind you, elbow still — curl from the stretch, slow down.',
   sa_pushdown: 'Elbow pinned to your side, full lockout, slow on the way up.',
   legraise: 'Curl the pelvis up to the ribs — no swinging.',
   sprint: 'Lean forward, drive the knees, push the ground back behind you.',
@@ -318,10 +320,10 @@ export const RULES: [string, string][] = [
 export const TRAINING: [string, string][] = [
   ['Effort', 'Growth rises the closer a set ends to failure. Sets 0-3 reps from failure do most of the work; sets stopped well short still do something, just less. Going all the way to failure vs stopping 1-2 short gives similar growth, so: stop 1-2 short on most sets, last set of each size exercise to failure, never the heavy lifts.'],
   ['Reps', 'About 5-30 all build muscle if near failure. 6-12 is the time-efficient middle. Strength needs heavier work too, hence one heavy lift a day at 3-8.'],
-  ['Sets per muscle per week', 'Growth keeps rising with more weekly sets, with diminishing returns; 10-20 hard sets is the practical range. Aim for at least 10 hard sets per muscle a week (ACSM 2026). Counting a muscle that only assists as half a set, this plan gives: triceps ~14 · biceps ~14 · side delts ~12 · rear delts ~11 · chest 10 · back 10 · hamstrings 9 · quads 8 · abs 6 · glutes ~6 · calves 3. Legs sit under 10 because they get one session a week — your choice; one more set on leg press and leg curl would close most of the gap. A lagging muscle gets 2-3 more sets, not a new exercise.'],
+  ['Sets per muscle per week', 'Growth keeps rising with more weekly sets, with diminishing returns; 10-20 hard sets is the practical range. Aim for at least 10 hard sets per muscle a week (ACSM 2026). Counting a muscle that only assists as half a set, this plan gives: triceps ~14 · biceps ~17 · side delts ~12 · rear delts ~11 · chest 10 · back 10 · hamstrings 9 · quads 8 · abs 6 · glutes ~6 · calves 3. Legs sit under 10 because they get one session a week — your choice; one more set on leg press and leg curl would close most of the gap. A lagging muscle gets 2-3 more sets, not a new exercise.'],
   ['How often', 'For size, total weekly sets matter more than how they\'re split. For strength, practising a lift more often helps. Chest, back and legs get one big session each (the ACSM 2026 default is twice a week): fine for size when the weekly sets are there, a compromise for max strength. Shoulders, arms and side delts get two or three.'],
   ['Rest', '2-3 min on heavy lifts. On isolation, resting longer than ~1 min gives slightly more growth; past ~90s adds nothing measurable. Supersets of unrelated muscles save time with no measurable cost to growth or strength.'],
-  ['The stretch', 'Training hard at long muscle lengths looks to matter a lot (incline curls, overhead extensions, preacher curls, seated leg curls and Nordics are in here for that). Lower for 2-3 seconds, pause a beat in the stretch, never cut the bottom off a rep. 2-3 half reps at the bottom are fine when full reps run out.'],
+  ['The stretch', 'Training hard at long muscle lengths looks to matter a lot (incline, Bayesian and preacher curls, overhead extensions, seated leg curls and Nordics are in here for that). Lower for 2-3 seconds, pause a beat in the stretch, never cut the bottom off a rep. 2-3 half reps at the bottom are fine when full reps run out.'],
   ['Lift with intent', 'Controlled down, as fast as you can up, even when the weight moves slowly.'],
   ['Progress', 'Same exercises, more reps then more weight. If a lift stalls for 3 sessions, check food and sleep first; then swap to a close variation or cut its sets by a third.'],
   ['Recovery', '8 hours sleep, 180g protein over 4 meals. A week off mid-programme didn\'t change muscle growth in a 2024 trial but cost some strength, so deloads are for fatigue, not a growth boost. Soreness isn\'t the goal.'],

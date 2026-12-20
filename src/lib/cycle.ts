@@ -33,7 +33,7 @@ export const LEGS_GAP = 6;
  */
 const LEGACY: Record<string, Sess> = {
   bench: 'push', dips: 'push', bss: 'legs', pushpress: 'shoulders',
-  incline_machine: 'push', fly_low: 'push', warmup_upper: 'push', cable_row: 'pull', warmup_legs: 'legs',
+  hammer: 'pull', incline_machine: 'push', fly_low: 'push', warmup_upper: 'push', cable_row: 'pull', warmup_legs: 'legs',
 };
 export const LIFT_SESSION: Record<string, Sess> = {
   ...LEGACY,
