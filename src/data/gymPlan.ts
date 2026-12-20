@@ -44,12 +44,14 @@ export interface Ex {
 export interface Session<I extends SessId = Sess> { id: I; name: string; focus: string; note: string; exercises: Ex[] }
 
 const NEW = '2026-12-05';
+/** Incline and seated press moved from 6-8 to 4-6 for strength (owner, 2026-12-20). */
+const STRENGTH = '2026-12-20';
 
 export const SESSIONS: Session[] = [
   { id: 'push', name: 'Push', focus: 'Chest, triceps, side delts', note: 'Wrist-friendly: dumbbells, machine, cables and med ball only.', exercises: [
     { id: 'warmup_push', log: 'tick', rest: 0, progression: 'none', name: 'Warm-up', sets: '5-7 min', how: '3 min easy bike or rower. Band pull-aparts 2 × 15, arm circles both ways, 10 slow push-ups on the handles. Then 2 easy throws per side, then the warm-up sets on the incline.', why: 'Warm shoulders press more and stay healthy — your wrists and elbows like it too.' },
     { id: 'mb_shotput', log: 'kg', rest: 90, mode: 'throw', progression: 'ballistic', step: 1, load: 'kg ball', name: 'Med ball shot-put throw (rear hand)', sets: '3 × 3 each side', how: 'Fighting stance, side-on to a wall about 1m away. 3-4kg ball (soft wall ball or slam ball) resting in the rear-hand palm at the shoulder. Turn the back foot, hip, then shoulder through and push the ball into the wall like a cross. Let it drop. Reset every throw. No med ball, or wrists complain: landmine punch press — same movement with one hand on the end of a landmine bar.', why: 'Rear-hand power from the hips, and nothing lands on the wrists.' },
-    { id: 'incline', log: 'kg', rest: 150, mode: 'heavy', progression: 'double', heavy: true, step: 2.5, load: 'kg per hand', track: true, since: NEW, name: 'Incline DB press', sets: '4 × 6-8', how: 'Bench at 30°. Wrists stacked over elbows, palms slightly in if it suits. Lower slowly to a stretch, press up and slightly together. Getting them up: dumbbells on thighs, lie back, kick each knee up. At the end bring them to your chest and sit up. Never drop them out to the sides.', why: 'Your main chest lift — upper chest is what makes a chest look big in a T-shirt, and dumbbells let your wrists find their own angle.' },
+    { id: 'incline', log: 'kg', rest: 180, mode: 'heavy', progression: 'double', heavy: true, step: 2.5, load: 'kg per hand', track: true, since: STRENGTH, name: 'Incline DB press', sets: '4 × 4-6', how: 'Bench at 30°. Wrists stacked over elbows, palms slightly in if it suits. Lower slowly to a stretch, press up and slightly together. Getting them up: dumbbells on thighs, lie back, kick each knee up. At the end bring them to your chest and sit up. Never drop them out to the sides.', why: 'Your main chest lift — upper chest is what makes a chest look big in a T-shirt, and dumbbells let your wrists find their own angle.' },
     { id: 'chestpress', log: 'kg', rest: 120, mode: 'squeeze', progression: 'double', step: 5, load: 'kg (machine)', track: true, since: NEW, name: 'Machine chest press (or flat DB press)', sets: '3 × 8-10', how: 'Handles at mid-chest, neutral (vertical) grip if it has one. Control back to a full stretch, drive out without locking hard.', why: 'Heavy flat pressing with no barbell on your wrists.' },
     { id: 'fly', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per side', name: 'High-to-low cable fly', sets: '3 × 12-15', how: 'Cables high, step forward, sweep hands down and together in front of your lower chest, squeeze, open wide to a stretch.', why: 'Chest stretch and squeeze with zero wrist load — the lower and inner chest.' },
     { id: 'lateral_push', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg per hand', name: 'Lateral raise', sets: '3 × 12-15', how: 'Light. Slight lean forward, lead with the elbows to shoulder height, 2-3 seconds down. No swinging.', why: 'Side delts on chest day too — shoulder width is the biggest part of the look.' },
@@ -87,7 +89,7 @@ export const SESSIONS: Session[] = [
     { id: 'warmup_sh', log: 'tick', rest: 0, progression: 'none', name: 'Warm-up', sets: '5-7 min', how: '3 min easy bike or rower. Band dislocates 2 × 10, band external rotations 2 × 12 each arm, one light set of 15 lateral raises. Then 2 easy throws per side, then the warm-up sets on the press.', why: 'Shoulders are the joint that gets cranky first — five minutes here keeps them training.' },
     { id: 'mb_scoop', log: 'kg', rest: 90, mode: 'throw', progression: 'ballistic', step: 1, load: 'kg ball', name: 'Rotational med ball scoop toss', sets: '3 × 3 each side', how: 'Side-on to a wall about 1m away, 4-6kg ball held at the back hip, arms long. Sink into the back hip, then rotate hips, torso, arms in that order and throw into the wall at chest height. Catch the rebound softly or let it drop. Both sides, start with your weaker side.', why: 'The same chain as a hook and a round kick — power from the back foot and hip turning.' },
     { id: 'landmine_press', log: 'kg', rest: 90, mode: 'explode', progression: 'ballistic', step: 2.5, load: 'kg (plates on the bar)', name: 'Landmine punch press', sets: '3 × 5 each side', how: 'Split stance, rear leg on the same side as the pressing hand, bar end at your shoulder in a neutral grip. Drive off the back foot, turn the hip and punch the bar up and out as fast as you can, then lower under control. Light enough that every rep is fast — stop the set when a rep slows.', why: 'Upper-body power from the ground up, the same chain as a cross. Neutral grip, so it is easy on your wrists — not a push press.' },
-    { id: 'ohp', log: 'kg', rest: 150, mode: 'heavy', progression: 'double', heavy: true, step: 2.5, load: 'kg per hand', track: true, since: NEW, name: 'Seated DB shoulder press', sets: '4 × 6-8', how: 'Back supported, dumbbells from ear height, elbows slightly forward, palms a little in. Press up and in, straight back down.', why: 'Your heavy shoulder lift — no barbell on a bent-back wrist.' },
+    { id: 'ohp', log: 'kg', rest: 180, mode: 'heavy', progression: 'double', heavy: true, step: 2.5, load: 'kg per hand', track: true, since: STRENGTH, name: 'Seated DB shoulder press', sets: '4 × 4-6', how: 'Back supported, dumbbells from ear height, elbows slightly forward, palms a little in. Press up and in, straight back down.', why: 'Your heavy shoulder lift — no barbell on a bent-back wrist.' },
     { id: 'lateral', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', track: true, name: 'Lateral raise', sets: '4 × 12-20', how: 'Light, lead with the elbows, 2-3 seconds down. Last set to failure.', why: 'The muscle that most decides shoulder width.' },
     { id: 'reardelt', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'Rear delt fly / reverse pec deck', sets: '3 × 12-15', how: 'Arms slightly bent, sweep out wide and back, lead with the backs of your hands, squeeze a second.', why: 'Rear delts make the shoulders look round from every angle.' },
     { id: 'farmer', rir: '1-2: put them down before your grip opens', log: 'kg', unit: 'm', rest: 90, progression: 'double', step: 2.5, load: 'kg per hand', name: 'Farmer carry', sets: '3 × 30-40m', how: 'Heaviest dumbbells you can carry with a tall chest and no leaning. No straps. Add weight when all 3 sets hit 40m unbroken.', why: 'Grip for grappling, traps, and your trunk resisting a side-bend.' },
@@ -299,7 +301,7 @@ export const THE_GAME: [string, string][] = [
 /** Sets and reps by goal, and how to do the reps — one fold on the Plan. */
 export const SETS_BY_GOAL: [string, string][] = [
   ['Explosive', '3-5 reps or throws as fast as possible · 3 sets · 1:30-3 min rest · stop when speed drops'],
-  ['Strength (heavy lift)', '3-8 reps · 4 sets · 2:30-3 min rest · stop 1-2 reps short, never to failure'],
+  ['Strength (heavy lift)', '3-6 reps · 4 sets · 3 min rest · stop 1-2 reps short, never to failure'],
   ['Muscle (size work)', '8-20 reps · 3-4 sets · 1-1:30 rest · 2-3s down, squeeze at top, last set to failure'],
   ['Abs', '6-15 reps · 3 sets · 1 min rest · three times a week: cable crunch (Push), ab wheel (Pull), hanging leg raise (Shoulders & Arms)'],
   ['Prehab (Nordics, Copenhagen, neck, ankle)', 'Low sets, slow, never to failure'],
@@ -310,7 +312,7 @@ export const HOW_REPS: [string, string][] = [
 ];
 
 export const WARMUP_SETS: [string, string][] = [
-  ['Heavy lift', 'Three ramp sets, ~1 min rest between, ~2 min before set 1: ~50% × 5 · 70% × 3 · 85% × 1-2 (at 37.5kg: 17.5 × 5 · 25 × 3 · 30 × 1). The workout shows them on the day\'s weight.'],
+  ['Heavy lift', 'Three ramp sets, ~1 min rest between, ~2 min before set 1: ~50% × 5 · 70% × 3 · 85% × 1-2 (at 40kg: 20 × 5 · 27.5 × 3 · 32.5 × 1). The workout shows them on the day\'s weight.'],
   ['Weighted pull-up', 'Bodyweight × 5, then half the added weight × 3.'],
   ['Trap bar', 'Empty bar × 5 first, then the ramp.'],
   ['Med ball throws', '2 easy throws per side at ~70% effort.'],
@@ -360,23 +362,36 @@ export const PLAYBOOK: [string, string][] = [
   ['STRENGTH — realistic targets', '10x is not a real thing for anyone; big gains in year one, then ~10-20% a year on the main lifts. 2-3 years out: incline 50kg per hand × 6, seated press 40kg × 6, pull-up + half your bodyweight × 5, trap bar 2.5× bodyweight × 3, farmer carry your bodyweight in total × 40m.'],
 ]
 
-/** How weights go up — a worked example on incline DB press (6-8 reps). Matches advise() in LiftTracker. */
+/**
+ * The 2-3 year strength targets (PLAYBOOK "realistic targets"), drawn as bars on Track. `kg` is fixed; `bw` is a
+ * multiple of bodyweight (pull-up: added weight; farmer: total for both hands, so per hand is half). Progress is
+ * best estimated max (Epley) over the target's, so any rep count counts.
+ */
+export const STRENGTH_TARGETS: { id: string; label: string; kg?: number; bw?: number; reps: number; unit: string }[] = [
+  { id: 'incline', label: 'Incline DB press', kg: 50, reps: 6, unit: 'kg per hand' },
+  { id: 'ohp', label: 'Seated DB press', kg: 40, reps: 6, unit: 'kg per hand' },
+  { id: 'pullup', label: 'Weighted pull-up', bw: 0.5, reps: 5, unit: 'kg added (half your bodyweight)' },
+  { id: 'trap', label: 'Trap bar deadlift', bw: 2.5, reps: 3, unit: 'kg (2.5× bodyweight)' },
+  { id: 'farmer', label: 'Farmer carry', bw: 0.5, reps: 40, unit: 'kg per hand × 40m (bodyweight in total)' },
+];
+
+/** How weights go up — a worked example on incline DB press (4-6 reps). Matches advise() in LiftTracker. */
 export const PROGRESSION_EXAMPLE: [string, string, string][] = [
-  ['Week 1', '37.5kg × 7, 6, 6, 6', 'Not every set at 8 → same weight, one more rep on the lowest set (set 2: aim for 7)'],
-  ['Week 2', '37.5kg × 8, 7, 7, 7', 'Still not all at 8 → same weight, set 2 aims for 8'],
-  ['Week 3', '37.5kg × 8, 8, 8, 8', 'Every set at the top — but 40s are a big jump, so one more rep first: aim for 9 on every set'],
-  ['Week 4', '37.5kg × 9, 9, 9, 9', 'Now the jump fits → 40kg next time, aim for 6+'],
-  ['Week 5', '40kg × 7, 6, 6, 6', 'In the range at the new weight → same, set 2 aims for 7'],
+  ['Week 1', '40kg × 5, 4, 4, 4', 'Not every set at 6 → same weight, one more rep on the lowest set (set 2: aim for 5)'],
+  ['Week 2', '40kg × 6, 5, 5, 5', 'Still not all at 6 → same weight, set 2 aims for 6'],
+  ['Week 3', '40kg × 6, 6, 6, 6', 'Every set at the top — but 42.5s are a big jump at 4-6 reps, so keep 40kg and push past the range: once every set reaches 7, the jump lands you in range'],
+  ['Week 4', '40kg × 7, 7, 7, 7', 'Now the jump fits → 42.5kg next time, aim for 4+'],
+  ['Week 5', '42.5kg × 5, 4, 4, 4', 'In the range at the new weight → same, set 2 aims for 5'],
 ]
 
 /** How to run it — every rule once. */
 export const RULES: [string, string][] = [
   ['The cycle', 'Push → Pull → Legs → Shoulders & Arms, one a day, in that order. Miss a day and carry on where you left off. Legs once a week (6+ days apart), never on or the day before kickboxing. Shoulders & Arms never the day after Push or Pull, and Push and Pull never the day after it — if a missed day would do that, the app picks the next session that fits or calls a rest day. Side delts and abs recover fast and don\'t count.'],
   ['Order', 'Throws and speed work first, fast, full rest. Then the heavy lift. Then size work. Prehab and carries last.'],
-  ['The heavy lift (marked)', '4 sets, 2-3 min rest, stop 1-2 reps short, never to failure. 3-5 reps on pull-ups and trap bar, 6-8 on the dumbbell presses.'],
+  ['The heavy lift (marked)', '4 sets, 3 min rest, stop 1-2 reps short, never to failure. 3-5 reps on pull-ups and trap bar, 4-6 on the dumbbell presses.'],
   ['Size work', '2-3 seconds down, a beat in the stretch, squeeze at the top. Stop 1-2 short, LAST set to failure.'],
   ['Wrists and bench', 'No barbell bench on purpose (your wrists). Incline dumbbells build the same chest. Palms in a little, wraps on heavy presses. Sharp pain or swelling: stop that exercise and get it looked at.'],
-  ['Deload', 'When 2+ lifts go backwards two sessions running, or joints ache, take one week at half the sets, same weights, stopping 4+ reps short. If neither happens, deload every 6-8 weeks anyway — the first lands in late January.'],
+  ['Deload', 'When 2+ lifts go backwards two sessions running, or joints ache, take one week at half the sets, same weights, stopping 4+ reps short. If neither happens, deload every 6-8 weeks anyway — the first lands in late January. The app spots both and offers the week on the Plan; Start sets it up (half the sets, last time\'s weights) and the progression ignores those sessions.'],
 ];
 
 /**
@@ -385,7 +400,7 @@ export const RULES: [string, string][] = [
  */
 export const TRAINING: [string, string][] = [
   ['Effort', 'Growth rises the closer a set ends to failure. Sets 0-3 reps from failure do most of the work; sets stopped well short still do something, just less. Going all the way to failure vs stopping 1-2 short gives similar growth, so: stop 1-2 short on most sets, last set of each size exercise to failure, never the heavy lifts.'],
-  ['Reps', 'About 5-30 all build muscle if near failure. 6-12 is the time-efficient middle. Strength needs heavier work too, hence one heavy lift a day at 3-8.'],
+  ['Reps', 'About 5-30 all build muscle if near failure. 6-12 is the time-efficient middle. Strength needs heavier work too, hence one heavy lift a day at 3-6 (≈ 80-90% of your max).'],
   ['Sets per muscle per week', 'Growth keeps rising with more weekly sets, with diminishing returns; 10-20 hard sets is the practical range. Aim for at least 10 hard sets per muscle a week (ACSM 2026). Counting a muscle that only assists as half a set, this plan gives: biceps ~17 · triceps ~14 · side delts ~12 · rear delts ~11 · chest 10 · lats 10 · quads 10 · hamstrings 10 · mid back ~9.5 · abs ~10.5 · glutes 8 · front delts ~7.5 · calves 3. Quads and hamstrings reach 10 in one leg day only with all of items 2-7 and the third Nordic set — cutting items 8-10 when short of time takes quads to 7 and hamstrings to 7. Under 10: glutes, front delts (heavy pressing covers them) and calves. A lagging muscle gets 2-3 more sets, not a new exercise. `npm run build` checks all of this against the training reference.'],
   ['How often', 'For size, total weekly sets matter more than how they\'re split. For strength, practising a lift more often helps. Chest, back and legs get one big session each (the ACSM 2026 default is twice a week): fine for size when the weekly sets are there, a compromise for max strength. Shoulders, arms and side delts get two or three.'],
   ['Rest', '2-3 min on heavy lifts. On isolation, resting longer than ~1 min gives slightly more growth; past ~90s adds nothing measurable. Supersets of unrelated muscles save time with no measurable cost to growth or strength.'],

@@ -20,7 +20,10 @@ import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxi
 import KickboxingDays from '../components/KickboxingDays';
 import WeekPlan from '../components/WeekPlan';
 import HomeClassCard from '../components/HomeClassCard';
-import { currentClass, setClass } from '../data/homeClass';
+import { currentClass, setClass, rateClass, HOME_CLASSES, type ClassRate } from '../data/homeClass';
+import StrengthTargets from '../components/StrengthTargets';
+import BodyScan from '../components/BodyScan';
+import { deloadDay, deloadDue, startDeload, endDeload, skipDeload, deloadSets, DELOAD_DAYS } from '../lib/deload';
 
 /*
  * Gym, condensed (2026-12): four tabs. ★ Plan is the cycle — Push → Pull →
@@ -280,6 +283,30 @@ function CycleCard({ next, focus, finishedToday, onKb }: { next: Next; focus: Se
 }
 
 /** Collapsed by default — the detail behind a rule list, one tap away. */
+/** Deload week: offered when due (deload.ts), then shown for its 7 days. */
+function DeloadCard({ onChange }: { onChange: () => void }) {
+  const day = deloadDay();
+  const due = day ? null : deloadDue();
+  if (!day && !due) return null;
+  if (day) return (
+    <div className="rounded-2xl border border-sky-400/35 bg-sky-500/10 p-4" data-testid="deload-card">
+      <p className="font-black text-sky-100">Deload week — day {day} of {DELOAD_DAYS}</p>
+      <p className="text-[12px] text-sky-100/80 leading-relaxed mt-1">Train your normal sessions with half the sets, last time&apos;s weights, every set 4+ reps short of failure. Start sets it up for you. No home bag class this week. Next week the weights carry on where they were — usually a little stronger.</p>
+      <button onClick={() => { if (window.confirm('End the deload week now?')) { endDeload(); onChange(); } }} className="mt-2 text-[11px] font-bold text-sky-200">End it early</button>
+    </div>
+  );
+  return (
+    <div className="rounded-2xl border border-sky-400/35 bg-sky-500/10 p-4" data-testid="deload-card">
+      <p className="font-black text-sky-100">Deload week due</p>
+      <p className="text-[12px] text-sky-100/80 leading-relaxed mt-1">{due!.why}{due!.lifts.length ? ` (${due!.lifts.join(', ')})` : ''}. One easy week — half the sets, same weights, 4+ reps short — clears the fatigue so the next weeks go up again. Joints aching? Same answer.</p>
+      <div className="flex gap-2 mt-2.5">
+        <button onClick={() => { startDeload(); onChange(); }} className="rounded-xl bg-sky-400 text-black text-xs font-black px-3 py-2" data-testid="deload-start">Start the deload week</button>
+        <button onClick={() => { skipDeload(); onChange(); }} className="rounded-xl border border-sky-300/30 text-sky-200 text-xs font-bold px-3 py-2">Not now (ask in 2 weeks)</button>
+      </div>
+    </div>
+  );
+}
+
 function FoldLines({ title, tag, items, testid = 'training-fold' }: { title: string; tag: string; items: [string, string][]; testid?: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -355,6 +382,7 @@ export default function Programs() {
   });
   const [hidden, setHidden] = useState(false);
   const [saved, setSaved] = useState<SavedWorkout | null>(null);
+  const [rated, setRated] = useState<ClassRate | null>(null);
   const [, tick] = useState(0);
   // Recompute the time-of-day food advice and "next" whenever the app comes back to the foreground.
   useEffect(() => {
@@ -367,7 +395,10 @@ export default function Programs() {
   const start = (sess: SessId) => {
     if (active && !window.confirm(`Discard the ${sessName(active.sess)} workout in progress and start ${sessName(sess)}?`)) return;
     const s = sessionById(sess)!;
-    update({ sess, start: Date.now(), ex: s.exercises.map(e => ({ id: e.id, sets: Array.from({ length: plannedSets(e) }, () => ({ kg: '', reps: '', done: false })) })), ...(sess === 'bag' ? { cls: currentClass() } : {}) });
+    // Deload week: half the sets on gym sessions (ticks like the warm-up stay whole). Extras are skipped in a deload anyway.
+    const deload = !isExtra(sess) && deloadDay() !== null;
+    const n = (e: Ex) => (deload && e.log !== 'tick' ? deloadSets(plannedSets(e)) : plannedSets(e));
+    update({ sess, start: Date.now(), ex: s.exercises.map(e => ({ id: e.id, sets: Array.from({ length: n(e) }, () => ({ kg: '', reps: '', done: false })) })), ...(sess === 'bag' ? { cls: currentClass() } : {}), ...(deload ? { deload: true } : {}) });
     setHidden(false); setSaved(null); setTab('plan'); window.scrollTo(0, 0);
   };
   const discard = () => { if (window.confirm('Discard this workout? Nothing from it will be saved.')) { clearActive(); setActive(null); } };
@@ -384,7 +415,7 @@ export default function Programs() {
     const result = finishWorkout(active, meta, tracked, latestBodyweight() ?? 80);
     // A finished home class brings up the next of the four.
     if (active.sess === 'bag' && result.ex.length) setClass((active.cls ?? currentClass()) + 1);
-    setSaved(result.ex.length ? result : null);
+    setSaved(result.ex.length ? result : null); setRated(null);
     setActive(null); window.scrollTo(0, 0);
   };
   const inWorkout = !!active && !hidden && tab === 'plan';
@@ -444,6 +475,21 @@ export default function Programs() {
                     </div>
                   ))}
                 </div>
+                {saved.sess === 'bag' && saved.cls !== undefined && (
+                  <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="rate-class">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1.5">How was class {saved.cls + 1}? Be honest — technique, not effort</p>
+                    {rated
+                      ? <p className="text-xs text-gray-300">{rated === 'sloppy' ? `Class ${saved.cls + 1} comes up again next time — same combos until they're clean.` : `Next time: class ${(saved.cls + 1) % HOME_CLASSES.length + 1}, ${HOME_CLASSES[(saved.cls + 1) % HOME_CLASSES.length].name}.`}</p>
+                      : <div className="grid grid-cols-3 gap-1.5">
+                          {([['sharp', 'Sharp', 'Combos clean, faults fixed'], ['ok', 'OK', 'Mostly there'], ['sloppy', 'Sloppy', 'Repeat this class']] as const).map(([k, l, d]) => (
+                            <button key={k} onClick={() => { rateClass(saved.d, saved.cls!, k); setRated(k); }} data-rate={k}
+                              className={`rounded-lg px-2 py-1.5 text-left border ${k === 'sloppy' ? 'border-amber-400/30 bg-amber-500/10' : 'border-emerald-400/30 bg-emerald-500/10'}`}>
+                              <span className="block text-xs font-bold text-gray-100">{l}</span><span className="block text-[10px] text-gray-400">{d}</span>
+                            </button>
+                          ))}
+                        </div>}
+                  </div>
+                )}
                 {saved.prs.map(p => <p key={p} className="text-xs text-amber-200 mt-1 flex items-center gap-1.5"><Trophy size={12} /> New best — {p}</p>)}
                 {!isExtra(saved.sess) && <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
                   <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {sessName(saved.sess)} — lift this</p>
@@ -463,6 +509,7 @@ export default function Programs() {
                 <button onClick={() => setSaved(null)} className="mt-2 text-xs font-bold text-emerald-200">OK</button>
               </div>
             )}
+            <DeloadCard onChange={() => tick(x => x + 1)} />
             <EatToday setTab={setTab} />
             <div className="bg-[#111] border border-white/10 rounded-2xl p-4" data-testid="the-game">
               <p className="font-black text-white">The whole game</p>
@@ -492,7 +539,7 @@ export default function Programs() {
                 range, still 1-2 reps short of failure — then add the smallest jump (2.5kg on dumbbells, 2.5-5kg on a stack or bar) and start again at the bottom. Until then, add one rep to your lowest set each time. If that jump is big for the weight, the app first asks for a rep or two past the top, so you land in the range instead of under it.
               </p>
               <div className="mt-2.5 rounded-lg bg-black/25 divide-y divide-white/5">
-                <p className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-gray-500">Example — your incline, 6-8 reps</p>
+                <p className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-gray-500">Example — your incline, 4-6 reps</p>
                 {PROGRESSION_EXAMPLE.map(([w, sets, verdict]) => (
                   <div key={w} className="px-3 py-1.5 grid grid-cols-[3.2rem_1fr] gap-2 text-[12px]">
                     <span className="text-gray-500 font-semibold">{w}</span>
@@ -500,7 +547,7 @@ export default function Programs() {
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Heavy lifts work the same way with 3-5. After a jump you may land under the range — keep the weight and add a rep each time; it only drops 10% if a session adds no reps. You never have to work this out — the grey numbers in a workout already do it. Throws, sprints and jumps don't use this: keep the implement the same and chase speed.</p>
+              <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Pull-ups and the trap bar work the same way at 3-5. After a jump you may land under the range — keep the weight and add a rep each time; it only drops 10% if a session adds no reps. You never have to work this out — the grey numbers in a workout already do it. Throws, sprints and jumps don't use this: keep the implement the same and chase speed.</p>
             </div>
             <Lines title="How to run it" items={RULES} />
             <FoldLines testid="food-fold" title="Adjusting food" tag="Recomp: flat to −0.25kg a week — when to add or take off 150 kcal" items={ADJUSTING_FOOD} />
@@ -519,6 +566,7 @@ export default function Programs() {
               'Weigh in every morning and log your waist weekly. Weight flat to −0.25kg a week, waist down, lifts holding = the recomp is working.',
             ]} />
             <LiftTracker />
+            <StrengthTargets />
             <BulkCheck />
             <Lines title="The recomp, short" items={[
               ['What it is', 'Recomp: gain muscle while losing fat (slow). Both happen, each slower than doing one at a time.'],
@@ -537,7 +585,7 @@ export default function Programs() {
           </div>
         )}
         {tab === 'history' && <div className="fade-up"><WorkoutHistory /></div>}
-        {tab === 'physique' && <div className="fade-up"><Physique embedded /></div>}
+        {tab === 'physique' && <div className="fade-up"><BodyScan /><Physique embedded /></div>}
 
         {/* ===== FOOD ===== */}
         {tab === 'meals' && <div className="fade-up"><BulkMealPlan /></div>}

@@ -20,7 +20,8 @@ const GOALS: Goal[] = [
     { to: '/programs?tab=meals', label: 'Gym → Food → Meal plan', why: '3,100 kcal recomp: recipes and shopping list' },
     { to: '/programs?tab=ai', label: 'Gym → Food → Calories (AI)', why: 'Your calorie number' },
     { to: '/programs?tab=food', label: 'Gym → Food → Fuel log', why: 'Hit the protein number' },
-    { to: '/programs?tab=physique', label: 'Gym → Track → Physique', why: 'Measurements and progress photos' },
+    { to: '/programs?tab=physique', label: 'Gym → Track → Physique', why: 'Body scans (Boditrax) toward the abs range, measurements and progress photos' },
+    { to: '/programs?tab=bulk', label: 'Gym → Track → Lifts & weight', why: 'Strength targets — how far each main lift is from its 2-3 year goal' },
   ] },
   { id: 'speed', label: 'Faster & explosive', dests: [
     { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Legs', why: 'Jumps, sprints, trap bar' },
