@@ -1,18 +1,18 @@
 /*
- * The gym follows the owner's own 8-day split (he gave it on 2026-12-20): Push → Pull → Legs → Shoulders & Arms →
+ * The gym follows the owner's own 8-day split (he gave it on 2026-12-20): Push → Pull → Shoulders & Arms → Legs →
  * rest → Push → Pull → Shoulders & Arms, then round again — legs once every 8 days, every upper session twice.
  * Where you are in it comes from what you logged (gymforge_lifts / gymforge_workouts) since PLAN_START, matched in
  * order against SPLIT, so a missed day just waits: nothing is skipped. The rest slot is skipped if you already
  * rested the day before. Legs never goes on or the day before a kickboxing day, nor within LEGS_GAP days of the
  * last Legs: then the next session in the split goes first and Legs is "owed" — it comes on the first day it fits.
- * The split has Pull → Shoulders and Shoulders → Push back to back by design (his choice); the plan check reports
+ * The split has Pull → Shoulders (twice) and Shoulders → Push back to back by design (his choice); the plan check reports
  * those overlaps. The home extras are not in the split and never move it on.
  */
 
 import { SESSIONS } from '../data/gymPlan';
 
 export type Sess = 'push' | 'pull' | 'legs' | 'shoulders';
-export const CYCLE: Sess[] = ['push', 'pull', 'legs', 'shoulders'];
+export const CYCLE: Sess[] = ['push', 'pull', 'shoulders', 'legs'];
 export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulders: 'Shoulders & Arms' };
 /** Names of the home extras and of sessions from earlier plans, for workout history. */
 const OLD_NAME: Record<string, string> = { upper: 'Upper', lower: 'Lower', ankle: 'Ankle routine', bag: 'Home bag session' };
@@ -39,7 +39,7 @@ export const LIFT_SESSION: Record<string, Sess> = {
 
 /** The split, one slot per day. */
 export type Slot = Sess | 'rest';
-export const SPLIT: Slot[] = ['push', 'pull', 'legs', 'shoulders', 'rest', 'push', 'pull', 'shoulders'];
+export const SPLIT: Slot[] = ['push', 'pull', 'shoulders', 'legs', 'rest', 'push', 'pull', 'shoulders'];
 const TRAIN_SLOTS = SPLIT.filter(x => x !== 'rest').length;
 
 /** Kickboxing days (getDay numbers), set by the owner — group plus 1-to-1. Default: Tuesday. Empty = on a break. Synced. */

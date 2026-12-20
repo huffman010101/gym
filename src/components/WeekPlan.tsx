@@ -48,7 +48,7 @@ export function weekPlanText(now = new Date()): string {
   const lw = lastWeek(now);
   const lines = [`GYM PLAN: week of ${fmtDay(mon)} (from GymForge, built from your last sessions)`,
     `Last week: ${lw.gym} of ~6 gym sessions${lw.extra ? `, ${lw.extra} home` : ''}${lw.prs.length ? `, ${lw.prs.length} new best${lw.prs.length > 1 ? 's' : ''}` : ''}.`,
-    'Split: Push > Pull > Legs > Shoulders & Arms > rest > Push > Pull > Shoulders & Arms > repeat.', ''];
+    'Split: Push > Pull > Shoulders & Arms > Legs > rest > Push > Pull > Shoulders & Arms > repeat.', ''];
   for (const s of [...SESSIONS, ...EXTRAS]) {
     lines.push(s.name.toUpperCase());
     s.exercises.forEach((e, i) => {

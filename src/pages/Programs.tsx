@@ -231,7 +231,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
         <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your split</p>
         <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this round</p>
       </div>
-      <ol className="grid grid-cols-4 gap-1.5 mt-3" aria-label="Push, Pull, Legs, Shoulders and Arms, rest, Push, Pull, Shoulders and Arms, then repeat">
+      <ol className="grid grid-cols-4 gap-1.5 mt-3" aria-label="Push, Pull, Shoulders and Arms, Legs, rest, Push, Pull, Shoulders and Arms, then repeat">
         {SPLIT.map((c, i) => {
           const done = next.doneSlots.includes(i);
           const on = i === onSlot;
@@ -428,8 +428,8 @@ export default function Programs() {
       {bat && <SkinBackdrop kind="bat" />}
       <div className={`max-w-2xl mx-auto px-5 ${bat ? '' : 'pt-6'}`}>
         {bat
-          ? <BatHero title="GYM" subtitle="Push · Pull · Legs · Shoulders · rest · Push · Pull · Shoulders." />
-          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push · Pull · Legs · Shoulders · rest · Push · Pull · Shoulders" />}
+          ? <BatHero title="GYM" subtitle="Push · Pull · Shoulders · Legs · rest · Push · Pull · Shoulders." />
+          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push · Pull · Shoulders · Legs · rest · Push · Pull · Shoulders" />}
 
         <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />
         {group.subs.length > 1 && (
