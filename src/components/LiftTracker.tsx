@@ -6,8 +6,8 @@ import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus, ArrowUp, ArrowDow
 /*
  * Gym → Track: log every working set of each main lift (weight × reps per
  * set) and get a plain verdict for next session — add weight, same weight and
- * beat a rep, or drop it. Double progression: set 1 hits the top of the rep
- * range and every set stays in the range → add the smallest jump. Flags a lift
+ * beat a rep, or drop it. Double progression: EVERY set hits the top of the rep
+ * range → add the smallest jump; otherwise +1 rep on the lowest set. Flags a lift
  * as stalled when its estimated 1RM has not beaten its previous best in 3
  * sessions across 2+ weeks. Stored in gymforge_lifts, so it syncs.
  *
@@ -75,11 +75,13 @@ const setsOf = (e: Entry): Set[] => (e.sets && e.sets.length ? e.sets : [{ kg: e
 export const oldRange = (l: Lift, e: Entry) =>
   !!l.since && (e.d < l.since || (e.d === l.since && e.reps > l.hi + 2));
 
-export type Advice = { kg: number; reps: number; dir: 'up' | 'same' | 'down'; msg: string };
+/** perSet: the reps to aim for on each set at the same weight (last time's reps with the lowest set +1). */
+export type Advice = { kg: number; reps: number; dir: 'up' | 'same' | 'down'; msg: string; perSet?: number[] };
 
 /**
  * What to do next session, from the last session's working sets (the sets at its heaviest weight).
- * hist must be sorted newest first.
+ * hist must be sorted newest first. The rule (owner, 2026-12-20; docs/training-reference.md §7): add weight only
+ * when EVERY set hits the top of the range; otherwise keep the weight and add one rep to the lowest set.
  */
 export function advise(l: Lift, hist: Entry[], bw: number): Advice | null {
   const last = hist[0];
@@ -92,51 +94,58 @@ export function advise(l: Lift, hist: Entry[], bw: number): Advice | null {
   const weakest = work.findIndex(s => s.reps === minR) + 1;
   const n = work.length;
   const w = `${fmt(W)}kg`;
+  // Every planned set was logged (old single-best-set entries can't show the others, so they pass on the one set).
+  const fullLog = !!last.sets?.length;
+  const planned = l.sets ?? n;
+  const allSets = !fullLog || n >= planned;
+  // Next time at the same weight: last time's reps, the lowest set +1 (missing sets copy the last one).
+  const perSet = (aim: number) => Array.from({ length: Math.max(n, planned) }, (_, i) => (i === weakest - 1 ? aim : work[Math.min(i, n - 1)].reps));
 
-  if (first >= l.hi && minR >= l.lo) {
-    // Well above the top (an old, higher-rep set) → the weight its estimated max supports for the top of the
-    // range, rounded down and given for the BOTTOM of the range so it ends with reps in reserve. Never below +1 step.
-    const conv = Math.floor((e1rm(l, { kg: W, reps: first }, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0)) / l.step) * l.step;
+  if (minR >= l.hi && allSets) {
+    // Every set at the top (or an old, higher-rep entry) → the weight the weakest set's estimated max supports for the
+    // top of the range, rounded down and given for the BOTTOM of the range so it ends with reps in reserve. Never below +1 step.
+    const weak = { kg: W, reps: minR };
+    const conv = Math.floor((e1rm(l, weak, bw) / (1 + l.hi / 30) - (l.bw ? bw : 0)) / l.step) * l.step;
     const kg = Math.max(W + l.step, conv);
     // Does the next weight fit? On light dumbbells and stacks one step can be 15-25%, which would land far under the
-    // range and need dropping again. If today's set-1 strength would not give the bottom of the range at the new
-    // weight, keep the weight and push reps past the top until it does ("rep out, then jump").
+    // range and need dropping again. If the weakest set would not give the bottom of the range at the new weight,
+    // keep the weight and push the lowest set past the top until it does ("rep out, then jump").
     const adj = l.bw ? bw : 0;
-    // Conservative on purpose (logged reps, no reserve added): a simulation of every exercise showed that assuming
-    // a spare rep made jumps fire early, land under the range and bounce back down.
-    const predicted = 30 * (e1rm(l, { kg: W, reps: first }, bw) / (kg + adj) - 1);
+    // Conservative on purpose (logged reps, no reserve added): assuming a spare rep made jumps fire early, land under
+    // the range and bounce back down.
+    const predicted = 30 * (e1rm(l, weak, bw) / (kg + adj) - 1);
     if (!oldRange(l, last) && predicted < l.lo) {
       const need = Math.ceil(30 * (((kg + adj) * (1 + l.lo / 30)) / (W + adj) - 1));
-      const next = first + 1;
-      return { kg: W, reps: next, dir: 'same', msg: `The next weight (${fmt(kg)}kg) is a big jump from ${w}, so not yet: keep ${w} and push set 1 past the range — aim for ${next}. Once set 1 reaches ${need}, the jump will land you in the ${l.lo}-${l.hi} range.` };
+      const next = minR + 1;
+      return { kg: W, reps: next, dir: 'same', perSet: perSet(next), msg: `Every set hit ${l.hi}+, but the next weight (${fmt(kg)}kg) is a big jump from ${w}, so not yet: keep ${w} and push the lowest set past the range — aim for ${next}. Once every set reaches ${need}, the jump will land you in the ${l.lo}-${l.hi} range.` };
     }
     const msg = oldRange(l, last)
       ? `New ${l.lo}-${l.hi} rep range. Start at ${fmt(kg)}kg for ${l.lo}+ reps a set and build to ${l.hi}.`
-      : `Add weight. ${n > 1 ? `Set 1 hit ${first} and every set stayed at ${l.lo}+` : `You hit ${first}`} — go ${fmt(kg)}kg next session and aim for ${l.lo}+ reps.`;
+      : `Add weight. ${n > 1 ? `Every set hit ${l.hi}+` : `You hit ${first}`} — go ${fmt(kg)}kg next session and aim for ${l.lo}+ reps a set.`;
     return { kg, reps: l.lo, dir: 'up', msg };
   }
-  if (first >= l.hi) {
-    return { kg: W, reps: l.hi, dir: 'same', msg: `Nearly. Set 1 hit ${first}, but set ${weakest} dropped to ${minR}. Stay at ${w}, rest a minute longer between sets, and get every set to ${l.lo}+ before adding weight.` };
+  if (minR >= l.hi) {
+    return { kg: W, reps: l.hi, dir: 'same', perSet: perSet(l.hi), msg: `Every set you did hit ${l.hi}+, but that was ${n} of ${planned}. Stay at ${w} and do all ${planned} sets at ${l.hi}+ before adding weight.` };
   }
+  const aim = minR + 1;
   if (first < l.lo) {
     // Under the range. A weight jump often lands here (2.5kg can be 15-20% on a light dumbbell), so the rule is:
     // keep the weight and add a rep each session. Drop 10% only when a SECOND under-range session at this weight
-    // added no rep — otherwise the app would add weight and then immediately take it away again.
+    // added no rep anywhere (total reps at the weight) — otherwise the app would add weight and then take it away again.
     const prev = hist[1];
     const prevSame = prev ? setsOf(prev).filter(s => s.kg === W) : [];
-    const prevFirst = prevSame.length ? prevSame[0].reps : undefined;
-    if (prevFirst !== undefined && prevFirst < l.lo && first <= prevFirst) {
+    const sumOf = (xs: Set[]) => xs.slice(0, n).reduce((a, x) => a + x.reps, 0);
+    if (prevSame.length && prevSame[0].reps < l.lo && sumOf(work) <= sumOf(prevSame)) {
       const kg = Math.max(0, Math.floor((W * 0.9) / l.step) * l.step);
       return { kg, reps: l.lo, dir: 'down', msg: `Two sessions under ${l.lo} reps at ${w} with no rep added. Drop to ${fmt(kg)}kg and build back up — and check sleep and food first, they are usually why.` };
     }
-    const aim = Math.min(first + 1, l.lo);
     const justUp = !!prev && Math.max(...setsOf(prev).map(s => s.kg)) < W;
     const msg = justUp
-      ? `New weight — build into it. Same ${w}, aim for ${aim} on set 1 and add a rep each session until every set reaches ${l.lo}+. It only drops if a session adds no reps.`
-      : `Under ${l.lo} at ${w} — same weight, aim for ${aim} on set 1. If next time adds no rep, the app drops it 10%.`;
-    return { kg: W, reps: aim, dir: 'same', msg };
+      ? `New weight — build into it. Same ${w}, one more rep on your lowest set (set ${weakest}: aim for ${aim}), and keep adding until every set reaches ${l.hi}. It only drops if a session adds no reps.`
+      : `Under ${l.lo} at ${w} — same weight, one more rep on your lowest set (set ${weakest}: aim for ${aim}). If next time adds no rep, the app drops it 10%.`;
+    return { kg: W, reps: aim, dir: 'same', perSet: perSet(aim), msg };
   }
-  // In range → same weight, beat it.
+  // In range → same weight, one more rep on the lowest set.
   const prev = hist.slice(1).find(e => setsOf(e).some(s => s.kg === W));
   let vs = '';
   if (prev) {
@@ -144,8 +153,7 @@ export function advise(l: Lift, hist: Entry[], bw: number): Advice | null {
     const d = work.reduce((a, s) => a + s.reps, 0) - tot(prev);
     vs = d > 0 ? ` That was +${d} rep${d > 1 ? 's' : ''} on last time at this weight — it is working.` : d < 0 ? ` ${-d} rep${d < -1 ? 's' : ''} down on last time at this weight — sleep, food, or rest longer between sets.` : ' Same reps as last time — beat it by one.';
   }
-  const next = Math.min(first + 1, l.hi);
-  return { kg: W, reps: next, dir: 'same', msg: `Same ${w}, one more rep: aim for ${next} on set 1.${vs} Once set 1 hits ${l.hi} with every set at ${l.lo}+, you add weight.` };
+  return { kg: W, reps: aim, dir: 'same', perSet: perSet(aim), msg: `Same ${w}, one more rep on your lowest set (set ${weakest}: aim for ${aim}).${vs} Weight goes up once every set hits ${l.hi}.` };
 }
 
 /** Stalled = 3+ sessions over 14+ days without beating the previous best e1RM. */
@@ -209,7 +217,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
           <span className="block text-[13px] font-semibold text-gray-100 truncate">{l.name}{heavy(l) && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/80">heavy</span>}</span>
           <span className="block text-[11px] text-gray-500">
             {last ? <>Last {setsOf(last).map(s => `${fmt(s.kg)}×${s.reps}`).join(', ')}{newBest && <span className="text-emerald-300 font-semibold"> · ★ new best</span>}</> : <>{l.lo}-{l.hi} reps · not logged yet</>}
-            {a && <> · <span className={dirText(a.dir)}>Next {fmt(a.kg)} × {a.reps}{arrow(a.dir)}</span></>}
+            {a && <> · <span className={dirText(a.dir)}>Next {fmt(a.kg)} × {a.perSet ? a.perSet.join('/') : a.reps}{arrow(a.dir)}</span></>}
           </span>
         </span>
         {status === 'stalled' && <AlertTriangle size={14} className="text-amber-300 flex-shrink-0" aria-label="Stalled" />}
@@ -242,7 +250,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
                 <input inputMode="decimal" value={r.kg} onChange={e => setRow(i, 'kg', e.target.value)}
                   placeholder={i > 0 && rows[0].kg ? rows[0].kg : a ? `${fmt(a.kg)} kg` : 'kg'} className={input} aria-label={`${l.name} set ${i + 1} weight`} />
                 <input inputMode="numeric" value={r.reps} onChange={e => setRow(i, 'reps', e.target.value)} onKeyDown={e => e.key === 'Enter' && i === rows.length - 1 && submit()}
-                  placeholder={a ? `${a.reps} reps` : 'reps'} className={input} aria-label={`${l.name} set ${i + 1} reps`} />
+                  placeholder={a ? `${a.perSet?.[i] ?? a.reps} reps` : 'reps'} className={input} aria-label={`${l.name} set ${i + 1} reps`} />
               </div>
             ))}
             <div className="flex gap-2">
@@ -317,7 +325,7 @@ export default function LiftTracker() {
             return (
               <p key={l.id} className="text-xs text-gray-300 flex justify-between gap-3 py-0.5">
                 <span>{l.name}</span>
-                <span className={a ? dirText(a.dir) : 'text-gray-500'}>{a ? `${fmt(a.kg)} × ${a.reps}${arrow(a.dir)}` : `log it · ${l.lo}-${l.hi} reps`}</span>
+                <span className={a ? dirText(a.dir) : 'text-gray-500'}>{a ? `${fmt(a.kg)} × ${a.perSet ? a.perSet.join('/') : a.reps}${arrow(a.dir)}` : `log it · ${l.lo}-${l.hi} reps`}</span>
               </p>
             );
           })}
@@ -326,7 +334,7 @@ export default function LiftTracker() {
       <div className="space-y-1.5">
         {LIFTS.map(l => <Row key={l.id} l={l} hist={log[l.id] ?? []} bw={bw} onAdd={e => add(l.id, e)} onDel={i => del(l.id, i)} />)}
       </div>
-      <p className="text-[11px] text-gray-600">How it decides: set 1 hits the top of the range and every set stays in it → add weight. Otherwise same weight, one more rep. Two sessions under the range at the same weight → drop 10%. A lift needs 4 logged sessions before it can show as moving or stalled. The estimated max uses the Epley formula and includes your bodyweight on dips and pull-ups. Sets from before a rep-range change stay in the history but are not compared.</p>
+      <p className="text-[11px] text-gray-600">How it decides: every set hits the top of the range (stopping 1-2 reps short) → add weight. Otherwise same weight, one more rep on your lowest set. Two sessions under the range at the same weight with no rep added → drop 10%. A lift needs 4 logged sessions before it can show as moving or stalled. The estimated max uses the Epley formula and includes your bodyweight on dips and pull-ups. Sets from before a rep-range change stay in the history but are not compared.</p>
     </div>
   );
 }

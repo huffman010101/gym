@@ -23,7 +23,7 @@ export const STRIKE_POWER_LEAKS: [string, string][] = [
   ['4. Feet in the wrong place', 'Too narrow (no base), too square (no rotation), or on your heels (no push). Fix: stance shoulder-width plus a bit, weight on the balls of both feet, knees soft.'],
   ['5. Falling into the shot', 'Head past the lead knee, weight thrown forward. Feels hard, lands soft, and you get countered. Fix: rotate around your spine like a door on a hinge.'],
   ['6. Leaking through the wrist', 'A wrist that bends at impact absorbs the force (and hurts). Fix: the wrist section below, and land with the top two knuckles.'],
-  ['7. Too light to hit hard', 'Effective mass — how much of your body is behind the shot — is a big part of impact. The lean bulk and the heavy lifts are making you harder to move and heavier behind every strike.'],
+  ['7. Too light to hit hard', 'Effective mass — how much of your body is behind the shot — is a big part of impact. The heavy lifts and the muscle you are adding put more of you behind every strike.'],
 ];
 
 export const STRIKE_GUARD: [string, string][] = [

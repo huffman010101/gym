@@ -56,6 +56,13 @@ export function kickboxingDays(): number[] {
 }
 export const setKickboxingDays = (days: number[]) => { try { localStorage.setItem('gymforge_kickboxing_days', JSON.stringify([...new Set(days)].sort())); } catch { /* quota */ } };
 export const isKickboxingDay = (d = new Date()) => kickboxingDays().includes(d.getDay());
+/** Per kickboxing day: a technique class or sparring (gymforge_kickboxing_types, synced; unset = technique). */
+export type KbType = 'technique' | 'sparring';
+export function kickboxingTypes(): Partial<Record<number, KbType>> {
+  try { const v = JSON.parse(localStorage.getItem('gymforge_kickboxing_types') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+export const kickboxingType = (dow: number): KbType => kickboxingTypes()[dow] === 'sparring' ? 'sparring' : 'technique';
+export const setKickboxingType = (dow: number, t: KbType) => { try { localStorage.setItem('gymforge_kickboxing_types', JSON.stringify({ ...kickboxingTypes(), [dow]: t })); } catch { /* quota */ } };
 
 export const localDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

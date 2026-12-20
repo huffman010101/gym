@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/inject-sw-precache.mjs",
+    "check:plan": "node scripts/check-plan.mjs",
+    "build": "tsc && node scripts/check-plan.mjs && vite build && node scripts/inject-sw-precache.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

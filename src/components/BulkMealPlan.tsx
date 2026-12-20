@@ -3,7 +3,7 @@ import { ChevronDown, Clock } from 'lucide-react';
 import { withMeasure } from '../lib/measures';
 import { TARGETS, BREAKFAST, LUNCH, DINNER, SNACKS, SHAKES, WEEK, SPORT_EXTRA, PREP, COOKED, STORAGE, SHOPPING, type PlanItem } from '../data/bulkPlan';
 
-/* Gym → Food → Meal plan: the 3,400 kcal plan, one section at a time. */
+/* Gym → Food → Meal plan: the 3,100 kcal recomp plan, one section at a time. */
 
 const SECTIONS = [
   { id: 'week', label: 'The week' },
@@ -66,7 +66,7 @@ export default function BulkMealPlan() {
   return (
     <div className="space-y-3" data-testid="bulk-meal-plan">
       <div className="bg-[#111] border border-orange-500/30 rounded-2xl p-4">
-        <p className="font-black text-orange-300">3,400 kcal lean bulk</p>
+        <p className="font-black text-orange-300">3,100 kcal recomp</p>
         <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
           {TARGETS.map(([k, v]) => <p key={k} className="text-xs text-gray-400"><span className="text-gray-200 font-semibold">{k}</span> {v}</p>)}
         </div>
@@ -103,7 +103,7 @@ export default function BulkMealPlan() {
                 })}
               </tbody>
             </table>
-            <p className="text-[11px] text-gray-500 px-3 py-2 border-t border-white/5">Every day hits 3,300–3,500 kcal, 170–190g protein, 70–90g fat and 30g+ fibre. Tap a day for its meals.</p>
+            <p className="text-[11px] text-gray-500 px-3 py-2 border-t border-white/5">Every day hits 3,000–3,200 kcal, 180–200g protein and 70–90g fat. Tap a day for its meals.</p>
           </div>
           <p className="text-xs text-orange-200 bg-orange-500/10 rounded-xl px-3 py-2">{SPORT_EXTRA}</p>
           {WEEK.filter(d => d.day === openDay).map(d => (

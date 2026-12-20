@@ -16,7 +16,7 @@ import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
 import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
-import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, DOW_NAMES } from '../lib/cycle';
+import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 
 /*
@@ -138,6 +138,7 @@ function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
         <p className="text-sm font-black text-orange-200 tabular-nums">{t.kcal.toLocaleString()} kcal · {t.protein}g protein</p>
       </div>
       {t.notes.length > 0 && <p className="text-[11px] text-gray-500 text-right mt-0.5">{t.notes.join(' · ')}</p>}
+      <p className="text-[11px] text-gray-500 mt-1">Recomp: estimated ~250-350 under maintenance. Maintenance is an estimate; the 14-day weight trend decides (Track → Recomp check).</p>
       {eaten ? (
         <div className="mt-2.5 space-y-1.5">
           <div className="flex justify-between text-[11px] text-gray-400"><span>{eaten.kcal.toLocaleString()} / {t.kcal.toLocaleString()} kcal</span><span>{eaten.protein} / {t.protein}g protein</span></div>
@@ -358,7 +359,7 @@ export default function Programs() {
                 Whenever you train, do the next one — a missed day comes back, nothing is skipped. Legs once a week, never on or the
                 day before kickboxing. Shoulders &amp; Arms never the day after Push or Pull (shared shoulders, triceps, biceps): when a
                 missed day would do that, the app picks the next one that fits. Usual week: Mon Push · Tue Pull · Wed Legs ·
-                Thu Shoulders &amp; Arms · Fri catch-up or rest · Sat the home bag session + ankle routine (both below, optional) · Sun rest · kickboxing {kickboxingDays().length ? kickboxingDays().map(d => DOW_NAMES[d]).join(' + ') : 'on a break'}.
+                Thu Shoulders &amp; Arms · Fri catch-up or rest · Sat the home bag session (below, optional, max 2 a week) · Sun rest · kickboxing {kickboxingDays().length ? kickboxingDays().map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : 'on a break'}.
               </p>
               <div className="mt-2.5"><KickboxingDays onChange={() => tick(x => x + 1)} /></div>
               <p className="text-[13px] text-orange-100 mt-2.5 bg-black/25 rounded-lg px-3 py-2" data-testid="next-up">
@@ -377,8 +378,8 @@ export default function Programs() {
             <div className="bg-[#111] border border-white/8 rounded-2xl p-4" data-testid="progression">
               <h3 className="font-bold text-orange-300">How your weights go up</h3>
               <p className="text-[13px] text-gray-400 leading-relaxed mt-1">
-                Every exercise has a rep range. Keep the weight until your <span className="text-gray-100 font-semibold">first set hits the top</span> of the
-                range with no set below the bottom — then add the smallest jump (2.5kg on dumbbells, 2.5-5kg on a stack or bar) and start again at the bottom. If that jump is big for the weight, the app first asks for a rep or two past the top, so you land in the range instead of under it.
+                Every exercise has a rep range. Keep the weight until <span className="text-gray-100 font-semibold">every set hits the top</span> of the
+                range, still 1-2 reps short of failure — then add the smallest jump (2.5kg on dumbbells, 2.5-5kg on a stack or bar) and start again at the bottom. Until then, add one rep to your lowest set each time. If that jump is big for the weight, the app first asks for a rep or two past the top, so you land in the range instead of under it.
               </p>
               <div className="mt-2.5 rounded-lg bg-black/25 divide-y divide-white/5">
                 <p className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-gray-500">Example — your incline, 6-8 reps</p>
@@ -392,7 +393,7 @@ export default function Programs() {
               <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Heavy lifts work the same way with 3-5. After a jump you may land under the range — keep the weight and add a rep each time; it only drops 10% if a session adds no reps. You never have to work this out — the grey numbers in a workout already do it. Throws, sprints and jumps don't use this: keep the implement the same and chase speed.</p>
             </div>
             <Lines title="How to run it" items={RULES} />
-            <FoldLines testid="food-fold" title="Adjusting food" tag="+0.5-1kg a month: when to add or take off 150 kcal" items={ADJUSTING_FOOD} />
+            <FoldLines testid="food-fold" title="Adjusting food" tag="Recomp: flat to −0.25kg a week — when to add or take off 150 kcal" items={ADJUSTING_FOOD} />
             <FoldLines title="How to train for muscle — the evidence" tag="Effort, reps, sets a week, how often, rest, supersets, the stretch, fight transfer" items={TRAINING} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Kickboxing is your conditioning — set your class days in the cycle card. Technique for every punch and kick: Combat → Striking.
@@ -405,22 +406,23 @@ export default function Programs() {
           <div className="fade-up space-y-3">
             <OneThing points={[
               'Log every working set — the tracker tells you next session\'s weight and keeps the cycle in order.',
-              'Weigh in 3-4 mornings a week. Not gaining = not growing: eat more before changing anything else.',
+              'Weigh in every morning and log your waist weekly. Weight flat to −0.25kg a week, waist down, lifts holding = the recomp is working.',
             ]} />
             <LiftTracker />
             <BulkCheck />
-            <Lines title="The bulk, short" items={[
+            <Lines title="The recomp, short" items={[
+              ['What it is', 'Recomp: gain muscle while losing fat (slow). Both happen, each slower than doing one at a time.'],
               ['Target', 'The Hemsworth build: about 92-98kg lean, 84-88cm waist, 41-43cm arms at 6ft 4. Years, not months — tall frames take longer to fill.'],
-              ['Rate', 'Gain 0.5-1kg a month (about 0.12-0.25kg a week), judged on the weekly average. Gaining weight and losing fat at once only happens slowly — so bulk slowly, keep the waist steady, and cut later. Faster gain is mostly fat, and it shows on your face first.'],
-              ['Eat for the day', 'The Eat-today card on the Plan gives the number: 3,400 kcal and 180g protein, +500 on kickboxing day, nudged ±150 by your weigh-ins. Food → Meal plan has the week.'],
-              ['Stuck lifts', 'Almost always food first, then sleep, then effort. The tracker flags any lift that stops moving.'],
+              ['Rate', 'Weekly average weight flat to −0.25kg a week, waist going down, lifts holding or rising. Faster loss than 0.35kg a week costs muscle — the app adds 150 kcal.'],
+              ['Eat for the day', 'The Eat-today card on the Plan gives the number: 3,100 kcal and 180-200g protein (4 meals of 40-50g), +300 on a kickboxing or home bag day, moved by 150 at a time by your check-ins (never below 2,800). Food → Meal plan has the week.'],
+              ['Daily', '8-10k steps, 7-9 hours of sleep, creatine 3-5g a day.'],
+              ['Stuck lifts', 'Food first, then sleep, then effort. Lifts going backwards 2 weeks running → the +150 button above.'],
               ['Rock hard when you tense', 'Muscle size + being lean (12-14%) + practising the squeeze: squeeze at the top of size reps and flex the muscle 10-20s after the set.'],
-              ['Visible abs while you grow', 'Abs show at about 10-12% body fat, and a bulk adds a little fat, so you cannot have the fastest growth and sharp abs at once. Gain slowly (0.5-1kg a month), train abs twice a week (cable crunch on Push, leg raises on Shoulders & Arms) so they show through sooner, and check your waist at the navel every 2 weeks in Physique: up 2-3cm → 4-6 week mini-cut, then carry on.'],
-              ['Keep your jawline', 'If it softens, do a 4-6 week mini-cut 400-500 kcal under maintenance with the same lifting, then bulk again.'],
+              ['Abs — the honest bit', 'Abs show at about 10-12% body fat. A recomp is slower than a dedicated cut for abs. If abs are not showing after 16 weeks and lifts are fine, switch to an 8-week cut.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Hard sets per muscle per week (a helper muscle counts half): triceps 14, biceps 17, side delts 12, rear delts 11, chest 10,
-              back 10, hamstrings 9, quads 8, abs 6, glutes 6, calves 3; traps from shrugs, carries and the trap bar. Doing 2 sets of everything halves all of it.
+              Hard sets per muscle per week (a helper muscle counts half): biceps 17, triceps 14, side delts 12, rear delts 11, chest 10,
+              lats 10, quads 10, hamstrings 10, mid back 9.5, glutes 8, front delts 7.5, abs 7.5, calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}

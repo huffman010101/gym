@@ -159,7 +159,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
     const p = prev[i] ?? prev[prev.length - 1];
     return {
       kg: target?.kg !== undefined ? fmt(target.kg) : fmt(p?.kg),
-      reps: target?.reps !== undefined ? String(target.reps) : p?.reps !== undefined ? fmt(p.reps) : lowerReps(e),
+      reps: target?.perSet?.[i] !== undefined ? String(target.perSet[i]) : target?.reps !== undefined ? String(target.reps) : p?.reps !== undefined ? fmt(p.reps) : lowerReps(e),
     };
   };
 
@@ -268,7 +268,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
               </div>
               <p className="text-[11px] text-gray-500 mt-0.5">
                 {e.sets}{ss && !e.rest ? ` · then straight to ${ss.partner.name}` : e.rest ? ` · rest ${mmss(e.rest)}${ss ? `, then ${ss.partner.name}` : ''}` : ''}
-                {target && e.progression === 'double' && target.kg !== undefined && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.reps}{unitOf(e)}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
+                {target && e.progression === 'double' && target.kg !== undefined && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.perSet ? target.perSet.join('/') : target.reps}{unitOf(e)}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
                 {target && target.kg === undefined && target.reps !== undefined && <> · <span className={target.dir === 'variant' ? 'text-emerald-300 font-semibold' : 'text-orange-200'}>target {target.reps}{tUnit}{target.dir === 'variant' ? ' — harder variant' : ''}</span></>}
 
               </p>

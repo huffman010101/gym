@@ -38,6 +38,8 @@ export interface Ex {
   feeder?: boolean; emptyBar?: boolean;
   /** Timed rounds (bag work): seconds of work. Tapping a set starts a round timer; it ticks itself and starts the rest. */
   round?: number;
+  /** Reps in reserve where the mode tag doesn't say it (untagged exercises). */
+  rir?: string;
 }
 export interface Session<I extends SessId = Sess> { id: I; name: string; focus: string; note: string; exercises: Ex[] }
 
@@ -65,32 +67,34 @@ export const SESSIONS: Session[] = [
     { id: 'curl', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg per hand', track: true, name: 'Incline DB curl', sets: '3 × 10-12', how: 'Bench at 45-60°, arms hanging behind you. Elbows stay back, lower slowly to a full stretch.', why: 'The stretch on the biceps long head is where the growth is.' },
     { id: 'cable_lateral', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg (stack)', name: 'Single-arm cable lateral raise', sets: '3 × 12-15 each arm', how: 'Cable at hip height on the opposite side, handle crossing in front of you. Lead with the elbow to shoulder height, 2-3 seconds down. The cable keeps tension at the bottom where dumbbells go slack.', why: 'Takes side delts from 7 to 10 sets a week — width is the look.' },
     { id: 'incline_hammer', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'Incline hammer curl', sets: '3 × 10-12', how: 'Same bench as the incline curl (45-60°), arms hanging straight down behind you, palms facing each other. Curl without letting the elbows drift forward, 2-3 seconds down to a full stretch. Start a step lighter than standing hammers.', why: 'Brachialis and forearms at a stretch — thickness you see from the front and side. The neutral grip is the kindest curl for your wrists.' },
-    { id: 'neck_pull', log: 'kg', rest: 45, mode: 'prehab', progression: 'double', step: 1.25, load: 'kg', name: 'Neck flexion + extension', sets: '2 × 12-15 each', how: 'Lying on a bench, plate on a towel on your forehead (face up) or back of head (face down). Alternate directions. Slow, full range. Start with 0-2.5kg, add 1.25kg when both sets hit 15. Never jerk.', why: 'Keeps your head steady when you get hit, and a thick neck reads as dense.' },
+    { id: 'neck_pull', log: 'kg', rest: 45, mode: 'prehab', progression: 'double', step: 1.25, load: 'kg', name: 'Neck, 4 ways', sets: '2 × 12-15 each way', how: 'Lying on a bench: face up with a plate on a towel on your forehead (flexion), face down with it on the back of your head (extension), then on your side for each side (left, right) — or a band anchored at head height for the sides. Slow, full range, never jerk. Start with 0-2.5kg, add 1.25kg when both sets hit 15.', why: 'Keeps your head steady when you get hit, and a thick neck reads as dense.' },
   ] },
-  { id: 'legs', name: 'Legs', focus: 'Speed first, then heavy, then machines, then prehab', note: 'Once a week, between Pull and Shoulders & Arms. Never on or the day before kickboxing. Sprints before any lifting.', exercises: [
+  { id: 'legs', name: 'Legs', focus: 'Speed first, then heavy, then machines, then prehab', note: 'Once a week, between Pull and Shoulders & Arms. Never on or the day before kickboxing. Leg day is long (~70 min). Do not skip items 2-5; if short on time, cut items 8-10 first.', exercises: [
     { id: 'warmup', log: 'tick', rest: 0, progression: 'none', name: 'Warm-up + build-up runs', sets: '10 min', how: 'Easy jog, leg swings, A-skips, then 3-4 runs of ~40m at 60, 70, 80, 90%.', why: 'Cold hamstrings plus sprints is how you tear something.' },
     { id: 'sprint', log: 'tick', rest: 120, mode: 'explode', progression: 'ballistic', name: 'Acceleration sprints', sets: '5 × 20m', how: 'Lean forward ~45°, drive the knees, push the ground back, rise gradually over 15-20m. Walk back, then rest to 2:00.', why: 'Starting speed for closing distance and getting out of range.' },
-    { id: 'jump', log: 'reps', rest: 90, mode: 'explode', progression: 'ballistic', name: 'Box jump', sets: '3 × 3', how: 'Arm swing, explode up, land soft and quiet. STEP DOWN, never jump down (your ankle). Full reset between reps.', why: 'Explosive legs for kicks and getting in and out of range.' },
+    { id: 'jump', log: 'reps', rest: 90, mode: 'explode', progression: 'ballistic', name: 'Box jump', sets: '4 × 3', how: 'Arm swing, explode up, land soft and quiet. STEP DOWN, never jump down (your ankle). Full reset between reps.', why: 'Explosive legs for kicks and getting in and out of range.' },
     { id: 'trap', log: 'kg', rest: 180, mode: 'heavy', progression: 'double', heavy: true, emptyBar: true, step: 5, load: 'kg', track: true, name: 'Trap bar deadlift', sets: '4 × 3-5', how: 'Stand inside the bar, chest up, lats tight. Brace, push the floor away, hips and chest rise together. Reset the brace every rep. Straps only when grip actually fails, so your grip still gets trained.', why: 'Your whole-body strength lift with the least strain on the back.' },
-    { id: 'legpress', log: 'kg', rest: 120, mode: 'squeeze', progression: 'double', step: 5, load: 'kg (plates)', track: true, name: 'Leg press', sets: '3 × 8-12', how: 'Feet shoulder-width, middle of the platform. Lower until knees are well bent with your lower back still flat on the pad, drive up without locking hard.', why: 'Your one big quad builder — the trap bar is mostly hips and hamstrings.' },
+    { id: 'bss', log: 'kg', unit: 'reps/leg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', track: true, since: '2026-12-20', name: 'Bulgarian split squat', sets: '3 × 6-10 each leg', how: 'Rear foot on a bench, dumbbells at your sides (straps if grip goes). Front foot far enough out that the shin stays near vertical, drop until the back knee is just off the floor, drive through the front heel. All reps on one leg, rest 1:30, then the other leg.', why: 'Quads and glutes one leg at a time — kicking, cutting and moving happen on one leg, and it brings your quads up to 10 sets without a second leg day.' },
+    { id: 'legpress', log: 'kg', rest: 120, mode: 'squeeze', progression: 'double', step: 5, load: 'kg (plates)', track: true, name: 'Leg press', sets: '2-3 × 8-12', how: 'Feet shoulder-width, middle of the platform. Lower until knees are well bent with your lower back still flat on the pad, drive up without locking hard.', why: 'Your one big quad builder — the trap bar is mostly hips and hamstrings.' },
     { id: 'legcurl', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', feeder: true, step: 5, load: 'kg (stack)', track: true, name: 'Seated leg curl (lying if no seated)', sets: '3 × 10-12', how: 'Hips pressed into the pad, curl hard, squeeze, lower over 2-3 seconds.', why: 'Hamstrings — size, sprint speed and protection against pulls. Seated trains them at a longer length.' },
     { id: 'legext', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', step: 5, load: 'kg (stack)', track: true, name: 'Leg extension', sets: '3 × 12-15', how: 'Lean back slightly, extend fully, squeeze the quads a full second, lower slowly.', why: 'Quad size — the teardrop above the knee.' },
     { id: 'calves', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 5, load: 'kg', name: 'Calf raise', sets: '3 × 12-15', how: 'Pause in the full stretch at the bottom, drive up, hold the top a second. No bouncing.', why: 'Calves finish the leg, and springy ankles protect against sprains.' },
-    { id: 'nordic', log: 'reps', rest: 90, mode: 'prehab', progression: 'bodyweight', name: 'Nordic hamstring curl', sets: '2-3 × 3-5', how: 'Kneel on a pad, ankles anchored (Nordic bench, partner, or under a loaded Smith bar/pulldown pad). Body straight from knees to head, lower as slowly as you can, catch yourself with your hands, push back up. Weeks 1-2: 2 sets only — they cause heavy soreness at first. Progress: reps, then control further down, then hold a plate.', why: 'The best-evidenced hamstring-strain prevention there is — sprints and kicks load the hamstrings hard.' },
+    { id: 'nordic', log: 'reps', rest: 90, mode: 'prehab', progression: 'bodyweight', name: 'Nordic hamstring curl', sets: '3 × 3-5', how: 'Kneel on a pad, ankles anchored (Nordic bench, partner, or under a loaded Smith bar/pulldown pad). Body straight from knees to head, lower as slowly as you can, catch yourself with your hands, push back up. Your first 2 weeks of Nordics: 2 sets only — they cause heavy soreness at first. After that, all 3 (that third set is what takes hamstrings to 10 a week). Progress: reps, then control further down, then hold a plate.', why: 'The best-evidenced hamstring-strain prevention there is — sprints and kicks load the hamstrings hard.' },
     { id: 'copenhagen', log: 'reps', unit: 's', rest: 45, mode: 'prehab', progression: 'hold', name: 'Copenhagen side plank', sets: '2 × 15-30s each side', how: 'Side plank with the top leg\'s knee on a bench (short lever), bottom leg hanging. Progress to 30s, then move to the foot on the bench (long lever) and start again at 15s.', why: 'Groin strength — kicking and cutting load the adductors, and this protects them.' },
   ] },
-  { id: 'shoulders', name: 'Shoulders & Arms', focus: 'Width, traps, arms, rotation', note: 'Comes after Legs: 2+ days after Push (shoulders and triceps are shared) and never the day after Pull (biceps).', exercises: [
+  { id: 'shoulders', name: 'Shoulders & Arms', focus: 'Width, power, arms, rotation', note: 'Comes after Legs: 2+ days after Push (shoulders and triceps are shared) and never the day after Pull (biceps). No shrugs — the farmer carry and the trap bar train your traps.', exercises: [
     { id: 'warmup_sh', log: 'tick', rest: 0, progression: 'none', name: 'Warm-up', sets: '5-7 min', how: '3 min easy bike or rower. Band dislocates 2 × 10, band external rotations 2 × 12 each arm, one light set of 15 lateral raises. Then 2 easy throws per side, then the warm-up sets on the press.', why: 'Shoulders are the joint that gets cranky first — five minutes here keeps them training.' },
     { id: 'mb_scoop', log: 'kg', rest: 90, mode: 'throw', progression: 'ballistic', step: 1, load: 'kg ball', name: 'Rotational med ball scoop toss', sets: '3 × 3 each side', how: 'Side-on to a wall about 1m away, 4-6kg ball held at the back hip, arms long. Sink into the back hip, then rotate hips, torso, arms in that order and throw into the wall at chest height. Catch the rebound softly or let it drop. Both sides, start with your weaker side.', why: 'The same chain as a hook and a round kick — power from the back foot and hip turning.' },
+    { id: 'landmine_press', log: 'kg', rest: 90, mode: 'explode', progression: 'ballistic', step: 2.5, load: 'kg (plates on the bar)', name: 'Landmine punch press', sets: '3 × 5 each side', how: 'Split stance, rear leg on the same side as the pressing hand, bar end at your shoulder in a neutral grip. Drive off the back foot, turn the hip and punch the bar up and out as fast as you can, then lower under control. Light enough that every rep is fast — stop the set when a rep slows.', why: 'Upper-body power from the ground up, the same chain as a cross. Neutral grip, so it is easy on your wrists — not a push press.' },
     { id: 'ohp', log: 'kg', rest: 150, mode: 'heavy', progression: 'double', heavy: true, step: 2.5, load: 'kg per hand', track: true, since: NEW, name: 'Seated DB shoulder press', sets: '4 × 6-8', how: 'Back supported, dumbbells from ear height, elbows slightly forward, palms a little in. Press up and in, straight back down.', why: 'Your heavy shoulder lift — no barbell on a bent-back wrist.' },
     { id: 'lateral', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', track: true, name: 'Lateral raise', sets: '4 × 12-20', how: 'Light, lead with the elbows, 2-3 seconds down. Last set to failure.', why: 'The muscle that most decides shoulder width.' },
     { id: 'reardelt', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'Rear delt fly / reverse pec deck', sets: '3 × 12-15', how: 'Arms slightly bent, sweep out wide and back, lead with the backs of your hands, squeeze a second.', why: 'Rear delts make the shoulders look round from every angle.' },
-    { id: 'shrug', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'DB shrug', sets: '3 × 10-12', how: 'Heavy, straight up towards your ears, hold a second, lower slowly. No rolling.', why: 'Traps and neck are what make a frame look dense.' },
-    { id: 'farmer', log: 'kg', unit: 'm', rest: 90, progression: 'double', step: 2.5, load: 'kg per hand', name: 'Farmer carry', sets: '3 × 30-40m', how: 'Heaviest dumbbells you can carry with a tall chest and no leaning. No straps. Add weight when all 3 sets hit 40m unbroken.', why: 'Grip for grappling, traps, and your trunk resisting a side-bend.' },
+    { id: 'farmer', rir: '1-2: put them down before your grip opens', log: 'kg', unit: 'm', rest: 90, progression: 'double', step: 2.5, load: 'kg per hand', name: 'Farmer carry', sets: '3 × 30-40m', how: 'Heaviest dumbbells you can carry with a tall chest and no leaning. No straps. Add weight when all 3 sets hit 40m unbroken.', why: 'Grip for grappling, traps, and your trunk resisting a side-bend.' },
     { id: 'preacher', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', feeder: true, step: 2.5, load: 'kg', name: 'Preacher curl', sets: '3 × 10-12', how: 'Armpits on the pad, lower all the way to a stretch, never bounce. EZ bar or one dumbbell at a time if a straight bar hurts your wrists.', why: 'Arms in front of you bias the short head and the bottom of the curl — the opposite end to Pull\'s incline curls.' },
     { id: 'sa_pushdown', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg (stack)', name: 'Single-arm cable pushdown', sets: '3 × 12-15', how: 'Elbow pinned to your side, full lockout, slow on the way up.', why: 'Second triceps hit of the week, easy on the wrists.' },
     { id: 'bayesian', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'B', step: 2.5, load: 'kg (stack)', name: 'Bayesian cable curl', sets: '3 × 12-15 each arm', how: 'Low cable behind you, face away and take a step forward so the arm is pulled back behind your body. Curl forward and up without the elbow travelling, lower slowly to the full stretch. Light: the start is the hardest part.', why: 'Long head at a stretch with the cable loading the bottom, where dumbbells go slack — the fourth curl and the third angle.' },
-    { id: 'legraise', log: 'reps', rest: 60, progression: 'bodyweight', superset: 'B', name: 'Hanging leg raise', sets: '3 × 10-15', how: 'Curl the pelvis up towards your ribs, lower slowly, no swing. Bent knees until straight legs are possible. Straps if grip goes first.', why: 'Lower abs, the second ab hit of the week.' },
+    { id: 'legraise', rir: '0-2', log: 'reps', rest: 60, progression: 'bodyweight', superset: 'B', name: 'Hanging leg raise', sets: '3 × 10-15', how: 'Curl the pelvis up towards your ribs, lower slowly, no swing. Bent knees until straight legs are possible. Straps if grip goes first.', why: 'Lower abs, the second ab hit of the week.' },
+    { id: 'neck_sh', log: 'kg', rest: 45, mode: 'prehab', progression: 'double', step: 1.25, load: 'kg', name: 'Neck, 4 ways', sets: '2 × 12-15 each way', how: 'Lying on a bench: face up with a plate on a towel on your forehead (flexion), face down with it on the back of your head (extension), then on your side for each side (left, right) — or a band anchored at head height for the sides. Slow, full range, never jerk. Start with 0-2.5kg, add 1.25kg when both sets hit 15.', why: 'The second neck day of the week — a strong neck keeps your head steady when you get hit.' },
   ] },
 ];
 
@@ -105,21 +109,21 @@ export const ANKLE_ROUTINE: Session<'ankle'> = {
 };
 
 /**
- * Optional, at home, ~40 min: a boxing session on the bag plus a short weights finisher with what's at home
- * (kettlebells, light dumbbells). Not part of the cycle. Built for the kickboxing break (2026-12): power while
- * fresh, then technique, then a little conditioning — kept short because he's bulking.
+ * Optional, at home: a boxing session on the bag plus a short band and bell finisher (2026-12-20 spec from the owner).
+ * Not part of the cycle. Max 2 a week, skipped in deload weeks, never the day before Legs if done hard.
  */
 export const HOME_BAG: Session<'bag'> = {
-  id: 'bag', name: 'Home: bag + weights', focus: 'Home, ~40 min — Saturday, or any day off the gym', note: 'Optional, and it doesn\'t move the gym cycle on. Not the day before Legs (sprints and the trap bar need fresh legs). Wraps and 14-16oz gloves. Eat ~300 kcal extra today (Eat today adds it). Do the ankle routine straight after if you have 5 minutes.', exercises: [
-    { id: 'warmup_bag', log: 'tick', rest: 0, progression: 'none', name: 'Warm-up', sets: '6 min', how: 'Wrap your hands. 2 min skipping or an easy bounce, arm and hip circles, 10 bodyweight squats. Then 2 easy minutes of shadowboxing: jab, cross, slip, roll, step out.', why: 'Warm wrists, shoulders and hips before you hit anything hard.' },
-    { id: 'bag_power', log: 'tick', round: 60, rest: 60, mode: 'explode', progression: 'none', name: 'Power rounds', sets: '4 × 1 min', how: 'One combo at full power, then reset your stance and breathe for 3-4 seconds, then the next. Round 1: jab-cross. Round 2: cross into rear round kick. Round 3: lead hook (top two knuckles, wrist straight). Round 4: your choice. Stop the round early if the power drops.', why: 'Power is trained fresh and fast, like the throws in the gym — first, before anything tires you.' },
-    { id: 'bag_tech', log: 'tick', round: 180, rest: 60, progression: 'none', name: 'Technique rounds', sets: '3 × 3 min', how: '60-70% power, sharp and relaxed, hands back to your face after every strike. Round 1: the solo drill for your current focus in Combat → ★ This Session. Round 2: 2-4 punch combos, step off at an angle after each. Round 3: kicks — rear round kick and teep, back to guard every time.', why: 'Keeps your skill sharp while classes are off. Technique is where the real gains are.' },
-    { id: 'bag_cond', log: 'tick', round: 120, rest: 60, progression: 'none', name: 'Conditioning rounds', sets: '3 × 2 min', how: '20 seconds of non-stop straight punches as fast as you can, then 10 seconds bouncing with your guard up. Repeat until the bell. Stay on the balls of your feet and breathe out on every punch.', why: 'Hand speed and gas tank. Only 3 short rounds because you\'re bulking — more would burn the calories you need to grow.' },
-    { id: 'kb_swing', log: 'kg', rest: 75, mode: 'explode', progression: 'ballistic', step: 4, load: 'kg kettlebell', name: 'Kettlebell swing', sets: '3 × 15', how: 'Feet a bit wider than hips. Hike the bell back between your legs, then snap your hips forward so it floats to chest height. Your arms are ropes; the hips do the work. Flat back, squeeze your glutes at the top.', why: 'Hip snap is where punches and kicks get their power. It also trains your hamstrings and grip in 3 minutes, with nothing on your wrists.' },
-    { id: 'wrist_curl', log: 'kg', rest: 0, mode: 'squeeze', progression: 'double', superset: 'A', step: 1, load: 'kg per hand', name: 'Wrist curl', sets: '2 × 15-20', how: 'Forearms on your thighs, palms up, wrists just past your knees. Let the dumbbell roll to your fingertips, then curl it back up. Slow.', why: 'Your hook wrist hurts — strong wrist flexors hold the fist rigid when it lands. Combat → Every strike has the full fix.' },
-    { id: 'rev_wrist_curl', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 1, load: 'kg per hand', name: 'Reverse wrist curl', sets: '2 × 15-20', how: 'Same position, palms down, lighter weight. Lift the back of your hand up, lower slowly.', why: 'The other side of the wrist. Together they protect it on every hook and cross.' },
-    { id: 'kb_halo', log: 'tick', rest: 45, mode: 'prehab', progression: 'none', name: 'Kettlebell halo', sets: '2 × 8 each way', how: 'Hold a light bell upside down by the horns at your chest. Circle it slowly round your head, close to your skull, ribs down, without leaning back. Then the other way.', why: 'Shoulder mobility under a light load, after a lot of punching.' },
-    { id: 'cooldown_bag', log: 'tick', rest: 0, progression: 'none', name: 'Cool-down', sets: '3 min', how: '2 minutes of slow shadowboxing, then 1 minute of breathing: in through your nose for 4 seconds, out for 6. Unwrap and stretch your forearms.', why: 'Brings your heart rate down so the rest of the day feels normal.' },
+  id: 'bag', name: 'Home: bag + weights', focus: 'Home, ~45 min — Saturday, or any day off the gym (max 2 a week)', note: 'Optional, and it doesn\'t move the gym cycle on. Max 2 a week. Never the day before Legs if you go hard. Skip it in deload weeks. Eat ~300 kcal extra today (Eat today adds it). Kit: bag, wraps and 14-16oz gloves, skipping rope, a kettlebell or dumbbell, resistance bands.', exercises: [
+    { id: 'rope', log: 'tick', round: 120, rest: 30, progression: 'none', name: 'Skipping rope', sets: '3 × 2 min', how: 'Easy bounce on the balls of your feet, wrists turning the rope. Mix in a few fast bursts in round 3. No rope: bounce and shuffle in place.', why: 'The warm-up, and light feet for footwork.' },
+    { id: 'shadow', log: 'tick', round: 120, rest: 30, progression: 'none', name: 'Shadowboxing', sets: '2 × 2 min', how: 'Loose, about 50%. Footwork first: step in, step out, pivot off, angle. Hands back to your face after every punch.', why: 'Grooves movement before the bag, and warms the shoulders and wrists.' },
+    { id: 'bag_tech', log: 'tick', round: 180, rest: 60, progression: 'none', name: 'Bag rounds 1-2: technique', sets: '2 × 3 min', how: 'Combos at 70%, sharp and relaxed. Round 1: the solo drill for your current focus in Combat → ★ This Session. Round 2: 2-4 punch combos with a kick to finish, step off at an angle after each.', why: 'Keeps your skill sharp while classes are off. Technique is where the real gains are.' },
+    { id: 'bag_power', log: 'tick', round: 180, rest: 60, mode: 'explode', progression: 'none', name: 'Bag rounds 3-4: power', sets: '2 × 3 min', how: 'Single shots and 2-3 punch combos at full power, with a full reset between each: stance, breath, guard. Mix in rear round kicks. Quality over number of strikes.', why: 'Power is trained with full intent and full resets, not when you\'re tired.' },
+    { id: 'bag_cond', log: 'tick', round: 180, rest: 60, progression: 'none', name: 'Bag rounds 5-6: 10s on / 20s moderate', sets: '2 × 3 min', how: '10 seconds all-out straight punches, then 20 seconds moderate (bounce, jab, move). Repeat until the bell — 6 bursts a round. Breathe out on every punch.', why: 'Hand speed and gas tank, kept short because you are building muscle.' },
+    { id: 'kb_swing', log: 'kg', rest: 60, mode: 'explode', progression: 'ballistic', step: 4, load: 'kg kettlebell or DB', name: 'Kettlebell or DB swing', sets: '3 × 15', how: 'Feet a bit wider than hips. Hike the bell (or a dumbbell held by one end) back between your legs, then snap your hips forward so it floats to chest height. Arms are ropes; the hips do the work. Flat back, squeeze your glutes at the top.', why: 'Hip snap is where punches and kicks get their power, with nothing on your wrists.' },
+    { id: 'band_facepull', log: 'tick', rest: 0, mode: 'prehab', progression: 'none', superset: 'A', name: 'Band face pull', sets: '2 × 15', how: 'Band anchored at face height. Pull apart towards your forehead, elbows high, squeeze the back of the shoulders a second.', why: 'Rear delts and upper back after a lot of punching forward.' },
+    { id: 'band_er', log: 'tick', rest: 45, mode: 'prehab', progression: 'none', superset: 'A', name: 'Band external rotation', sets: '2 × 12 each side', how: 'Band at elbow height, elbow pinned to your side (towel under it), rotate the forearm out slowly and back.', why: 'Rotator cuff — keeps the shoulders healthy for punching and pressing.' },
+    { id: 'neck_band', log: 'tick', rest: 30, mode: 'prehab', progression: 'none', name: 'Neck with band', sets: '2 × 12-15 each way', how: 'Band round your head, anchored at head height. Face the anchor (extension), back to it (flexion), then each side (left, right). Slow, small range, never jerk.', why: 'Neck strength for taking a shot, without a bench and plate.' },
+    { id: 'bag_ankle', log: 'tick', rest: 0, mode: 'prehab', progression: 'none', name: 'Ankle routine', sets: '5 min', how: 'Banded eversion 2 × 15/side · tibialis raises 2 × 15 · single-leg balance 3 × 30s · hop and stick 2 × 5/side (the Ankle routine card has the detail).', why: 'Your weak ankle — done here, it needs no separate session.' },
   ],
 };
 
@@ -183,7 +187,6 @@ const CUES: Record<string, string> = {
   ohp: 'Back flat on the pad, elbows slightly forward, press up and in.',
   lateral: 'Lead with the elbows to shoulder height, no swinging — lighter than you think.',
   reardelt: 'Lead with the backs of your hands; squeeze the back of the shoulders.',
-  shrug: 'Straight up towards your ears, hold a second, no rolling.',
   farmer: 'Tall chest, no leaning, short quick steps.',
   preacher: 'Armpits on the pad, lower all the way, never bounce.',
   bayesian: 'Arm behind you, elbow still — curl from the stretch, slow down.',
@@ -198,14 +201,50 @@ const CUES: Record<string, string> = {
   calves: 'Pause in the full stretch at the bottom — no bouncing.',
   nordic: 'Body straight from knees to head; lower as slowly as you can.',
   copenhagen: 'Hips high, body in one straight line.',
-  bag_power: 'Turn the back foot and hip, exhale sharply on impact, back to guard.',
+  bss: 'Front shin near vertical, back knee just off the floor, drive through the front heel.',
+  landmine_press: 'Back foot, hip, then arm — punch the bar up and out fast.',
+  neck_sh: 'Slow and full range — never jerk.',
+  rope: 'Light on the balls of your feet; the wrists turn the rope.',
+  shadow: 'Feet first — every punch from a balanced stance, hands back to your face.',
+  bag_power: 'Turn the back foot and hip, exhale sharply on impact, full reset.',
   bag_tech: 'Hands back to your face after every strike; chin down.',
   bag_cond: 'Fast and loose — snap the punch back faster than it went out.',
   kb_swing: 'Snap the hips; the bell floats, the arms do nothing.',
-  wrist_curl: 'Full range — let it roll to your fingertips.',
-  rev_wrist_curl: 'Lighter than you think, slow on the way down.',
-  kb_halo: 'Ribs down, bell close to your head.',
+  band_facepull: 'Elbows high, pull to the forehead.',
+  band_er: 'Elbow pinned to your side; only the forearm turns.',
+  neck_band: 'Slow, small range — never jerk.',
 };
+
+/**
+ * What each exercise trains, for counting hard sets (docs/training-reference.md §2: primary 1.0, helper 0.5).
+ * Throws, jumps, sprints, the landmine punch press, warm-ups and home extras are power or practice — not counted.
+ * scripts/check-plan.mjs (run by `npm run build`) uses this; every counted exercise in SESSIONS must be listed.
+ */
+export type Muscle = 'chest' | 'front_delts' | 'side_delts' | 'rear_delts' | 'lats' | 'mid_back' | 'traps' | 'biceps' | 'triceps' | 'forearms'
+  | 'quads' | 'hamstrings' | 'glutes' | 'adductors' | 'calves' | 'abs' | 'neck';
+export const WORK: Record<string, [Muscle[], Muscle[]]> = {
+  incline: [['chest'], ['front_delts', 'triceps']], chestpress: [['chest'], ['front_delts', 'triceps']], fly: [['chest'], []],
+  lateral_push: [['side_delts'], []], pushdown: [['triceps'], []], ohtri: [['triceps'], []], cablecrunch: [['abs'], []],
+  pullup: [['lats'], ['biceps', 'rear_delts', 'mid_back']], row: [['mid_back', 'lats'], ['rear_delts', 'biceps']],
+  pulldown: [['lats'], ['biceps', 'rear_delts', 'mid_back']], facepull: [['rear_delts'], ['mid_back']], curl: [['biceps'], ['forearms']],
+  cable_lateral: [['side_delts'], []], incline_hammer: [['biceps'], ['forearms']], neck_pull: [['neck'], []],
+  trap: [['glutes', 'hamstrings'], ['quads', 'traps']], bss: [['quads', 'glutes'], ['adductors']], legpress: [['quads'], ['glutes']],
+  legcurl: [['hamstrings'], []], legext: [['quads'], []], calves: [['calves'], []], nordic: [['hamstrings'], []], copenhagen: [['adductors'], []],
+  ohp: [['front_delts'], ['side_delts', 'triceps']], lateral: [['side_delts'], []], reardelt: [['rear_delts'], ['mid_back']],
+  farmer: [['forearms', 'traps'], ['abs']], preacher: [['biceps'], ['forearms']], sa_pushdown: [['triceps'], []],
+  bayesian: [['biceps'], ['forearms']], legraise: [['abs'], []], neck_sh: [['neck'], []],
+};
+/** Reps in reserve — the target on every working set (docs/training-reference.md §4). Warm-ups and ticks have none. */
+export function rirOf(e: Ex): string | null {
+  if (e.rir) return e.rir;
+  switch (e.mode) {
+    case 'heavy': return '1-2, never failure';
+    case 'squeeze': return '1-2, last set 0';
+    case 'explode': case 'throw': return 'stop at the first slow rep';
+    case 'prehab': return '2+';
+  }
+  return null;
+}
 
 const MODE_TEXT: Record<Mode, [string, string]> = {
   explode: ['Explode', 'Every rep as fast as possible, full rest. Stop the set the moment speed drops.'],
@@ -248,7 +287,7 @@ export function feederSet(e: Ex, working: number | undefined): string | null {
 export const THE_GAME: [string, string][] = [
   ['Turn up', '4 lifts a week, in order: Push → Pull → Legs → Shoulders & Arms. Kickboxing goes back on top when your break ends.'],
   ['Beat the numbers', 'Lift what the app pre-fills; it adds weight when you\'ve earned it.'],
-  ['Eat the number', '3,400 kcal / 180g protein (3,900 on kickboxing days). Weigh in 3-4 mornings a week and judge the weekly average, never one day. Waist at the navel every 2 weeks.'],
+  ['Eat the number', '3,100 kcal / 180-200g protein (+300 on kickboxing and home bag days) — a recomp: gain muscle while losing fat, slowly. Weigh in every morning and judge the 14-day trend, never one day. Waist at the navel every week.'],
   ['Sleep 8 hours, give it time', 'Visible change takes 8-12 weeks. Photo every 4 weeks.'],
 ];
 
@@ -289,19 +328,22 @@ export const BEFORE_TRAINING: [string, string][] = [
 
 /** Adjusting food from the weekly average weight and waist. Eat today applies the ±150 from the weigh-in trend (intake.ts). */
 export const ADJUSTING_FOOD: [string, string][] = [
-  ['Target', '+0.5-1kg a month on the weekly average weight.'],
-  ['Every 2 weeks', 'Compare this week\'s average to the one 2 weeks ago. Up less than 0.25kg → add 150 kcal a day (carbs). Up more than 0.5kg, or waist up 1cm+ → take 150 kcal a day off. In between → change nothing. Eat today adds or takes the 150 for you from your weigh-ins; the waist check is yours.'],
-  ['Protein', 'Stays at 180g (about 2g per kg). More doesn\'t build more muscle; spend extra calories on carbs.'],
-  ['Abs', 'Abs show from low body fat, not ab training. Expect a cut at some point to get "ripped"; a bulk won\'t do it.'],
-];
+  ['Start', '3,100 kcal a day — estimated ~250-350 under maintenance. Maintenance is an estimate; the 14-day weight trend decides.'],
+  ['Target', 'Weekly average weight flat to −0.25kg a week, waist going down, lifts holding or rising.'],
+  ['Every 2-3 weeks', 'Losing faster than 0.35kg a week, or lifts going backwards 2 weeks running → +150 kcal. Weight flat AND waist not down for 4 weeks → −150. Never below 2,800. Eat today applies the weigh-in rules for you (Track → Recomp check has the button for the lifts rule).'],
+  ['Protein', '180-200g every day, 4 meals of 40-50g. Fat 70-90g. Carbs the rest, mostly around training.'],
+  ['Daily', '8-10k steps, 7-9 hours of sleep, creatine 3-5g.'],
+  ['Abs', 'Recomp is slower than a dedicated cut for abs. If abs are not showing after 16 weeks and lifts are fine, switch to an 8-week cut.'],
+]
 
 /** How weights go up — a worked example on incline DB press (6-8 reps). Matches advise() in LiftTracker. */
 export const PROGRESSION_EXAMPLE: [string, string, string][] = [
-  ['Week 1', '37.5kg × 7, 6, 6, 6', 'Set 1 not at 8 yet → same weight, aim for 8'],
-  ['Week 2', '37.5kg × 8, 7, 7, 6', 'Top of the range — but 40s are a big jump, so one more rep first: aim for 9'],
-  ['Week 3', '37.5kg × 9, 8, 7, 7', 'Now the jump fits → 40kg next time, aim for 6+'],
-  ['Week 4', '40kg × 7, 6, 6, 6', 'In the range at the new weight → same, aim for 8'],
-];
+  ['Week 1', '37.5kg × 7, 6, 6, 6', 'Not every set at 8 → same weight, one more rep on the lowest set (set 2: aim for 7)'],
+  ['Week 2', '37.5kg × 8, 7, 7, 7', 'Still not all at 8 → same weight, set 2 aims for 8'],
+  ['Week 3', '37.5kg × 8, 8, 8, 8', 'Every set at the top — but 40s are a big jump, so one more rep first: aim for 9 on every set'],
+  ['Week 4', '37.5kg × 9, 9, 9, 9', 'Now the jump fits → 40kg next time, aim for 6+'],
+  ['Week 5', '40kg × 7, 6, 6, 6', 'In the range at the new weight → same, set 2 aims for 7'],
+]
 
 /** How to run it — every rule once. */
 export const RULES: [string, string][] = [
@@ -320,7 +362,7 @@ export const RULES: [string, string][] = [
 export const TRAINING: [string, string][] = [
   ['Effort', 'Growth rises the closer a set ends to failure. Sets 0-3 reps from failure do most of the work; sets stopped well short still do something, just less. Going all the way to failure vs stopping 1-2 short gives similar growth, so: stop 1-2 short on most sets, last set of each size exercise to failure, never the heavy lifts.'],
   ['Reps', 'About 5-30 all build muscle if near failure. 6-12 is the time-efficient middle. Strength needs heavier work too, hence one heavy lift a day at 3-8.'],
-  ['Sets per muscle per week', 'Growth keeps rising with more weekly sets, with diminishing returns; 10-20 hard sets is the practical range. Aim for at least 10 hard sets per muscle a week (ACSM 2026). Counting a muscle that only assists as half a set, this plan gives: triceps ~14 · biceps ~17 · side delts ~12 · rear delts ~11 · chest 10 · back 10 · hamstrings 9 · quads 8 · abs 6 · glutes ~6 · calves 3. Legs sit under 10 because they get one session a week — your choice; one more set on leg press and leg curl would close most of the gap. A lagging muscle gets 2-3 more sets, not a new exercise.'],
+  ['Sets per muscle per week', 'Growth keeps rising with more weekly sets, with diminishing returns; 10-20 hard sets is the practical range. Aim for at least 10 hard sets per muscle a week (ACSM 2026). Counting a muscle that only assists as half a set, this plan gives: biceps ~17 · triceps ~14 · side delts ~12 · rear delts ~11 · chest 10 · lats 10 · quads 10 · hamstrings 10 · mid back ~9.5 · glutes 8 · front delts ~7.5 · abs ~7.5 · calves 3. Quads and hamstrings reach 10 in one leg day only with all of items 2-7 and the third Nordic set — cutting items 8-10 when short of time takes quads to 7 and hamstrings to 7. Under 10: glutes, front delts (heavy pressing covers them), abs and calves. A lagging muscle gets 2-3 more sets, not a new exercise. `npm run build` checks all of this against the training reference.'],
   ['How often', 'For size, total weekly sets matter more than how they\'re split. For strength, practising a lift more often helps. Chest, back and legs get one big session each (the ACSM 2026 default is twice a week): fine for size when the weekly sets are there, a compromise for max strength. Shoulders, arms and side delts get two or three.'],
   ['Rest', '2-3 min on heavy lifts. On isolation, resting longer than ~1 min gives slightly more growth; past ~90s adds nothing measurable. Supersets of unrelated muscles save time with no measurable cost to growth or strength.'],
   ['The stretch', 'Training hard at long muscle lengths looks to matter a lot (incline, Bayesian and preacher curls, overhead extensions, seated leg curls and Nordics are in here for that). Lower for 2-3 seconds, pause a beat in the stretch, never cut the bottom off a rep. 2-3 half reps at the bottom are fine when full reps run out.'],

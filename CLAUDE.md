@@ -123,17 +123,20 @@ session exists once (no separate detail pages), new detail goes behind a tap —
 
 **Kickboxing days** are a setting: `gymforge_kickboxing_days` (getDay numbers, default [2]; an EMPTY list is allowed and means
 "on a break" — the owner took a month off on 2026-12-14), picked in `KickboxingDays.tsx` (Gym cycle card and Combat → Every
-strike). `kickboxingDays()`/`isKickboxingDay()` in cycle.ts drive the leg-session rule, `todaysSession()` and the +500 kcal in
-intake.ts — never hard-code Tuesday.
+strike). `kickboxingDays()`/`isKickboxingDay()` in cycle.ts drive the leg-session rule, `todaysSession()` and the +300 kcal in
+intake.ts — never hard-code Tuesday. Each picked day also has a type, technique or sparring (`gymforge_kickboxing_types`,
+`kickboxingType(dow)`, default technique, 2026-12-20): it shows in `todaysSession()`'s title ("Kickboxing · sparring"), Home's day
+strip ("KB sparring", red) and the cycle card's usual week. If the next session would put Legs on or the day before a
+kickboxing day, `nextSession()` already skips to the next one that fits (that is the "swap with the next upper day").
 
 **The plan — the owner's own four sessions (restored 2026-12-19).** A 5-day Upper/Lower/Push/Pull/Legs version ran
 2026-12-14 → 12-19; he asked for his old routine back: "I only want to train legs once a week, I do shoulders and push
 separately because I like to go heavy on both — keep the old routine." Do not re-propose an upper/lower split. The one
 change from his 12-11 plan is the ORDER — Legs moved between Pull and Shoulders & Arms — because the old order put Pull's
 curls and Shoulders' preacher curls on back-to-back days (his own complaint, 12-14). Checked against his pasted "Training
-Programming Reference" (ACSM 2026; fractional sets, helper muscle = 0.5): triceps ~14, biceps ~17, side delts ~12, rear delts
-~11, chest 10, back 10, hamstrings 9, quads 8, abs 6, glutes ~6, calves 3; chest, back and legs are 1×/week (the reference
-says 2× — fine for size at equal volume, a compromise for strength). Legs under 10 is the cost of legs once a week — say so.
+Programming Reference", now saved as `docs/training-reference.md` (see **Plan check** below). Owner's choices (2026-12-20, do
+not override): legs ONCE a week (no second leg day, no leg work on upper days); chest (Push) and delts (Shoulders & Arms) on
+different days; goal = very strong, powerful upper body, fast strong lower body, visible abs; fat loss by RECOMP, not a cut.
 
 **The cycle** (`src/lib/cycle.ts`): Push → Pull → Legs → Shoulders & Arms → repeat. `nextSession()` reads finished workouts
 (`gymforge_workouts`, they name their session) and `gymforge_lifts` (lift-majority per day via `LIFT_SESSION`; LEGACY maps
@@ -154,17 +157,24 @@ plan's `WEEK` labels follow the default week. The owner has NO weekend football 
 exercises. Still out: weighted dips, barbell bench and push press (wrists). Push: med ball shot-put (`mb_shotput`) → incline DB
 press (heavy 4 × 6-8) → machine chest press (`chestpress`) → high-to-low fly → **A** lateral (`lateral_push`) + pushdown →
 overhead extension → cable crunch. Pull: explosive pull-up → weighted pull-up (heavy 4 × 3-5) → row → pulldown → face pull →
-**A** incline curl + single-arm cable lateral → incline hammer curl (`incline_hammer`; old `hammer` history is LEGACY) → neck. Legs: warm-up → sprints → box jump → trap bar (heavy,
-`emptyBar`) → leg press → seated leg curl (`feeder`) → **A** leg extension + calves → Nordic → Copenhagen. Shoulders & Arms:
-scoop toss (`mb_scoop`) → seated DB press (heavy) → lateral 4 × 12-20 → rear delt → shrug → farmer carry → **A** preacher
-(`feeder`) + single-arm pushdown → **B** Bayesian cable curl (`bayesian`) + hanging leg raise (2026-12-20: four curls, three angles). The 5-day trial's ids (`incline_machine`, `fly_low`, `cable_row`,
-`warmup_upper`, `warmup_legs`) are gone from the plan but stay in LEGACY and in history.
+**A** incline curl + single-arm cable lateral → incline hammer curl (`incline_hammer`; old `hammer` history is LEGACY) → neck
+4 ways (`neck_pull`). Legs (2026-12-20, "make the one session count", note says ~70 min, never skip items 2-5, cut 8-10 first):
+warm-up → sprints 5 × 20m → box jump 4 × 3 → trap bar (heavy, `emptyBar`) → Bulgarian split squat 3 × 6-10 each leg (`bss`, the old
+id, `track`, `since` 2026-12-20) → leg press 2-3 × 8-12 → seated leg curl (`feeder`) → **A** leg extension + calves → Nordic
+3 × 3-5 (the third set is what takes hamstrings to 10; first 2 weeks of Nordics = 2 sets) → Copenhagen. Shoulders & Arms:
+scoop toss (`mb_scoop`) → landmine punch press 3 × 5 each side (`landmine_press`, explode/ballistic, neutral grip — allowed; shrug
+removed, traps come from the farmer carry and trap bar) → seated DB press (heavy) → lateral 4 × 12-20 → rear delt → farmer carry →
+**A** preacher (`feeder`) + single-arm pushdown → **B** Bayesian cable curl (`bayesian`) + hanging leg raise → neck 4 ways
+(`neck_sh`). The 5-day trial's ids (`incline_machine`, `fly_low`, `cable_row`, `warmup_upper`, `warmup_legs`) and `shrug` are gone
+from the plan but stay in history.
 **Home extras** (`EXTRAS`, `isExtra()`): **`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) and
-**`HOME_BAG`** (id `bag`, "Home: bag + weights", 2026-12-19 — he has a heavy bag, kettlebells and light dumbbells at home and is on
-a kickboxing break): warm-up → 4 × 1 min power rounds → 3 × 3 min technique rounds (round 1 = the solo drill of his Combat →
-★ This Session focus) → 3 × 2 min conditioning (kept short: bulking) → KB swing (`ballistic`, "keep the bell") → **A** wrist curl
-+ reverse wrist curl (his hook wrist pain; strikeManual's fix) → KB halo → cool-down. No weighted punching, push press or
-leg plyos (wrists, leg day). Not the day before Legs. Extras are NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle' | 'bag'`
+**`HOME_BAG`** (id `bag`, "Home: bag + weights", rebuilt to the owner's spec 2026-12-20; kit: bag, gloves, rope, KB or DB, bands):
+rope 3 × 2 min (`rope`) → shadowboxing 2 × 2 min (`shadow`) → 6 × 3 min bag rounds as three rows (`bag_tech` rounds 1-2 at 70%,
+round 1 = his Combat → ★ This Session drill; `bag_power` 3-4 single shots with full resets; `bag_cond` 5-6 = 10s all-out / 20s
+moderate) → KB or DB swing (`ballistic`) → **A** band face pull + band external rotation → neck with band (`neck_band`) → ankle
+routine (`bag_ankle`, one tick row). ~45 min (his spec said 35-40; the rounds alone are ~23). Max 2 a week, skipped in deload
+weeks, never the day before Legs if done hard (all in its note). The wrist curls dropped out — strikeManual still prescribes them.
+Extras are NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle' | 'bag'`
 is used only by workouts (`sessionById`, `sessName`), and everything that reads "a gym workout was finished" ignores them —
 `loggedSessions()` (CYCLE filter), `finishedToday`, `workoutsThisWeek()`. Intake's eat-now ignores only the ankle routine; a bag
 session active or finished today adds +300 kcal in `dailyTarget()` (not on top of a kickboxing day). Saturday's
@@ -191,7 +201,18 @@ was hidden (the bell only sounds if it ends on screen).
 - `feeder` (leg curl, preacher: 1 feeder set ~50% × 8) and `emptyBar` (trap bar: empty bar × 5 before the ramp).
 `plannedSets("2-3 × 3-5")` = 2. The tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus the LEGACY map for old ids) are
 derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step (fractional: triceps ~14, biceps
-~17, side delts ~12, rear delts ~11, chest 10, back 10, hamstrings 9, quads 8, abs 6, glutes ~6, calves 3).
+~17, side delts ~12, rear delts ~11, chest 10, lats 10, quads 10, hamstrings 10, mid back ~9.5, glutes 8, front delts ~7.5,
+abs ~7.5, calves 3 — the build prints the real numbers). Every counted exercise also needs a `WORK` entry and an RIR (`rirOf()`,
+from the mode tag; untagged farmer and leg raise carry `rir`).
+
+**Plan check** (2026-12-20, owner's rule: "after any plan change, run the section 10 checks and print failures"):
+`docs/training-reference.md` is his reference; `src/lib/planCheck.ts` runs its §10 checks against `SESSIONS` using `WORK`
+(primary 1.0 / helper 0.5; throws, jumps, sprints, landmine press, warm-ups and extras not counted), and `scripts/check-plan.mjs`
+prints them — it runs inside `npm run build` (never fails it) and as `npm run check:plan`. Legs are exempt from "≥ 2× a week"
+(his choice) but quads and hamstrings must stay ≥ 10. Known failures on 2026-12-20, reported to him, not fixed unasked: chest and
+lats 1× a week; front delts 7.5, mid back 9.5, glutes 8, calves 3, abs 7.5 under 10; side delts on Push → Pull (the cycle's
+CLASH exempts them); incline and seated press 6-8 reps (top of range ≈ 75% 1RM). "~10 per session" passes up to 11 (Pull biceps 11).
+When you change the plan, read the printed result and tell him any new failure.
 
 Plan order: Eat today → **The whole game** (`THE_GAME`) → the cycle → folds **Sets, reps and how to do them**
 (`SETS_BY_GOAL` + `HOW_REPS`), **Warm-up sets** (`WARMUP_SETS`), **Before you train** (`BEFORE_TRAINING`, pre-workout food;
@@ -203,9 +224,13 @@ for muscle** (`TRAINING`). His gym's dumbbells go up in 2.5kg, so every `kg per 
 heavy-lift workout shows ramp sets from `warmupSets()` (≈50/70/85%, rounded down to the step; pull-ups: bodyweight then half
 the added weight).
 
-**Eat today** (top of ★ Plan, `src/lib/intake.ts`): the ONE daily target — 3,400 kcal / 180g protein (the meal plan),
-+500 on kickboxing day, ±150 from the weigh-in trend (same 0.125-0.25 kg/week window as BulkCheck — `LOW`/`HIGH`
-exported from BulkCheck.tsx; it matches the plan's "under 0.25kg in 2 weeks → +150, over 0.5kg → −150", aligned 2026-12-11). The Fuel log and the
+**Eat today** (top of ★ Plan, `src/lib/intake.ts`): the ONE daily target — RECOMP since 2026-12-20: 3,100 kcal / 180g protein
+(180-200), fat 80, carbs the rest; +300 on a kickboxing day or a home bag day (not both). The base moves in stored ±150 steps
+(`gymforge_recomp_steps`, synced; `recompVerdict()`): 14-day trend losing faster than 0.35 kg/week → +150 (14+ days after the last
+step); 28-day trend ≥ −0.1 AND waist (Physique) not down over 21+ days → −150 (28+ days after the last step); floor 2,800. "Lifts
+going backwards 2 weeks running → +150" is a manual button on Track's **Recomp check** (BulkCheck.tsx, which also lists and undoes
+steps). With no waist logged the app never takes calories off. The card notes "estimated ~250-350 under maintenance; the 14-day
+weight trend decides". The Fuel log and the
 embedded AI page use the same `targetMacros()`. Shows eaten-so-far vs a 7am→10pm pace only when today has a fuel log
 (`gymforge_food_<UTC date>`), and one "eat now" line keyed to what the app knows: time, kickboxing day, workout in progress,
 workout finished in the last 2 hours. It cannot know when he trains, so pre-workout is "1-2 hours before". Recomputed on
@@ -238,13 +263,16 @@ the tracked ones match LiftTracker ids, Push's lateral raise is `lateral_push` s
 **LiftTracker** (`gymforge_lifts`): double progression + stall detection. A lift whose range changed carries `since`
 (2026-11-30); sets before it are "old range" (`oldRange`) and excluded from best/stall/gain. When you change a lift's range,
 update its `since`. Each entry logs every set (`sets`, optional; kg/reps stay as the best set). `advise()` turns the last
-session's working sets into a "next session" verdict: set 1 at the top + every set in range → add weight (old higher-rep
+session's working sets into a "next session" verdict. Since 2026-12-20 (owner's rule, reference §7): EVERY set at the top (and all
+planned sets logged) → add weight, judged on the weakest set (old higher-rep
 sets convert from e1RM, at the BOTTOM of the range, never below last+step) — UNLESS the jump is too big to land in range
 (Epley on the LOGGED reps, no reserve assumed — the conservative version is the one that simulated clean): then same weight,
-aim set 1 for one rep past the top, and the message says how many reps make the jump fit ("rep out, then jump"); otherwise
-same weight +1 rep. It drops 10% only after two sessions under the range at one weight where the second added no rep on
-set 1 — after a jump you land low and climb, which is not a stall. (Before this, most dumbbell lifts went up and straight
-back down; a 125-run simulation of 25 exercises × 5 growth rates now shows no oscillation.) `PROGRESSION_EXAMPLE` follows it. Rows default to the plan's sets (`planSets`: 4 heavy, else 3 unless `sets`). Lift ids
+aim the lowest set one rep past the top, and the message says how many reps make the jump fit ("rep out, then jump"); otherwise
+same weight, +1 rep on the LOWEST set. `Advice.perSet` carries per-set targets (last reps, lowest +1) for the workout pre-fill,
+its "target" line and the tracker. It drops 10% only after two sessions under the range at one weight where the second added no
+rep in total — after a jump you land low and climb, which is not a stall. Simulated 2026-12-20 (700 runs, 28 exercises × 5
+growth rates): vs the old set-1 rule, ~30% fewer weight increases, drops after the first sessions 39 vs 55, add-then-drop bounces
+1 vs 10. `PROGRESSION_EXAMPLE` follows it. Rows default to the plan's sets (`planSets`: 4 heavy, else 3 unless `sets`). Lift ids
 are permanent — history is keyed on them.
 
 Cut in the condense (do not re-add as sections; the owner can ask for any back): the fight-power and strength cards, the
@@ -271,13 +299,14 @@ power lives in Combat → Strength & Power (`/combat?tab=gym`).
 - **Kitchen measures:** `src/lib/measures.ts` `withMeasure(line)` turns "250g Greek yoghurt" into
   "250g (≈ 8 heaped tbsp) Greek yoghurt". Wrap every rendered ingredient line in it (MealPlanner, Plan's
   AI meals, BulkMealPlan already do).
-- **Meal plan:** Gym → Lean Bulk → Meal plan (`?tab=meals`, `BulkMealPlan.tsx`, data in `bulkPlan.ts`):
-  the 3,400 kcal lean bulk with macros calculated from UK label values per 100g. Default section is **The week**
+- **Meal plan:** Gym → Food → Meal plan (`?tab=meals`, `BulkMealPlan.tsx`, data in `bulkPlan.ts`):
+  the 3,100 kcal recomp (re-solved from the 3,400 lean bulk on 2026-12-20 by changing only snacks; the bagel stays on lifting
+  days) with macros calculated from UK label values per 100g. Default section is **The week**
   (`WEEK`: 7 days built around the prep — chilli batch Mon–Wed, peri chicken Thu–Sat — totals summed by the page),
   then **Meal prep** (`PREP`, raw→cooked `COOKED`, FSA `STORAGE`: cooked rice ≤24h, leftovers ≤2 days) and the
   week's **Shopping**. Rice is a 250g microwave pouch (Tesco label 134 kcal/100g) — never batch-cooked; rump
   steak uses the label 171 kcal/100g. Re-solve the week if any recipe changes: every day must stay within
-  3,300–3,500 kcal, 170–190g protein, 70–90g fat.
+  3,000–3,200 kcal, 180–200g protein, 70–90g fat, and the Shopping totals must be recomputed.
 - Cut on purpose (do not re-add): The Feed page (`/feed` redirects home — it only repeated tips found
   elsewhere), Combat's The Arts page (`?tab=arts` → Strategy), and the long mobility/posture/recovery
   explainer sections now covered by the daily routine.
@@ -363,7 +392,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v98`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v99`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
