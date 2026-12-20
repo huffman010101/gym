@@ -18,6 +18,7 @@ import { skin } from '../lib/themes';
 import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, CYCLE, DEFAULT_WEEK, type Next, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
+import WeekPlan from '../components/WeekPlan';
 
 /*
  * Gym, condensed (2026-12): four tabs. ★ Plan is the cycle — Push → Pull →
@@ -470,6 +471,7 @@ export default function Programs() {
               </ol>
             </div>
             <CycleCard next={next} focus={focus} finishedToday={finishedToday} onKb={() => tick(x => x + 1)} />
+            <WeekPlan />
 
             <FoldLines testid="reps-fold" title="Sets, reps and how to do them" tag="By goal — explosive, strength, muscle, abs, prehab — and what each tag means" items={[...SETS_BY_GOAL, ...HOW_REPS]} />
             <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, feeder sets, throws and sprints" items={WARMUP_SETS} />
