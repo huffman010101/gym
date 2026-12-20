@@ -15,7 +15,7 @@ import { liftOf, plannedReps, plannedSets, isExtra, type Ex, type SessId } from 
 export interface WSet { kg: string; reps: string; done: boolean }
 export interface WEx { id: string; sets: WSet[] }
 /** restEnd/restFor time the rest — or, with phase 'work', a bag round (workEx/workSet = the round's set). */
-export interface ActiveWorkout { sess: SessId; start: number; ex: WEx[]; restEnd?: number; restFor?: number; phase?: 'work'; workEx?: string; workSet?: number }
+export interface ActiveWorkout { sess: SessId; start: number; ex: WEx[]; restEnd?: number; restFor?: number; phase?: 'work'; workEx?: string; workSet?: number; /** Home bag: which of the four classes (homeClass.ts). */ cls?: number }
 export interface DoneSet { kg?: number; reps?: number }
 export interface SavedEx { id: string; name: string; log: 'kg' | 'reps' | 'tick'; unit?: string; sets: DoneSet[] }
 export interface SavedWorkout { id: string; sess: SessId; d: string; start: number; end: number; ex: SavedEx[]; prs: string[] }

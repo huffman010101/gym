@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown, Play } from 'lucide-react';
 import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, isExtra, type Ex } from '../data/gymPlan';
+import { roundScript, roundLabel, currentClass, type ClassRound } from '../data/homeClass';
+import HomeClassCard, { RoundScript } from './HomeClassCard';
 import { sessName } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
 import { previousSets, guide, mmss, priorBest, epley, type ActiveWorkout, type DoneSet, type Guide } from '../lib/workouts';
@@ -51,7 +53,7 @@ function beep(single = false) {
 const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* not supported */ } };
 
 /** The rest timer — and, for bag work, the round timer: one beep at 10 seconds left, the bell at the end. */
-function Rest({ w, update, onRoundEnd, roundName }: { w: ActiveWorkout; update: (w: ActiveWorkout) => void; onRoundEnd: () => void; roundName?: string }) {
+function Rest({ w, update, onRoundEnd, roundName, script }: { w: ActiveWorkout; update: (w: ActiveWorkout) => void; onRoundEnd: () => void; roundName?: string; script?: ClassRound | null }) {
   const left = w.restEnd ? Math.ceil((w.restEnd - Date.now()) / 1000) : -999;
   const buzzed = useRef<number | undefined>(undefined);
   const warned = useRef<number | undefined>(undefined);
@@ -88,6 +90,13 @@ function Rest({ w, update, onRoundEnd, roundName }: { w: ActiveWorkout; update: 
             </span>
             <button onClick={onRoundEnd} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-gray-100">End round</button>
           </div>
+          {script && (
+            <div className="px-3 pb-2.5 -mt-0.5" data-testid="timer-script">
+              <p className="text-[11px] font-bold text-red-100">{script.title}</p>
+              <p className="text-[13px] font-semibold text-white leading-snug">{script.combos.join('  ·  ')}</p>
+              <p className="text-[11px] text-red-100/80 leading-snug mt-0.5">{script.cue}</p>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -117,6 +126,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   w: ActiveWorkout; update: (w: ActiveWorkout) => void; onFinish: () => void; onDiscard: () => void; onMinimise: () => void;
 }) {
   const session = sessionById(w.sess)!;
+  const cls = w.cls ?? currentClass();
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, []);
   const [howOpen, setHowOpen] = useState<string | null>(null);
@@ -226,11 +236,12 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
 
       <p className="text-[11px] text-gray-400 leading-relaxed px-1" data-testid="before-start">
         {w.sess === 'bag'
-          ? 'Wraps and gloves on. Tap a round\'s ▶ to start it — one beep at 10 seconds left, the bell at the end, then the rest timer. Keep the screen on. This session does not move the gym cycle on.'
+          ? 'Run it like a class, top to bottom. Wraps and gloves on before the shadow rounds. Tap a round\'s ▶ to start it — the round\'s combos show on the timer, one beep at 10 seconds left, the bell at the end, then the rest timer. Keep the screen on. This session does not move the gym cycle on.'
           : isExtra(w.sess)
           ? 'Slow and controlled — tick each set. This routine does not move the gym cycle on.'
           : 'Before you start: the Warm-up tick below, and the warm-up sets shown on the heavy lift. Not eaten for 3+ hours? A banana or a bagel with honey now.'}
       </p>
+      {w.sess === 'bag' && <HomeClassCard cls={cls} locked />}
       {w.ex.map(x => {
         const e = exOf(x.id);
         if (!e) return null;
@@ -307,6 +318,11 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                 );
               })()}
               {howOpen === e.id && <p className="text-xs text-gray-400 leading-relaxed mt-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">{e.how}</p>}
+              {w.sess === 'bag' && e.round && (
+                <div className="mt-2 space-y-1.5">
+                  {x.sets.map((s, i) => { const r = roundScript(cls, e.id, i); return r && !s.done ? <RoundScript key={i} label={roundLabel(e.id, i)} r={r} active={w.phase === 'work' && w.workEx === e.id && w.workSet === i} /> : null; })}
+                </div>
+              )}
             </div>
             <div className={`grid ${cols} gap-1.5 px-3 pb-1 text-[10px] font-black uppercase tracking-wider text-gray-600`}>
               <span>Set</span><span>Previous</span>
@@ -358,7 +374,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
 
       <button onClick={onDiscard} className="w-full rounded-xl py-2.5 text-xs font-semibold border border-red-500/30 text-red-300 inline-flex items-center justify-center gap-1.5"><X size={13} /> Discard workout</button>
       <p className="text-[11px] text-gray-600 text-center">Empty boxes use the grey numbers when you tick. Saved as you go.</p>
-      <Rest w={w} update={update} onRoundEnd={endRound} roundName={w.workEx ? exOf(w.workEx)?.name : undefined} />
+      <Rest w={w} update={update} onRoundEnd={endRound} roundName={w.workEx ? exOf(w.workEx)?.name : undefined} script={w.sess === 'bag' && w.workEx ? roundScript(cls, w.workEx, w.workSet ?? 0) : null} />
     </div>
   );
 }

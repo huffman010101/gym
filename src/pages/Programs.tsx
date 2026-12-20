@@ -19,6 +19,8 @@ import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, 
 import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, CYCLE, DEFAULT_WEEK, type Next, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 import WeekPlan from '../components/WeekPlan';
+import HomeClassCard from '../components/HomeClassCard';
+import { currentClass, setClass } from '../data/homeClass';
 
 /*
  * Gym, condensed (2026-12): four tabs. ★ Plan is the cycle — Push → Pull →
@@ -132,6 +134,7 @@ function SessionCard({ s, idx, isNext, today, onStart }: { s: Session<SessId>; i
               <Play size={15} fill="currentColor" /> Start {s.name}
             </button>
             <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">{s.note}{extra ? ' Tap an item for how and why.' : ' The coloured weight is what the app will pre-fill. Tap an exercise for how and why.'}</p>
+            {s.id === 'bag' && <div className="mt-2.5"><HomeClassCard /></div>}
           </div>
           <div className="px-2 pb-2 space-y-1">
             {groups.map(g => {
@@ -364,7 +367,7 @@ export default function Programs() {
   const start = (sess: SessId) => {
     if (active && !window.confirm(`Discard the ${sessName(active.sess)} workout in progress and start ${sessName(sess)}?`)) return;
     const s = sessionById(sess)!;
-    update({ sess, start: Date.now(), ex: s.exercises.map(e => ({ id: e.id, sets: Array.from({ length: plannedSets(e) }, () => ({ kg: '', reps: '', done: false })) })) });
+    update({ sess, start: Date.now(), ex: s.exercises.map(e => ({ id: e.id, sets: Array.from({ length: plannedSets(e) }, () => ({ kg: '', reps: '', done: false })) })), ...(sess === 'bag' ? { cls: currentClass() } : {}) });
     setHidden(false); setSaved(null); setTab('plan'); window.scrollTo(0, 0);
   };
   const discard = () => { if (window.confirm('Discard this workout? Nothing from it will be saved.')) { clearActive(); setActive(null); } };
@@ -379,6 +382,8 @@ export default function Programs() {
     const meta = Object.fromEntries(s.exercises.map(e => [e.id, { name: e.name, log: e.log, unit: e.unit, pr: e.progression === 'double' && e.unit !== 'm' }]));
     const tracked = Object.fromEntries(LIFTS.map(l => [l.id, { bw: l.bw }]));
     const result = finishWorkout(active, meta, tracked, latestBodyweight() ?? 80);
+    // A finished home class brings up the next of the four.
+    if (active.sess === 'bag' && result.ex.length) setClass((active.cls ?? currentClass()) + 1);
     setSaved(result.ex.length ? result : null);
     setActive(null); window.scrollTo(0, 0);
   };
