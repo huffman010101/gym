@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, Swords } from 'lucide-react';
-import { HOME_CLASSES, SOUTHPAW_KEY, STANCE_NOTE, currentClass, setClass, type ClassRound } from '../data/homeClass';
+import { HOME_CLASSES, SOUTHPAW_KEY, STANCE_NOTE, BAG_SETUP, currentClass, setClass, type ClassRound } from '../data/homeClass';
 
 /** One round's script: title, the combos as chips, the cue and the usual fault. */
 export function RoundScript({ label, r, active }: { label: string; r: ClassRound; active?: boolean }) {
@@ -24,6 +24,7 @@ export default function HomeClassCard({ cls, locked, startOpen = false }: { cls?
   const [pick, setPick] = useState(() => cls ?? currentClass());
   const [open, setOpen] = useState(startOpen);
   const [keyOpen, setKeyOpen] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
   const c = HOME_CLASSES[pick] ?? HOME_CLASSES[0];
   const choose = (n: number) => { setPick(n); setClass(n); };
   return (
@@ -60,6 +61,12 @@ export default function HomeClassCard({ cls, locked, startOpen = false }: { cls?
               <p className="text-[11px] text-gray-400 leading-relaxed mb-1">{STANCE_NOTE}</p>
               {SOUTHPAW_KEY.map(([k, v]) => <p key={k} className="text-[11px] text-gray-300"><span className="font-bold text-white">{k}</span> = {v}</p>)}
             </div>
+          )}
+          <button onClick={() => setBagOpen(o => !o)} className="text-[11px] font-semibold text-orange-300 flex items-center gap-1" aria-expanded={bagOpen}>
+            Your bag: set-up and targets <ChevronDown size={12} className={`transition-transform ${bagOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {bagOpen && (
+            <p className="rounded-xl bg-black/25 px-3 py-2 text-[11px] text-gray-300 leading-relaxed" data-testid="bag-setup">{BAG_SETUP}</p>
           )}
           {c.shadow.map((r, i) => <RoundScript key={`s${i}`} label={`Shadow round ${i + 1}`} r={r} />)}
           {c.bag.map((r, i) => <RoundScript key={`b${i}`} label={`Bag round ${i + 1}`} r={r} />)}

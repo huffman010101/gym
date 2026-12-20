@@ -1,4 +1,4 @@
-import { nextSession, localDay, DEFAULT_WEEK, SESSION_NAME, kickboxingDays, kickboxingType, CYCLE } from './cycle';
+import { nextSession, upcoming, localDay, SESSION_NAME, kickboxingDays, kickboxingType } from './cycle';
 /*
  * WHOOP data, the honest way for a static app: WHOOP's API needs a registered
  * developer app, a client secret and a server-side token exchange, none of
@@ -136,21 +136,20 @@ export async function importWhoopFile(file: File): Promise<number> {
 export interface TodaySession { title: string; to: string; detail: string }
 
 /**
- * Today: a kickboxing day is kickboxing, Sunday rest, Saturday the optional home bag session (or a catch-up
- * when this round of the cycle isn't finished); any other day is the next session in the gym cycle
- * (src/lib/cycle.ts), or rest when the cycle's guards say so. Future days in the week strip show the
- * default week, since the cycle depends on what actually gets done.
+ * Today: a kickboxing day is kickboxing; any other day is the next session in his 8-day split (src/lib/cycle.ts),
+ * or its rest day (the optional home bag class is offered there). Future days show the split run forward
+ * (`upcoming()`), which assumes every day goes to plan.
  */
 export function todaysSession(zone: Zone | null, date = new Date()): TodaySession {
   const dow = date.getDay(); // 0 Sun
   const isToday = localDay(date) === localDay();
   const next = isToday ? nextSession(date) : null;
   if (kickboxingDays().includes(dow)) return { title: `Kickboxing · ${kickboxingType(dow)}`, to: '/combat', detail: `${kickboxingType(dow) === 'sparring' ? 'Sparring: gum shield, headguard, shin guards, and go at the pace your partner sets. ' : ''}Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday && !next.rest ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
-  if (dow === 0) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Full rest. Walk, eat, sleep, and the daily routine. Growth happens today.' };
   if (next?.doneToday) return { title: SESSION_NAME[next.doneToday], to: '/programs?tab=plan', detail: `Logged today. Next time: ${SESSION_NAME[next.sess]}.` };
-  if (dow === 6 && (!next || next.rest || next.left === CYCLE.length)) return { title: 'Home bag session (optional)', to: '/programs?tab=plan', detail: '~55-min class at home: warm-up, jumps and swings, 2 shadow rounds, 6 bag rounds with tonight\'s combos, bands, neck, ankle and a cool-down — Gym → ★ Plan → Home: bag class. Max 2 a week, never the day before Legs if you go hard. Or rest.' };
-  if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk and do the daily routine.` };
-  const sess = next ? next.sess : DEFAULT_WEEK[dow];
+  if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk and do the daily routine. Feeling fresh? The home bag class is optional (Gym → ★ Plan), max 2 a week.` };
+  const ahead = next ? null : upcoming(14).find(x => x.d === localDay(date))?.s;
+  if (ahead === 'rest') return { title: 'Rest day', to: '/programs?tab=posture', detail: 'The rest day in your split. Walk, eat, sleep, and the daily routine.' };
+  const sess = next ? next.sess : ahead && ahead !== 'kb' ? ahead : null;
   if (!sess) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Rest, walk, and the daily routine.' };
   const p = { title: SESSION_NAME[sess], to: '/programs?tab=plan' };
   if (zone === 'red') return { ...p, title: `${p.title} → swap for recovery`, detail: 'Red recovery. Mobility, zone 2 or a walk instead. Protect tomorrow; the session moves, it does not disappear.' };
