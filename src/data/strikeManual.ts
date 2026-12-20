@@ -246,3 +246,21 @@ export const TWO_SESSIONS: [string, string][] = [
   ['Do not', 'Chase a new combination every week · drill when exhausted (that grooves bad habits) · spar to win · skip the warm-up.'],
   ['Recovery', 'Two classes plus four lifts is a lot. Set your class days below or in Gym, and the app keeps legs away from the day before a class and adds 500 kcal on class days.'],
 ];
+
+/**
+ * Tips from the greats (2026-12-20, owner: "add the best tips from people like Bas Rutten"). Paraphrased from their
+ * well-known teaching, not quotes; written for him as a SOUTHPAW (right foot forward).
+ */
+export const FROM_THE_GREATS: [string, string][] = [
+  ['Bas Rutten — the liver shot', 'His trademark. Dip a little, turn the body and drive the shot UP under the ribs on their right side, not flat into the elbow. Against an orthodox fighter your rear LEFT lines up with that side: the left straight or left uppercut to the body and the left body kick are your liver shots. Against a southpaw, it is your lead right hook to the body. Drill: 1-2 to the head, then the same left to the body — they lift the guard, the body opens.'],
+  ['Bas Rutten — breathe out on every strike', 'The short sharp "tss" on every punch and kick. The exhale tightens the abs at impact (a counter to the body hurts less), keeps you from holding your breath, and keeps you relaxed between shots. Every bag round: every strike gets a sound.'],
+  ['Bas Rutten — call-out rounds', 'His workout rounds have someone shouting combinations in real time and you react. Fights are reaction, not a memorised script. Drill: a partner (or a call-out timer) shouts numbers — 1 jab, 2 cross, 3 hook, 4 uppercut, K kick — and you throw on the call, hands back after every one.'],
+  ['Ramon Dekkers — body hook into low kick', 'The Dutch pressure classic: hook to the body, then the low kick on the same side while they cover up. Southpaw version: right hook to the body, then the left low kick. The hook drops their hands and weight; the kick lands on a planted leg.'],
+  ['The Dutch style (Hoost, Aerts) — finish with a kick', 'Punch in combination and END with a low kick. The kick takes you out of their punching range and makes the last shot of every exchange yours. Southpaw: right jab, left cross, right hook, left low kick.'],
+  ['Cus D\'Amato — head off the centre line', 'Move your head as you punch and straight after, never stand in front of them on a line. Slip outside their straight (as a southpaw: slip to your left, outside their right hand) and you are in position to counter with the left. Drill: a slip rope or a hanging tennis ball, 2 rounds before bag work.'],
+  ['Cus D\'Amato — fear is fuel', 'Everyone feels it before a spar or fight — the hero and the coward feel the same thing; what they do with it differs. Nerves are your body getting ready. Breathe out long, move first, and let the first exchange settle you.'],
+  ['Lomachenko — angles, not straight back', 'After a combination, pivot or step off to the side instead of backing up in a line. A southpaw pivoting on the lead (right) foot to his left ends up outside their lead foot, where you can hit and they cannot. His father had him do years of folk dance for the footwork — rhythm is trainable.'],
+  ['Every southpaw coach — win the foot battle', 'Get your lead (right) foot OUTSIDE theirs against an orthodox fighter. From there your left straight and left kick go down the middle and their right hand has to travel further. Lose the foot battle and you walk into their right hand.'],
+  ['Bruce Lee — no telegraph', 'The punch starts with the hand, then the body follows — no wind-up, no shoulder dip, no breath-in first. Full detail in "How to get faster" below.'],
+  ['How to use these', 'One a week, not all at once: pick one, tell your coach in the 1-to-1, rep it in group, and make it the theme of your home bag class.'],
+];
