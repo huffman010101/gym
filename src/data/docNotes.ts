@@ -404,7 +404,7 @@ export const STRIKING: NoteGroup[] = [
   },
   {
     title: "Home session — bag + weights", tag: "Now in Gym → ★ Plan, with a round timer", items: [
-      ["Where it lives", "Gym → ★ Plan → Home: bag + weights. About 40 minutes: power, technique and conditioning rounds on the bag, then kettlebell swings, wrist curls and halos. Tap ▶ on a round and the app times it, with a beep at 10 seconds and the bell at the end."],
+      ["Where it lives", "Gym → ★ Plan → Home: bag class. About 55 minutes, four rotating classes with the combos for every round. Tap ▶ on a round and the app times it, with a beep at 10 seconds and the bell at the end."],
       ["What changed from the old hour-long version", "Push press is out (your wrists), and so are weighted uppercuts (they teach a slower punch). Split squats and plyos are out too, because they clash with leg day. Conditioning is cut to three short rounds while you are bulking."],
     ],
   },

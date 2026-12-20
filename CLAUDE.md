@@ -168,11 +168,17 @@ removed, traps come from the farmer carry and trap bar) → seated DB press (hea
 (`neck_sh`). The 5-day trial's ids (`incline_machine`, `fly_low`, `cable_row`, `warmup_upper`, `warmup_legs`) and `shrug` are gone
 from the plan but stay in history.
 **Home extras** (`EXTRAS`, `isExtra()`): **`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) and
-**`HOME_BAG`** (id `bag`, "Home: bag + weights", rebuilt to the owner's spec 2026-12-20; kit: bag, gloves, rope, KB or DB, bands):
-rope 3 × 2 min (`rope`) → shadowboxing 2 × 2 min (`shadow`) → 6 × 3 min bag rounds as three rows (`bag_tech` rounds 1-2 at 70%,
-round 1 = his Combat → ★ This Session drill; `bag_power` 3-4 single shots with full resets; `bag_cond` 5-6 = 10s all-out / 20s
-moderate) → KB or DB swing (`ballistic`) → **A** band face pull + band external rotation → neck with band (`neck_band`) → ankle
-routine (`bag_ankle`, one tick row). ~45 min (his spec said 35-40; the rounds alone are ~23). Max 2 a week, skipped in deload
+**`HOME_BAG`** (id `bag`, "Home: bag class", v102 2026-12-20: "say the specific things I do… simulate as if I went to the gym";
+he is SOUTHPAW, wants full Muay Thai at home incl. knees/teeps/elbows, has ONE 12kg weight; bag type not known yet — he offered
+a photo, low kicks say "body if your bag stops above the knee"): rope 2 × 2 min → `bag_mobility` dynamic stretches (no holds over
+~60s before power — Chaabene/Behm 2019) → `bag_jumps` primer (broad jump + skater bound, stick; pogo hops if the ankle is sore) →
+`kb_swing` speed swings 12kg 3 × 10 → `shadow` 2 × 2 min → `bag_tech`/`bag_power`/`bag_cond` 6 × 3 min → **A** band face pull +
+external rotation → `neck_band` → `bag_ankle` (no hops) → `bag_cooldown` static 30-45s. ~55 min. **Four classes** in
+`src/data/homeClass.ts` (`HOME_CLASSES`: left cross + left kick · hooks, rolls, clinch knees · teeps, kicks, elbows · counters +
+switch kicks), each with a brief, "watch all session", and a script for 2 shadow + 6 bag rounds (combos, cue, fault), written
+southpaw (`SOUTHPAW_KEY`). `gymforge_bag_class` = the next class; a bag workout stores `cls` at Start and finishing it moves the
+class on by one; `HomeClassCard` (bag card on the Plan, with 1-4 picker; locked at the top of the workout) shows it, each round
+exercise lists its rounds' scripts, and the round timer shows the running round's combos + cue (`roundScript`). Max 2 a week, skipped in deload
 weeks, never the day before Legs if done hard (all in its note). The wrist curls dropped out — strikeManual still prescribes them.
 Extras are NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle' | 'bag'`
 is used only by workouts (`sessionById`, `sessName`), and everything that reads "a gym workout was finished" ignores them —
@@ -405,7 +411,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v101`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v102`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
