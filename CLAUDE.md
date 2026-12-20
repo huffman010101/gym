@@ -138,8 +138,9 @@ Programming Reference", now saved as `docs/training-reference.md` (see **Plan ch
 not override): legs ONCE a week (no second leg day, no leg work on upper days); chest (Push) and delts (Shoulders & Arms) on
 different days; goal = very strong, powerful upper body, fast strong lower body, visible abs; fat loss by RECOMP, not a cut.
 
-**The split** (`src/lib/cycle.ts`, v105 2026-12-20 — he gave his real split: "push pull legs shoulders rest push pull shoulders"):
-`SPLIT` = Push → Pull → Legs → Shoulders & Arms → rest → Push → Pull → Shoulders & Arms, then round again (8 days; legs once per
+**The split** (`src/lib/cycle.ts`, v105 2026-12-20; ORDER corrected in v106: "I don't do shoulders in my push day so it would be push pull
+shoulders legs rest push pull shoulders"):
+`SPLIT` = Push → Pull → Shoulders & Arms → Legs → rest → Push → Pull → Shoulders & Arms (`SESSIONS` and `CYCLE` are in that first-half order too), then round again (8 days; legs once per
 round, every upper session twice). `nextSession()` walks the logged sessions since `PLAN_START` (`loggedSessions()`: finished
 workouts name their session, else lift-majority via `LIFT_SESSION`) through SPLIT in order — a logged session matches the next slot
 holding it, so a missed day just waits. Rest slot: skipped if the day before the target was empty (he already rested). Legs never on
@@ -147,7 +148,7 @@ or the day before a kickboxing day, nor within `LEGS_GAP` (6) days of the last L
 (`extra`) and Legs is owed (`owedLegs`) — it comes on the first day it fits, and logging it fills the skipped slot instead of moving
 the pointer. `Next` carries `slot`, `todaySlot`, `doneSlots`, `left`, `fresh`. `upcoming(days)` runs the split forward from today
 (kickboxing days don't use a slot) — the cycle card's "next 7 days" strip and `todaysSession()` for future dates (Home's day strip).
-The old 4-day cycle's `CLASH` rule and `DEFAULT_WEEK` are gone: his split puts Pull → Shoulders and Shoulders → Push back to back
+The old 4-day cycle's `CLASH` rule and `DEFAULT_WEEK` are gone: his split puts Pull → Shoulders (twice) and Shoulders → Push back to back
 by design — the plan check reports it, do not "fix" it in the scheduler. `todaysSession()`: kickboxing day → done today → the
 split's rest day (bag class offered as optional) → the session. No fixed Sunday rest or Saturday bag any more. Simulated: following
 the app daily for 24 days gives exactly his sequence. `sessName()` takes any string. The meal plan's `WEEK` labels are weekday-based
@@ -433,7 +434,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v105`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v106`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
