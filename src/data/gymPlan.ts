@@ -68,6 +68,7 @@ export const SESSIONS: Session[] = [
     { id: 'cable_lateral', log: 'kg', rest: 60, mode: 'squeeze', progression: 'double', superset: 'A', step: 2.5, load: 'kg (stack)', name: 'Single-arm cable lateral raise', sets: '3 × 12-15 each arm', how: 'Cable at hip height on the opposite side, handle crossing in front of you. Lead with the elbow to shoulder height, 2-3 seconds down. The cable keeps tension at the bottom where dumbbells go slack.', why: 'Takes side delts from 7 to 10 sets a week — width is the look.' },
     { id: 'incline_hammer', log: 'kg', rest: 90, mode: 'squeeze', progression: 'double', step: 2.5, load: 'kg per hand', name: 'Incline hammer curl', sets: '3 × 10-12', how: 'Same bench as the incline curl (45-60°), arms hanging straight down behind you, palms facing each other. Curl without letting the elbows drift forward, 2-3 seconds down to a full stretch. Start a step lighter than standing hammers.', why: 'Brachialis and forearms at a stretch — thickness you see from the front and side. The neutral grip is the kindest curl for your wrists.' },
     { id: 'neck_pull', log: 'kg', rest: 45, mode: 'prehab', progression: 'double', step: 1.25, load: 'kg', name: 'Neck, 4 ways', sets: '2 × 12-15 each way', how: 'Lying on a bench: face up with a plate on a towel on your forehead (flexion), face down with it on the back of your head (extension), then on your side for each side (left, right) — or a band anchored at head height for the sides. Slow, full range, never jerk. Start with 0-2.5kg, add 1.25kg when both sets hit 15.', why: 'Keeps your head steady when you get hit, and a thick neck reads as dense.' },
+    { id: 'ab_wheel', rir: '1-2: stop when the lower back starts to sag', log: 'reps', rest: 60, progression: 'bodyweight', name: 'Ab wheel rollout', sets: '3 × 6-12', how: 'On your knees, hands on the wheel under your shoulders. Squeeze your glutes and pull the ribs down, roll out slowly as far as you can WITHOUT the lower back sagging, pause, then pull back with the abs. Start with a wall in front to stop the wheel short, and move it back as you get stronger. All 3 sets at 12 → standing rollouts to a wall. No wheel: a barbell with round plates, or a body saw on a cable.', why: 'Anti-extension: the deep abs that keep your trunk rigid when you punch, kick and take a shot — and it loads the six-pack in its stretch. With it, abs get 3 sessions and ~10 hard sets a week.' },
   ] },
   { id: 'legs', name: 'Legs', focus: 'Speed first, then heavy, then machines, then prehab', note: 'Once a week, between Pull and Shoulders & Arms. Never on or the day before kickboxing. Leg day is long (~70 min). Do not skip items 2-5; if short on time, cut items 8-10 first.', exercises: [
     { id: 'warmup', log: 'tick', rest: 0, progression: 'none', name: 'Warm-up + build-up runs', sets: '10 min', how: 'Easy jog, leg swings, A-skips, then 3-4 runs of ~40m at 60, 70, 80, 90%.', why: 'Cold hamstrings plus sprints is how you tear something.' },
@@ -195,6 +196,7 @@ const CUES: Record<string, string> = {
   bayesian: 'Arm behind you, elbow still — curl from the stretch, slow down.',
   sa_pushdown: 'Elbow pinned to your side, full lockout, slow on the way up.',
   legraise: 'Curl the pelvis up to the ribs — no swinging.',
+  ab_wheel: 'Ribs down, glutes tight — the lower back never sags.',
   sprint: 'Lean forward, drive the knees, push the ground back behind you.',
   jump: 'Land soft and quiet; step down, never jump down.',
   trap: 'Brace hard, push the floor away, hips and chest rise together.',
@@ -235,7 +237,7 @@ export const WORK: Record<string, [Muscle[], Muscle[]]> = {
   legcurl: [['hamstrings'], []], legext: [['quads'], []], calves: [['calves'], []], nordic: [['hamstrings'], []], copenhagen: [['adductors'], []],
   ohp: [['front_delts'], ['side_delts', 'triceps']], lateral: [['side_delts'], []], reardelt: [['rear_delts'], ['mid_back']],
   farmer: [['forearms', 'traps'], ['abs']], preacher: [['biceps'], ['forearms']], sa_pushdown: [['triceps'], []],
-  bayesian: [['biceps'], ['forearms']], legraise: [['abs'], []], neck_sh: [['neck'], []],
+  bayesian: [['biceps'], ['forearms']], legraise: [['abs'], []], neck_sh: [['neck'], []], ab_wheel: [['abs'], []],
 };
 /** Reps in reserve — the target on every working set (docs/training-reference.md §4). Warm-ups and ticks have none. */
 export function rirOf(e: Ex): string | null {
@@ -299,7 +301,7 @@ export const SETS_BY_GOAL: [string, string][] = [
   ['Explosive', '3-5 reps or throws as fast as possible · 3 sets · 1:30-3 min rest · stop when speed drops'],
   ['Strength (heavy lift)', '3-8 reps · 4 sets · 2:30-3 min rest · stop 1-2 reps short, never to failure'],
   ['Muscle (size work)', '8-20 reps · 3-4 sets · 1-1:30 rest · 2-3s down, squeeze at top, last set to failure'],
-  ['Abs', '10-15 reps · 3 sets · 1 min rest · twice a week'],
+  ['Abs', '6-15 reps · 3 sets · 1 min rest · three times a week: cable crunch (Push), ab wheel (Pull), hanging leg raise (Shoulders & Arms)'],
   ['Prehab (Nordics, Copenhagen, neck, ankle)', 'Low sets, slow, never to failure'],
 ];
 export const HOW_REPS: [string, string][] = [
@@ -339,6 +341,25 @@ export const ADJUSTING_FOOD: [string, string][] = [
   ['Abs', 'Recomp is slower than a dedicated cut for abs. If abs are not showing after 16 weeks and lifts are fine, switch to an 8-week cut.'],
 ]
 
+/**
+ * The playbook (2026-12-20, owner: "the best routine for building abs, how I can lose weight and gain muscle, get ridiculous
+ * strength — all the core things"). One fold on the Plan; it points at the plan's own numbers rather than restating rules.
+ */
+export const PLAYBOOK: [string, string][] = [
+  ['ABS — what makes them show', 'Two things: the muscle (training) and low body fat (food). Abs usually show somewhere around 10-12% body fat for men — it varies. Ab training does not burn the fat over them: in a 2011 trial, 6 weeks of ab exercise did not reduce belly fat. The recomp does that part.'],
+  ['ABS — the routine', 'Three times a week, ~10 hard sets, already in your sessions. Push: cable crunch 3 × 10-15 (the six-pack through its full range, loaded). Pull: ab wheel rollout 3 × 6-12 (anti-extension — the deep core that keeps you rigid when you hit and get hit). Shoulders & Arms: hanging leg raise 3 × 10-15 (curl the pelvis up for the lower abs). Train them like any muscle: 2-3 seconds down, add weight or reps each week, last set close to failure.'],
+  ['ABS — the fighting core', 'Rotation power comes from the hips and obliques, and your med ball throws, landmine punch press and every left kick train it. Brace on heavy lifts and on contact: breathe in, tighten as if about to be punched.'],
+  ['ABS — skip', 'Hundreds of sit-ups, daily ab circuits, waist trainers, "belly fat burners". Planks past ~60s add little — make it harder (the ab wheel) instead.'],
+  ['LOSE FAT + GAIN MUSCLE — how', 'A recomp works best for someone like you: trained, high protein, lifting hard. Eat today\'s number (a small deficit), 180-200g protein, lift to the plan, 8-10k steps, 7-9 hours of sleep. The scale moves slowly (flat to −0.25kg a week) while the waist drops and lifts rise — that is both happening at once.'],
+  ['LOSE FAT + GAIN MUSCLE — judge it', 'Weekly average weight, waist at the navel weekly, photos every 4 weeks, and the lifts. One day\'s weight means nothing. Waist not down after 4 weeks → the app takes 150 kcal off; losing too fast or lifts going backwards → it adds 150.'],
+  ['LOSE FAT + GAIN MUSCLE — abs first?', 'A recomp is slow for abs. If after 16 weeks your lifts are fine and abs aren\'t showing: an 8-week cut (~500 under maintenance, same protein, same lifting), then back to the recomp.'],
+  ['MORE MUSCLE', 'Beat the app\'s numbers (more reps, then more weight), sets 0-3 reps from failure, 10-20 hard sets per muscle a week, protein 180-200g, sleep. Realistically ~0.25-0.5kg of muscle a month at best after 2+ years of training — less on a recomp. Months, not weeks.'],
+  ['STRENGTH — what drives it', 'Heavy practice. The heavy lift first every session, fresh, full 2:30-3:00 rest, stopping 1-2 reps short; weight goes up only when every set hits the top. Strength is your nervous system first (practice, technique, intent) and muscle second (the ceiling). Same exercises for months — that is how they get strong.'],
+  ['STRENGTH — for fighting', 'Speed-strength: throws, jumps, sprints, explosive pull-ups and the landmine punch press — max intent, full rest, stop the set when speed drops. In elite boxers punch impact tracks jump and squat power; the bag turns it into hitting harder.'],
+  ['STRENGTH — what kills it', 'A big deficit, short sleep, grinding heavy lifts to failure, changing exercises every few weeks, skipping deloads.'],
+  ['STRENGTH — realistic targets', '10x is not a real thing for anyone; big gains in year one, then ~10-20% a year on the main lifts. 2-3 years out: incline 50kg per hand × 6, seated press 40kg × 6, pull-up + half your bodyweight × 5, trap bar 2.5× bodyweight × 3, farmer carry your bodyweight in total × 40m.'],
+]
+
 /** How weights go up — a worked example on incline DB press (6-8 reps). Matches advise() in LiftTracker. */
 export const PROGRESSION_EXAMPLE: [string, string, string][] = [
   ['Week 1', '37.5kg × 7, 6, 6, 6', 'Not every set at 8 → same weight, one more rep on the lowest set (set 2: aim for 7)'],
@@ -365,7 +386,7 @@ export const RULES: [string, string][] = [
 export const TRAINING: [string, string][] = [
   ['Effort', 'Growth rises the closer a set ends to failure. Sets 0-3 reps from failure do most of the work; sets stopped well short still do something, just less. Going all the way to failure vs stopping 1-2 short gives similar growth, so: stop 1-2 short on most sets, last set of each size exercise to failure, never the heavy lifts.'],
   ['Reps', 'About 5-30 all build muscle if near failure. 6-12 is the time-efficient middle. Strength needs heavier work too, hence one heavy lift a day at 3-8.'],
-  ['Sets per muscle per week', 'Growth keeps rising with more weekly sets, with diminishing returns; 10-20 hard sets is the practical range. Aim for at least 10 hard sets per muscle a week (ACSM 2026). Counting a muscle that only assists as half a set, this plan gives: biceps ~17 · triceps ~14 · side delts ~12 · rear delts ~11 · chest 10 · lats 10 · quads 10 · hamstrings 10 · mid back ~9.5 · glutes 8 · front delts ~7.5 · abs ~7.5 · calves 3. Quads and hamstrings reach 10 in one leg day only with all of items 2-7 and the third Nordic set — cutting items 8-10 when short of time takes quads to 7 and hamstrings to 7. Under 10: glutes, front delts (heavy pressing covers them), abs and calves. A lagging muscle gets 2-3 more sets, not a new exercise. `npm run build` checks all of this against the training reference.'],
+  ['Sets per muscle per week', 'Growth keeps rising with more weekly sets, with diminishing returns; 10-20 hard sets is the practical range. Aim for at least 10 hard sets per muscle a week (ACSM 2026). Counting a muscle that only assists as half a set, this plan gives: biceps ~17 · triceps ~14 · side delts ~12 · rear delts ~11 · chest 10 · lats 10 · quads 10 · hamstrings 10 · mid back ~9.5 · abs ~10.5 · glutes 8 · front delts ~7.5 · calves 3. Quads and hamstrings reach 10 in one leg day only with all of items 2-7 and the third Nordic set — cutting items 8-10 when short of time takes quads to 7 and hamstrings to 7. Under 10: glutes, front delts (heavy pressing covers them) and calves. A lagging muscle gets 2-3 more sets, not a new exercise. `npm run build` checks all of this against the training reference.'],
   ['How often', 'For size, total weekly sets matter more than how they\'re split. For strength, practising a lift more often helps. Chest, back and legs get one big session each (the ACSM 2026 default is twice a week): fine for size when the weekly sets are there, a compromise for max strength. Shoulders, arms and side delts get two or three.'],
   ['Rest', '2-3 min on heavy lifts. On isolation, resting longer than ~1 min gives slightly more growth; past ~90s adds nothing measurable. Supersets of unrelated muscles save time with no measurable cost to growth or strength.'],
   ['The stretch', 'Training hard at long muscle lengths looks to matter a lot (incline, Bayesian and preacher curls, overhead extensions, seated leg curls and Nordics are in here for that). Lower for 2-3 seconds, pause a beat in the stretch, never cut the bottom off a rep. 2-3 half reps at the bottom are fine when full reps run out.'],
