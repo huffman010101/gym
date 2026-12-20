@@ -161,7 +161,7 @@ function carryAdvice(e: Ex): Advice | null {
 }
 
 /** What the workout pre-fills and says for an exercise, whatever its progression. */
-export interface Guide { kg?: number; reps?: number; dir: 'up' | 'same' | 'down' | 'variant' | 'keep'; msg: string }
+export interface Guide { kg?: number; reps?: number; perSet?: number[]; dir: 'up' | 'same' | 'down' | 'variant' | 'keep'; msg: string }
 
 export function guide(e: Ex, bodyweight: number): Guide | null {
   if (e.progression === 'double') return suggest(e, bodyweight);
@@ -171,8 +171,8 @@ export function guide(e: Ex, bodyweight: number): Guide | null {
     if (e.log !== 'kg') return null; // jumps and explosive pull-ups: the Explode tag says it all
     const kg = prev[0]?.kg;
     return kg !== undefined
-      ? { kg, dir: 'keep', msg: `Same ${fmtKg(kg)}kg ${e.load?.includes('kettlebell') ? 'bell' : 'ball'} as last time — chase speed, not weight. Only go heavier if a heavier one moves just as fast.` }
-      : { dir: 'keep', msg: e.load?.includes('kettlebell') ? 'Pick a bell you can swing fast for all 15 — usually 16-24kg — and keep it. Chase snap, not weight.' : 'Pick a ball you can throw fast (the weight is under How) and keep it the same — chase speed, not weight.' };
+      ? { kg, dir: 'keep', msg: `Same ${fmtKg(kg)}kg ${e.load?.includes('kettlebell') ? 'bell' : e.load?.includes('ball') ? 'ball' : 'on the bar'} as last time — chase speed, not weight. Only go heavier if heavier moves just as fast.` }
+      : { dir: 'keep', msg: e.load?.includes('kettlebell') ? 'Pick a bell you can swing fast for all 15 — usually 16-24kg — and keep it. Chase snap, not weight.' : e.load?.includes('bar') ? 'Start light — the bar plus 5-10kg — so every rep is fast. Chase speed, not weight.' : 'Pick a ball you can throw fast (the weight is under How) and keep it the same — chase speed, not weight.' };
   }
   if (e.progression === 'hold' || e.progression === 'bodyweight') {
     const hold = e.progression === 'hold';

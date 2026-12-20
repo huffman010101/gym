@@ -152,7 +152,7 @@ export default function FoodDay({ target, onOpenRecipe }: { target: { kcal: numb
         <ul className="mt-3 space-y-1 text-xs text-gray-400">
           <li><span className="text-emerald-300">•</span> Every main meal is the same build: a protein, a carb, a colour, a fat. Tap a meal to get the grams.</li>
           <li><span className="text-emerald-300">•</span> Two fruit and three veg a day, at least one orange or red. 2.5-3 litres of water, more on training days.</li>
-          <li><span className="text-emerald-300">•</span> Rest days: same food. A bulk is built on the days you are not training, too.</li>
+          <li><span className="text-emerald-300">•</span> Rest days: same food. Muscle is built on the days you are not training, too.</li>
         </ul>
       </Panel>
 

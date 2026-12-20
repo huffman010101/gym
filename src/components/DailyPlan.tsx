@@ -250,7 +250,7 @@ export default function DailyPlan() {
                   {d.offset === 0 ? 'Today' : d.date.toLocaleDateString([], { weekday: 'short' })}
                 </p>
                 <p className="font-orbitron text-sm text-gray-100 leading-tight">{d.date.getDate()}</p>
-                <p className="text-[8px] text-gray-500 leading-tight mt-0.5 truncate px-0.5">{trainingFor(d.date)}</p>
+                <p className={`text-[8px] leading-tight mt-0.5 truncate px-0.5 ${trainingFor(d.date).startsWith('Kickboxing') ? 'text-red-300' : 'text-gray-500'}`}>{trainingFor(d.date).replace('Kickboxing · ', 'KB ')}</p>
                 <p className={`text-[9px] mt-1 font-bold ${n ? 'text-yellow-300' : 'text-gray-700'}`}>{n ? `${n} task${n === 1 ? '' : 's'}` : '—'}</p>
               </button>
             );

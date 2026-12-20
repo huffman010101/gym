@@ -1,4 +1,4 @@
-import { nextSession, localDay, DEFAULT_WEEK, SESSION_NAME, kickboxingDays, CYCLE } from './cycle';
+import { nextSession, localDay, DEFAULT_WEEK, SESSION_NAME, kickboxingDays, kickboxingType, CYCLE } from './cycle';
 /*
  * WHOOP data, the honest way for a static app: WHOOP's API needs a registered
  * developer app, a client secret and a server-side token exchange, none of
@@ -145,10 +145,10 @@ export function todaysSession(zone: Zone | null, date = new Date()): TodaySessio
   const dow = date.getDay(); // 0 Sun
   const isToday = localDay(date) === localDay();
   const next = isToday ? nextSession(date) : null;
-  if (kickboxingDays().includes(dow)) return { title: 'Kickboxing', to: '/combat', detail: `Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday && !next.rest ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
+  if (kickboxingDays().includes(dow)) return { title: `Kickboxing · ${kickboxingType(dow)}`, to: '/combat', detail: `${kickboxingType(dow) === 'sparring' ? 'Sparring: gum shield, headguard, shin guards, and go at the pace your partner sets. ' : ''}Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday && !next.rest ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
   if (dow === 0) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Full rest. Walk, eat, sleep, and the daily routine. Growth happens today.' };
   if (next?.doneToday) return { title: SESSION_NAME[next.doneToday], to: '/programs?tab=plan', detail: `Logged today. Next time: ${SESSION_NAME[next.sess]}.` };
-  if (dow === 6 && (!next || next.rest || next.left === CYCLE.length)) return { title: 'Home bag session (optional)', to: '/programs?tab=plan', detail: '40 min at home: power, technique and conditioning rounds on the bag, then kettlebell swings and wrist work — Gym → ★ Plan → Home: bag + weights. Ankle routine after. Or rest.' };
+  if (dow === 6 && (!next || next.rest || next.left === CYCLE.length)) return { title: 'Home bag session (optional)', to: '/programs?tab=plan', detail: '~45 min at home: rope, shadowboxing, 6 bag rounds (technique, power, 10s on / 20s moderate), swings, band work, neck and the ankle routine — Gym → ★ Plan → Home: bag + weights. Max 2 a week, never the day before Legs if you go hard. Or rest.' };
   if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk and do the daily routine.` };
   const sess = next ? next.sess : DEFAULT_WEEK[dow];
   if (!sess) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Rest, walk, and the daily routine.' };

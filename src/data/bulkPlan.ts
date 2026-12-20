@@ -1,5 +1,5 @@
 /*
- * Gym → Food → Meal plan. 3,400 kcal lean bulk for 6ft 4 / 86kg,
+ * Gym → Food → Meal plan. 3,100 kcal recomp (was the 3,400 lean bulk until 2026-12-20) for 6ft 4 / 86kg,
  * built from UK label values per 100g (raw/dry unless stated). Macros were
  * calculated from those values; UK labels count fibre at 2 kcal/g, so
  * P×4 + C×4 + F×9 sits slightly under the stated kcal (all within 5%).
@@ -13,11 +13,11 @@ export interface PlanItem {
 }
 
 export const TARGETS = [
-  ['Calories', '3,400 kcal (3,300–3,500)'],
-  ['Protein', '170–190g'],
+  ['Calories', '3,100 kcal (3,000–3,200)'],
+  ['Protein', '180–200g'],
   ['Fat', '70–90g'],
-  ['Carbs', 'The rest (≈450–500g)'],
-  ['Fibre', '30g+'],
+  ['Carbs', 'The rest (≈380–430g), most around training'],
+  ['Fibre', 'Aim for 30g+'],
 ] as const;
 
 export const BREAKFAST: PlanItem[] = [
@@ -137,20 +137,21 @@ export const SHAKES: PlanItem[] = [
 
 /*
  * The week: each day is generated from the options above and checked against
- * the targets (3,300–3,500 kcal, 170–190g protein, 70–90g fat, 30g+ fibre).
+ * the targets (3,000–3,200 kcal, 180–200g protein, 70–90g fat). Re-solved for the recomp on 2026-12-20:
+ * same breakfasts, lunches and dinners, only the snacks changed (the bagel stays on lifting days).
  * Totals are added up by the page from the items, never typed in.
  * Lunches follow the prep: chilli batch Mon–Wed, peri chicken batch Thu–Sat.
  */
 export const WEEK: { day: string; training: string; ids: string[] }[] = [
-  { day: 'Mon', training: 'Push', ids: ['B1', 'L3', 'D1', 'S5', 'S6', 'S7'] },
-  { day: 'Tue', training: 'Pull', ids: ['B3', 'L3', 'D2', 'S1', 'S5', 'S6'] },
-  { day: 'Wed', training: 'Legs', ids: ['B1', 'L3', 'D6', 'S5', 'S6', 'S7'] },
-  { day: 'Thu', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D1', 'S5', 'S6', 'S7'] },
-  { day: 'Fri', training: 'Catch-up or rest', ids: ['B1', 'L5', 'D3', 'S3', 'S5', 'S6'] },
-  { day: 'Sat', training: 'Home bag session or rest', ids: ['B1', 'L5', 'D4', 'S3', 'S5', 'S6'] },
-  { day: 'Sun', training: 'Rest', ids: ['B1', 'L6', 'D5', 'S3', 'S5', 'S6'] },
+  { day: 'Mon', training: 'Push', ids: ['B1', 'L3', 'D1', 'S4', 'S5'] },
+  { day: 'Tue', training: 'Pull', ids: ['B3', 'L3', 'D2', 'S1', 'S2', 'S5'] },
+  { day: 'Wed', training: 'Legs', ids: ['B1', 'L3', 'D6', 'S2', 'S5', 'S7'] },
+  { day: 'Thu', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D1', 'S2', 'S5', 'S7'] },
+  { day: 'Fri', training: 'Catch-up or rest', ids: ['B1', 'L5', 'D3', 'S2', 'S3', 'S6'] },
+  { day: 'Sat', training: 'Home bag session or rest', ids: ['B1', 'L5', 'D4', 'S2', 'S3', 'S5'] },
+  { day: 'Sun', training: 'Rest', ids: ['B1', 'L6', 'D5', 'S2', 'S3', 'S6'] },
 ];
-export const SPORT_EXTRA = 'Kickboxing days (+500 kcal) and a big night out: add a shake on top — Banana Oat Mass Shake (+735 kcal) or Berry Yoghurt Shake (+362) — to cover the extra burn. Protein runs a little over 190g on those days — that is fine.';
+export const SPORT_EXTRA = 'Kickboxing and home bag days (+300 kcal): add the Berry Yoghurt Shake (+362) on top. Protein runs a little over 200g on those days — that is fine.';
 
 export const PREP: { when: string; time: string; steps: [string, string][] }[] = [
   { when: 'Sunday', time: '≈60 min', steps: [
@@ -189,10 +190,10 @@ export const STORAGE: [string, string][] = [
 
 export const SHOPPING: [string, [string, string, string][]][] = [
   ['Meat & fish', [['Chicken breast', '740g', '1 × 1kg pack (freeze the rest)'], ['Turkey breast mince 2%', '665g', '2 × 500g packs (freeze the spare)'], ['5% beef mince', '500g', '1 × 500g pack'], ['Rump steak', '2 steaks', '2 × 255g steaks'], ['Salmon fillet', '140g', '1 × 2-fillet pack (freeze one)']]],
-  ['Dairy & eggs', [['0% fat Greek yoghurt', '1,500g', '3 × 500g tubs'], ['Reduced-fat cottage cheese', '150g', '1 × 300g tub'], ['Light soft cheese', '210g', '2 × 180g tubs'], ['Reduced-fat cheddar', '60g', '1 small block'], ['Semi-skimmed milk', '300ml', '1 × 1-pint bottle']]],
-  ['Fruit & veg', [['Bananas', '2,540g peeled', '≈21'], ['Apples', '450g', '3'], ['Potatoes', '800g', '1 × 1kg bag'], ['Sweet potato', '400g', '2 medium'], ['Onions', '380g', '3'], ['Red peppers', '340g', '3'], ['Carrots', '160g', '2'], ['Broccoli', '150g', '1 small head'], ['Cherry tomatoes', '180g', '1 punnet'], ['Spinach', '40g', '1 small bag'], ['Green beans', '150g', '1 pack']]],
-  ['Frozen', [['Mixed berries', '600g', '1 × 750g bag'], ['Mixed veg', '300g', '1 × 1kg bag'], ['Stir-fry veg', '250g', '1 bag']]],
-  ['Cupboard', [['Microwave basmati rice', '7 pouches', '7 × 250g'], ['Porridge oats', '510g', '1 × 1kg bag'], ['Spaghetti / pasta', '370g', '1 × 500g pack'], ['Egg noodles', '110g', '1 pack'], ['Rice cakes', '≈32', '2 packs'], ['Peanut butter', '315g', '1 × 340g jar'], ['Honey', '265g', '1 × 340g jar'], ['Pitted dates', '120g', '1 × 250g bag'], ['Almonds', '60g', '1 × 200g bag'], ['Chia seeds', '70g', '1 small bag'], ['Chopped tomatoes', '1,000g', '3 × 400g tins'], ['Kidney beans', '360g drained', '2 × 400g tins'], ['Sweetcorn', '240g', '2 small tins'], ['Pesto', '25g', '1 jar'], ['Light mayonnaise', '45g', '1 bottle'], ['Soy sauce, sweet chilli', 'small amounts', '1 bottle each'], ['Olive oil', '75g', '1 bottle']]],
-  ['Bakery', [['Wholemeal bagels', '7', '2 × 5-packs'], ['Wholemeal bread', '6 slices', '1 loaf']]],
+  ['Dairy & eggs', [['0% fat Greek yoghurt', '2,700g', '6 × 500g tubs (or 3 × 1kg)'], ['Reduced-fat cottage cheese', '150g', '1 × 300g tub'], ['Light soft cheese', '150g', '1 × 180g tub'], ['Reduced-fat cheddar', '60g', '1 small block'], ['Semi-skimmed milk', '300ml', '1 × 1-pint bottle'], ['Large eggs', '2', '1 × 6-pack']]],
+  ['Fruit & veg', [['Bananas', '1,740g peeled', '≈15'], ['Apples', '450g', '3'], ['Potatoes', '800g', '1 × 1kg bag'], ['Sweet potato', '400g', '2 medium'], ['Onions', '380g', '3'], ['Red peppers', '340g', '3'], ['Carrots', '160g', '2'], ['Broccoli', '150g', '1 small head'], ['Cherry tomatoes', '180g', '1 punnet'], ['Spinach', '40g', '1 small bag'], ['Green beans', '150g', '1 pack']]],
+  ['Frozen', [['Mixed berries', '1,080g', '2 × 750g bags'], ['Mixed veg', '300g', '1 × 1kg bag'], ['Stir-fry veg', '250g', '1 bag']]],
+  ['Cupboard', [['Microwave basmati rice', '7 pouches', '7 × 250g'], ['Porridge oats', '510g', '1 × 1kg bag'], ['Spaghetti / pasta', '370g', '1 × 500g pack'], ['Egg noodles', '110g', '1 pack'], ['Rice cakes', '≈12', '1 pack'], ['Peanut butter', '240g', '1 × 340g jar'], ['Honey', '245g', '1 × 340g jar'], ['Pitted dates', '80g', '1 × 250g bag'], ['Almonds', '55g', '1 × 200g bag'], ['Chia seeds', '70g', '1 small bag'], ['Chopped tomatoes', '1,000g', '3 × 400g tins'], ['Kidney beans', '360g drained', '2 × 400g tins'], ['Sweetcorn', '240g', '2 small tins'], ['Pesto', '25g', '1 jar'], ['Light mayonnaise', '45g', '1 bottle'], ['Soy sauce, sweet chilli', 'small amounts', '1 bottle each'], ['Olive oil', '75g', '1 bottle']]],
+  ['Bakery', [['Wholemeal bagels', '5', '1 × 5-pack'], ['Wholemeal bread', '6 slices', '1 loaf']]],
   ['Supplements', [['Whey protein', '1 scoop', 'from a 1kg tub'], ['Creatine', '35g (5g a day)', 'from a 250g tub']]],
 ];

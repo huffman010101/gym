@@ -16,8 +16,8 @@ const GOALS: Goal[] = [
   { id: 'size', label: 'Bigger & stronger', dests: [
     { to: '/programs?tab=plan', label: 'Gym → ★ Plan', why: 'The cycle: Push → Pull → Legs → Shoulders & Arms, legs once a week. It shows what is next.' },
     { to: '/looksmax?tab=diet', label: 'Aura → Diet', why: 'Swappable meal plan with full recipes' },
-    { to: '/programs?tab=bulk', label: 'Gym → Track', why: 'Lift tracker, weigh-ins and the bulk in six lines' },
-    { to: '/programs?tab=meals', label: 'Gym → Food → Meal plan', why: '3,400 kcal lean bulk: recipes and shopping list' },
+    { to: '/programs?tab=bulk', label: 'Gym → Track', why: 'Lift tracker, weigh-ins and the recomp check' },
+    { to: '/programs?tab=meals', label: 'Gym → Food → Meal plan', why: '3,100 kcal recomp: recipes and shopping list' },
     { to: '/programs?tab=ai', label: 'Gym → Food → Calories (AI)', why: 'Your calorie number' },
     { to: '/programs?tab=food', label: 'Gym → Food → Fuel log', why: 'Hit the protein number' },
     { to: '/programs?tab=physique', label: 'Gym → Track → Physique', why: 'Measurements and progress photos' },
@@ -69,7 +69,7 @@ const GOALS: Goal[] = [
     { to: '/uni?tab=career', label: 'Uni → Career', why: 'CV, tests, interviews' },
   ] },
   { id: 'fight', label: 'Fighting', dests: [
-    { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Home: bag + weights', why: '40-min boxing session at home with a round timer — bag, kettlebell, dumbbells' },
+    { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Home: bag + weights', why: '~45-min boxing session at home with a round timer — rope, bag, swing, bands, neck' },
     { to: '/combat?tab=focus', label: 'Combat → ★ This Session', why: 'One thing to work on in every kickboxing class' },
     { to: '/combat?tab=fundamentals', label: 'Combat → Fundamentals', why: 'Stance, base, clinch' },
     { to: '/combat?tab=striking', label: 'Combat → Striking', why: 'Punch power, kicks, defence, footwork, home sessions' },
