@@ -15,7 +15,7 @@ import { ChevronDown, TrendingUp, AlertTriangle, Trash2, Plus, ArrowUp, ArrowDow
  * entries without `sets`) plus the optional full `sets` list.
  *
  * The list of lifts comes from the plan (gymPlan.ts, `track: true`). Rep ranges can change
- * (the heavy lifts moved to 3-5s on 2026-11-30; the dumbbell presses to 6-8 on 2026-12-05).
+ * (the heavy lifts moved to 3-5s on 2026-11-30; the dumbbell presses to 6-8 on 2026-12-05, then 4-6 on 2026-12-20).
  * A lift whose range changed carries `since`; sets logged before it (or on that
  * day but >2 reps over the new top) are "old range": they stay
  * in the history but do not count toward best/stall/gain, so a switch to
@@ -28,8 +28,8 @@ type Entry = { d: string; kg: number; reps: number; sets?: Set[] };
 type Log = Record<string, Entry[]>;
 interface Lift { id: string; name: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; sets?: number; heavy?: boolean }
 
-/** "Hemsworth standards" — rough strength targets for the main lifts at 6ft 4. */
-const GOALS: Record<string, [number, number]> = { incline: [40, 8], chestpress: [120, 8], pullup: [30, 6], row: [40, 8], curl: [18, 10], ohp: [34, 8], trap: [200, 5] };
+/** "Hemsworth standards" — rough targets for the size lifts. The heavy lifts' targets are STRENGTH_TARGETS (StrengthTargets card). */
+const GOALS: Record<string, [number, number]> = { chestpress: [120, 8], row: [40, 8] };
 
 /** The tracked lifts, straight from the plan (gymPlan.ts `track: true`), in session order. */
 export const LIFTS: Lift[] = ALL_EXERCISES.filter(e => e.track && e.log === 'kg').map(e => ({ ...liftOf(e), goal: GOALS[e.id] }));

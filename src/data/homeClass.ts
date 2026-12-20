@@ -113,3 +113,17 @@ export function roundLabel(exId: string, set: number): string {
   const base = exId === 'bag_tech' ? 0 : exId === 'bag_power' ? 2 : 4;
   return `Bag round ${base + set + 1}`;
 }
+
+/**
+ * Rating a finished class (gymforge_bag_log, newest first, cap 60). Finishing already moved the class on;
+ * "sloppy" puts it back so the same class comes up again.
+ */
+export type ClassRate = 'sharp' | 'ok' | 'sloppy';
+const LOG = 'gymforge_bag_log';
+export function classLog(): { d: string; cls: number; rate: ClassRate }[] {
+  try { return JSON.parse(localStorage.getItem(LOG) || '[]'); } catch { return []; }
+}
+export function rateClass(d: string, cls: number, rate: ClassRate) {
+  try { localStorage.setItem(LOG, JSON.stringify([{ d, cls, rate }, ...classLog().filter(x => !(x.d === d && x.cls === cls))].slice(0, 60))); } catch { /* quota */ }
+  setClass(rate === 'sloppy' ? cls : cls + 1);
+}

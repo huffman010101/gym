@@ -147,11 +147,17 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   const info = useMemo(() => {
     const out: Record<string, { prev: DoneSet[]; best: number; target?: Guide }> = {};
     for (const e of session.exercises) {
-      out[e.id] = {
-        prev: previousSets(e.id),
-        best: countsForBest(e) ? priorBest(e.id, e.bw ? bw : 0) : 0,
-        target: guide(e, bw) ?? undefined,
-      };
+      const prev = previousSets(e.id);
+      let target = guide(e, bw) ?? undefined;
+      // Deload week: last time's working weight, the bottom of the range, 4+ reps left — never a progression step.
+      if (w.deload && e.log === 'kg' && e.progression === 'double' && prev.some(p => p.kg !== undefined)) {
+        const kg = Math.max(...prev.map(p => p.kg ?? 0));
+        const reps = parseInt(lowerReps(e), 10) || undefined;
+        target = { kg, reps, dir: 'keep', msg: `Deload: same ${fmt(kg)}kg as last time${reps ? `, ${reps}${unitOf(e)} a set` : ''}, at least 4 reps left in the tank. Half the sets. This session doesn't count toward next time's weights.` };
+      } else if (w.deload && target) {
+        target = { ...target, msg: `Deload week: half the sets, easy. ${target.msg}` };
+      }
+      out[e.id] = { prev, best: countsForBest(e) ? priorBest(e.id, e.bw ? bw : 0) : 0, target };
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,7 +168,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   const isBest = (e: Ex, kg: string, reps: string) => {
     const best = info[e.id]?.best ?? 0;
     const k = parseFloat(kg), r = parseInt(reps, 10);
-    return countsForBest(e) && best > 0 && !isNaN(k) && r > 0 && epley(k + (e.bw ? bw : 0), r) > best + 0.01;
+    return !w.deload && countsForBest(e) && best > 0 && !isNaN(k) && r > 0 && epley(k + (e.bw ? bw : 0), r) > best + 0.01;
   };
   const fill = (e: Ex, i: number) => {
     const { prev, target } = info[e.id] ?? { prev: [] };
@@ -241,6 +247,11 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
           ? 'Slow and controlled — tick each set. This routine does not move the gym cycle on.'
           : 'Before you start: the Warm-up tick below, and the warm-up sets shown on the heavy lift. Not eaten for 3+ hours? A banana or a bagel with honey now.'}
       </p>
+      {w.deload && (
+        <p className="rounded-xl border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-[12px] text-sky-100 leading-relaxed" data-testid="deload-note">
+          <span className="font-bold">Deload week.</span> Half the sets, last time's weights, every set stopped with 4+ reps left. No failure sets, no bests. The cycle moves on as normal, and next time's weights ignore this session.
+        </p>
+      )}
       {w.sess === 'bag' && <HomeClassCard cls={cls} locked />}
       {w.ex.map(x => {
         const e = exOf(x.id);

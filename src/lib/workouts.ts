@@ -15,10 +15,10 @@ import { liftOf, plannedReps, plannedSets, isExtra, type Ex, type SessId } from 
 export interface WSet { kg: string; reps: string; done: boolean }
 export interface WEx { id: string; sets: WSet[] }
 /** restEnd/restFor time the rest — or, with phase 'work', a bag round (workEx/workSet = the round's set). */
-export interface ActiveWorkout { sess: SessId; start: number; ex: WEx[]; restEnd?: number; restFor?: number; phase?: 'work'; workEx?: string; workSet?: number; /** Home bag: which of the four classes (homeClass.ts). */ cls?: number }
+export interface ActiveWorkout { sess: SessId; start: number; ex: WEx[]; restEnd?: number; restFor?: number; phase?: 'work'; workEx?: string; workSet?: number; /** Home bag: which of the four classes (homeClass.ts). */ cls?: number; /** Started in a deload week (deload.ts). */ deload?: boolean }
 export interface DoneSet { kg?: number; reps?: number }
 export interface SavedEx { id: string; name: string; log: 'kg' | 'reps' | 'tick'; unit?: string; sets: DoneSet[] }
-export interface SavedWorkout { id: string; sess: SessId; d: string; start: number; end: number; ex: SavedEx[]; prs: string[] }
+export interface SavedWorkout { id: string; sess: SessId; d: string; start: number; end: number; ex: SavedEx[]; prs: string[]; cls?: number; deload?: boolean }
 
 const KA = 'gymforge_workout_active';
 const KH = 'gymforge_workouts';
@@ -38,6 +38,7 @@ type LiftEntry = { d: string; kg: number; reps: number; sets?: { kg: number; rep
 /** Last time's sets for an exercise: the latest workout that has it, else the lift tracker's latest entry. */
 export function previousSets(exId: string): DoneSet[] {
   for (const w of loadHistory()) {
+    if (w.deload) continue; // a deload week's light sets never set next time's numbers
     const e = w.ex.find(x => x.id === exId);
     if (e && e.sets.length) return e.sets;
   }
@@ -86,14 +87,14 @@ export function finishWorkout(
     const valid = sets.filter(s => s.reps);
     if (!valid.length) continue;
     const top = valid.reduce((b, s) => (epley((s.kg ?? 0) + bw, s.reps!) > epley((b.kg ?? 0) + bw, b.reps!) ? s : b));
-    const prior = m.pr === false ? 0 : priorBest(e.id, bw); // throws and carries never count as a "new best"
+    const prior = m.pr === false || a.deload ? 0 : priorBest(e.id, bw); // throws and carries never count as a "new best"
     if (prior > 0 && epley((top.kg ?? 0) + bw, top.reps!) > prior + 0.01) prs.push(`${m.name}: ${top.kg}kg × ${top.reps}`);
-    if (tracked[e.id]) {
+    if (tracked[e.id] && !a.deload) {
       const entry: LiftEntry = { d, kg: top.kg ?? 0, reps: top.reps!, sets: valid.map(s => ({ kg: s.kg ?? 0, reps: s.reps! })) };
       lifts[e.id] = [...(lifts[e.id] ?? []).filter(x => x.d !== d), entry].slice(-60);
     }
   }
-  const saved: SavedWorkout = { id: `${a.start}`, sess: a.sess, d, start: a.start, end: Date.now(), ex, prs };
+  const saved: SavedWorkout = { id: `${a.start}`, sess: a.sess, d, start: a.start, end: Date.now(), ex, prs, ...(a.cls ? { cls: a.cls } : {}), ...(a.deload ? { deload: true } : {}) };
   write(KL, lifts);
   // An empty workout (nothing ticked on any current exercise) is not worth a history entry.
   if (ex.length) write(KH, [saved, ...loadHistory().filter(w => w.id !== saved.id)].slice(0, 200));
@@ -120,6 +121,7 @@ export const duration = (ms: number) => { const m = Math.round(ms / 60000); retu
 export function exerciseHistory(exId: string): LiftEntry[] {
   const byDay: Record<string, LiftEntry> = {};
   for (const w of loadHistory()) {
+    if (w.deload) continue;
     const e = w.ex.find(x => x.id === exId);
     const sets = e?.sets.filter(s => s.kg !== undefined && s.reps).map(s => ({ kg: s.kg!, reps: s.reps! })) ?? [];
     if (!sets.length) continue;

@@ -155,7 +155,7 @@ plan's `WEEK` labels follow the default week. The owner has NO weekend football 
 
 **Sessions** live in `src/data/gymPlan.ts` (`SESSIONS` in cycle order, `ANKLE_ROUTINE`, `RULES`) — his 12-11 plan, unchanged
 exercises. Still out: weighted dips, barbell bench and push press (wrists). Push: med ball shot-put (`mb_shotput`) → incline DB
-press (heavy 4 × 6-8) → machine chest press (`chestpress`) → high-to-low fly → **A** lateral (`lateral_push`) + pushdown →
+press (heavy 4 × 4-6 since 2026-12-20, `since: STRENGTH`) → machine chest press (`chestpress`) → high-to-low fly → **A** lateral (`lateral_push`) + pushdown →
 overhead extension → cable crunch. Pull: explosive pull-up → weighted pull-up (heavy 4 × 3-5) → row → pulldown → face pull →
 **A** incline curl + single-arm cable lateral → incline hammer curl (`incline_hammer`; old `hammer` history is LEGACY) → neck
 4 ways (`neck_pull`) → ab wheel rollout 3 × 6-12 (`ab_wheel`, bodyweight progression, `rir`; added 2026-12-20 when he asked for "the best
@@ -164,7 +164,7 @@ warm-up → sprints 5 × 20m → box jump 4 × 3 → trap bar (heavy, `emptyBar`
 id, `track`, `since` 2026-12-20) → leg press 2-3 × 8-12 → seated leg curl (`feeder`) → **A** leg extension + calves → Nordic
 3 × 3-5 (the third set is what takes hamstrings to 10; first 2 weeks of Nordics = 2 sets) → Copenhagen. Shoulders & Arms:
 scoop toss (`mb_scoop`) → landmine punch press 3 × 5 each side (`landmine_press`, explode/ballistic, neutral grip — allowed; shrug
-removed, traps come from the farmer carry and trap bar) → seated DB press (heavy) → lateral 4 × 12-20 → rear delt → farmer carry →
+removed, traps come from the farmer carry and trap bar) → seated DB press (heavy 4 × 4-6, `since: STRENGTH`) → lateral 4 × 12-20 → rear delt → farmer carry →
 **A** preacher (`feeder`) + single-arm pushdown → **B** Bayesian cable curl (`bayesian`) + hanging leg raise → neck 4 ways
 (`neck_sh`). The 5-day trial's ids (`incline_machine`, `fly_low`, `cable_row`, `warmup_upper`, `warmup_legs`) and `shrug` are gone
 from the plan but stay in history.
@@ -178,7 +178,7 @@ external rotation → `neck_band` → `bag_ankle` (no hops) → `bag_cooldown` s
 `src/data/homeClass.ts` (`HOME_CLASSES`: left cross + left kick · hooks, rolls, clinch knees · teeps, kicks, elbows · counters +
 switch kicks), each with a brief, "watch all session", and a script for 2 shadow + 6 bag rounds (combos, cue, fault), written
 southpaw (`SOUTHPAW_KEY`). `gymforge_bag_class` = the next class; a bag workout stores `cls` at Start and finishing it moves the
-class on by one; `HomeClassCard` (bag card on the Plan, with 1-4 picker; locked at the top of the workout) shows it, each round
+class on by one (v104: the Finish summary asks Sharp / OK / Sloppy — `rateClass()` logs `gymforge_bag_log` and Sloppy puts the same class back up); `HomeClassCard` (bag card on the Plan, with 1-4 picker; locked at the top of the workout) shows it, each round
 exercise lists its rounds' scripts, and the round timer shows the running round's combos + cue (`roundScript`). Max 2 a week, skipped in deload
 weeks, never the day before Legs if done hard (all in its note). The wrist curls dropped out — strikeManual still prescribes them.
 Extras are NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle' | 'bag'`
@@ -218,7 +218,7 @@ from the mode tag; untagged farmer and leg raise carry `rir`).
 prints them — it runs inside `npm run build` (never fails it) and as `npm run check:plan`. Legs are exempt from "≥ 2× a week"
 (his choice) but quads and hamstrings must stay ≥ 10. Known failures on 2026-12-20, reported to him, not fixed unasked: chest and
 lats 1× a week; front delts 7.5, mid back 9.5, glutes 8, calves 3 under 10; side delts and (since the ab wheel) abs on Push → Pull (the
-cycle's CLASH exempts them — any 3 ab days in a 4-day cycle touch); incline and seated press 6-8 reps (top of range ≈ 75% 1RM). "~10 per session" passes up to 11 (Pull biceps 11).
+cycle's CLASH exempts them — any 3 ab days in a 4-day cycle touch). Check 7 (strength ≤ 6 reps) passes since v104 moved incline and seated press to 4-6. "~10 per session" passes up to 11 (Pull biceps 11).
 When you change the plan, read the printed result and tell him any new failure.
 
 **Plan look (v100, 2026-12-20, "make the layout look cool"):** Eat today is a ring (eaten share, or the 7am→10pm pace when
@@ -240,11 +240,29 @@ fight speed-strength, strength killers, realistic targets) → **Sets, reps and 
 (`SETS_BY_GOAL` + `HOW_REPS`), **Warm-up sets** (`WARMUP_SETS`), **Before you train** (`BEFORE_TRAINING`, pre-workout food;
 caffeine 200-250mg — a double espresso is only ~130-150mg) → the four session cards → the Ankle routine card → **How your
 weights go up** (`PROGRESSION_EXAMPLE`, a worked incline example at his real weights — best 40kg × 5 per hand unassisted,
-42.5 with a spot (2026-12-06), so 4 × 6-8 starts at 37.5 — that must match `advise()`) → How to run it (`RULES`; deload when
+42.5 with a spot (2026-12-06), so 4 × 4-6 starts at 40 and rep-outs to 7s before 42.5 — that must match `advise()`) → How to run it (`RULES`; deload when
 2+ lifts go backwards twice or joints ache, else every 6-8 weeks) → **Adjusting food** (`ADJUSTING_FOOD`) → **How to train
 for muscle** (`TRAINING`). His gym's dumbbells go up in 2.5kg, so every `kg per hand` exercise has `step: 2.5`. Every
 heavy-lift workout shows ramp sets from `warmupSets()` (≈50/70/85%, rounded down to the step; pull-ups: bodyweight then half
 the added weight).
+
+**v104 additions (2026-12-20, "think of what else you can add" → he picked all four training ideas + body scans):**
+- **Strength targets** (`STRENGTH_TARGETS` in gymPlan.ts = PLAYBOOK's "realistic targets"; `StrengthTargets.tsx` on Track → Lifts &
+  weight, under the tracker): bars of best Epley max vs the target's, from `exerciseHistory`. Pull-up compares the ADDED part (bodyweight
+  in the total made 20kg read as 81%); farmer = kg per hand on a 40m set (shorter scales down); bodyweight targets use
+  `latestBodyweight()`. LiftTracker's `GOALS` dropped incline/ohp/pullup/trap so each lift has one target.
+- **Deload week** (`src/lib/deload.ts`, `gymforge_deload` {start, skip}): `deloadDue()` = 2+ tracked lifts whose best e1RM fell two
+  sessions running (current range, only sessions after the last deload) or 6+ weeks since the last deload / `PLAN_START`, and only
+  with a gym workout in the last 14 days. `DeloadCard` tops the Plan: Start (7 days) / Not now (asks again in 14). In the week, Start
+  halves the sets (`deloadSets`, ticks stay whole, extras untouched) and stamps `deload: true`; the workout pre-fills last time's
+  weight at the bottom of the range ("4+ reps left"), shows no trophies, and `finishWorkout` writes no lift-tracker entry — and
+  `exerciseHistory`/`previousSets` skip deload workouts, so a light week never reads as a stall. The cycle still counts them.
+- **Body scan** (`src/lib/bodyscan.ts`, `BodyScan.tsx` at the top of Track → Physique, `gymforge_bodyscan` one per date): imports the
+  Boditrax account export (multi-section CSV; reads ONLY the "User Scan Details" section, never name/email/DOB/logins). Two layouts:
+  `ScanTimeUtc,Measurement,Value` (2026-12, has `FatPercentage`) and `BodyMetricTypeId,Value,CreatedDate` (US dates) — columns by
+  name; no % row → FatMass ÷ BodyWeight. Manual Add too. Shows fat %, fat kg, muscle, visceral, a bar to the abs range (10-12%,
+  `ABS_PCT`), and a trend only for scans 21+ days apart. **Never hardcode his scan numbers in the repo.** The honesty note
+  (BIA swings 1-3% with water) stays.
 
 **Eat today** (top of ★ Plan, `src/lib/intake.ts`): the ONE daily target — RECOMP since 2026-12-20: 3,100 kcal / 180g protein
 (180-200), fat 80, carbs the rest; +300 on a kickboxing day or a home bag day (not both). The base moves in stored ±150 steps
@@ -414,7 +432,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v103`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v104`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
