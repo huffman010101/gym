@@ -91,8 +91,8 @@ export function loggedSessions(): { d: string; sess: Sess }[] {
   return Object.entries(out).map(([d, sess]) => ({ d, sess })).sort((a, b) => b.d.localeCompare(a.d));
 }
 
-/** left = sessions still to do this round (CYCLE.length = a fresh round: the last one was just finished). */
-export interface Next { sess: Sess; doneToday?: Sess; why: string; rest?: boolean; extra?: boolean; left: number }
+/** done = sessions already done this round (in the Plan's cycle track); left = sessions still to do this round (CYCLE.length = a fresh round: the last one was just finished). */
+export interface Next { sess: Sess; doneToday?: Sess; why: string; rest?: boolean; extra?: boolean; left: number; done: Sess[] }
 
 const addDays = (day: string, n: number) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return localDay(d); };
 
@@ -139,7 +139,7 @@ export function nextSession(now = new Date()): Next {
   const skipped: string[] = [];
   for (const s of order) {
     const why = blocked(s);
-    if (!why) return { sess: s, doneToday, left: order.length, why: skipped.length ? `${label} ${skipped[0]}, so ${SESSION_NAME[s]} goes first — then back to ${SESSION_NAME[order[0]]}.` : label };
+    if (!why) return { sess: s, doneToday, left: order.length, done: [...round], why: skipped.length ? `${label} ${skipped[0]}, so ${SESSION_NAME[s]} goes first — then back to ${SESSION_NAME[order[0]]}.` : label };
     skipped.push(why);
   }
   const first = order[0] ?? CYCLE[0];
@@ -148,7 +148,7 @@ export function nextSession(now = new Date()): Next {
   if (order.length === 1 && order[0] === 'legs') {
     const lastAt = last ? CYCLE.indexOf(last) + 1 : 0;
     const extra = [...CYCLE.slice(lastAt), ...CYCLE.slice(0, lastAt)].find(s => s !== 'legs' && !blocked(s));
-    if (extra) return { sess: extra, doneToday, extra: true, left: order.length, why: `${label} ${skipped[0]}, so an extra ${SESSION_NAME[extra]} — Legs comes on the first day it fits.` };
+    if (extra) return { sess: extra, doneToday, extra: true, left: order.length, done: [...round], why: `${label} ${skipped[0]}, so an extra ${SESSION_NAME[extra]} — Legs comes on the first day it fits.` };
   }
-  return { sess: first, doneToday, rest: true, left: order.length, why: `${label} ${skipped[0] ?? ''}${skipped.length > 1 ? ' and nothing else left this round fits' : ''} — ${doneToday ? 'tomorrow is' : 'today is'} a rest day, then ${SESSION_NAME[first]}.` };
+  return { sess: first, doneToday, rest: true, left: order.length, done: [...round], why: `${label} ${skipped[0] ?? ''}${skipped.length > 1 ? ' and nothing else left this round fits' : ''} — ${doneToday ? 'tomorrow is' : 'today is'} a rest day, then ${SESSION_NAME[first]}.` };
 }
