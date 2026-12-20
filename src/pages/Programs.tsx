@@ -218,7 +218,7 @@ function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
 
 const SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'C & B', shoulders: 'S & A' };
 
-/** His week as seven tiles (done · today/next · to come · weekend rest) and the next 7 days as a strip. */
+/** His week as seven tiles (done · today/next · to come · rest) and the next 7 days as a strip. */
 function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: boolean; onKb: () => void }) {
   const [kbOpen, setKbOpen] = useState(false);
   const kb = kickboxingDays();
@@ -231,7 +231,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
         <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your week</p>
         <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this week</p>
       </div>
-      <ol className="grid grid-cols-7 gap-1 mt-3" aria-label="Monday Push, Tuesday Pull, Wednesday Legs, Thursday Chest and Back, Friday Shoulders and Arms, weekend rest">
+      <ol className="grid grid-cols-7 gap-1 mt-3" aria-label="Monday Push, Tuesday Pull, Wednesday Legs, Thursday rest, Friday Chest and Back, Saturday Shoulders and Arms, Sunday rest">
         {SPLIT.map((c, i) => {
           const done = next.doneSlots.includes(i);
           const on = i === onSlot;
@@ -247,7 +247,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
           );
         })}
       </ol>
-      <p className="text-[11px] text-gray-500 mt-1.5">Missed one? It comes later in the week — Saturday is the catch-up. Monday always starts fresh at Push.{next.owedLegs ? ' Legs comes on the first day it fits.' : ''}</p>
+      <p className="text-[11px] text-gray-500 mt-1.5">Missed one? The week slides back a day — Thursday's rest becomes the catch-up. Monday always starts fresh at Push.{next.owedLegs ? ' Legs comes on the first day it fits.' : ''}</p>
 
       <div className="mt-3 rounded-xl bg-black/25 px-3 py-2.5" data-testid="next-up">
         <p className="text-[14px] font-black text-orange-100">{head}</p>
@@ -269,7 +269,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
         })}
       </div>
       <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
-        Five sessions, Monday to Friday, about an hour each. Legs once a week, never on or the day before kickboxing —
+        Five sessions, about an hour each, with a rest day after Legs. Legs once a week, never on or the day before kickboxing —
         then the next session goes first and Legs comes on the first day it fits. Home bag class optional, max 2 a week.
         Kickboxing: {kb.length ? kb.map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : 'on a break'}.
       </p>
@@ -428,8 +428,8 @@ export default function Programs() {
       {bat && <SkinBackdrop kind="bat" />}
       <div className={`max-w-2xl mx-auto px-5 ${bat ? '' : 'pt-6'}`}>
         {bat
-          ? <BatHero title="GYM" subtitle="Mon Push · Tue Pull · Wed Legs · Thu Chest & Back · Fri Shoulders." />
-          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Mon Push · Tue Pull · Wed Legs · Thu Chest & Back · Fri Shoulders" />}
+          ? <BatHero title="GYM" subtitle="Mon Push · Tue Pull · Wed Legs · Fri Chest & Back · Sat Shoulders." />
+          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Mon Push · Tue Pull · Wed Legs · Fri Chest & Back · Sat Shoulders" />}
 
         <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />
         {group.subs.length > 1 && (
@@ -579,7 +579,7 @@ export default function Programs() {
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Hard sets per muscle per week (a helper muscle counts half): biceps 18.5, lats 16, triceps 14.5, chest 13, rear delts 12.5, mid back 12.5,
-              side delts 12, quads 11, abs 10.5, hamstrings 10, glutes 8.5, front delts 7.5 (plus both heavy presses), calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
+              side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front delts 7.5 (plus both heavy presses), calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}

@@ -1,8 +1,38 @@
 import { useState } from 'react';
 import { ChevronDown, Swords } from 'lucide-react';
-import { HOME_CLASSES, SOUTHPAW_KEY, STANCE_NOTE, BAG_SETUP, currentClass, setClass, type ClassRound } from '../data/homeClass';
+import { HOME_CLASSES, SOUTHPAW_KEY, STANCE_NOTE, BAG_SETUP, STRIKE_TECH, strikesIn, currentClass, setClass, type ClassRound } from '../data/homeClass';
 
-/** One round's script: title, the combos as chips, the cue and the usual fault. */
+/** Step-by-step technique for every strike the round calls (southpaw), behind a tap. */
+function RoundTechnique({ r, startOpen = false }: { r: ClassRound; startOpen?: boolean }) {
+  const keys = strikesIn(r);
+  const [open, setOpen] = useState(startOpen);
+  if (!keys.length) return null;
+  return (
+    <div className="mt-2" data-testid="round-technique">
+      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-2 text-left rounded-lg bg-white/[0.05] px-2.5 py-1.5" aria-expanded={open}>
+        <span className="text-[11px] font-bold text-sky-200">How to throw them: <span className="font-semibold text-gray-300">{keys.map(k => STRIKE_TECH[k].name.replace(/ \(.*\)$/, '')).join(' · ')}</span></span>
+        <ChevronDown size={13} className={`text-sky-200 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="mt-1.5 space-y-2.5">
+          {keys.map(k => { const t = STRIKE_TECH[k]; return (
+            <div key={k} className="rounded-lg border border-white/[0.06] px-2.5 py-2">
+              <p className="text-[12px] font-black text-white">{t.name}</p>
+              <ol className="mt-1 space-y-0.5 list-decimal list-inside">
+                {t.steps.map(st => <li key={st} className="text-[11.5px] text-gray-300 leading-snug">{st}</li>)}
+              </ol>
+              {t.power !== '—' && <p className="text-[11px] text-gray-400 leading-snug mt-1"><span className="text-orange-300/90 font-semibold">Power: </span>{t.power}</p>}
+              <p className="text-[11px] text-gray-400 leading-snug mt-0.5"><span className="text-amber-300/90 font-semibold">Fault: </span>{t.fault}</p>
+            </div>
+          ); })}
+          <p className="text-[10.5px] text-gray-500">Power, speed and drills for every strike: Combat → Every strike.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One round's script: title, the combos as chips, the cue, the usual fault and how to throw each strike. */
 export function RoundScript({ label, r, active }: { label: string; r: ClassRound; active?: boolean }) {
   return (
     <div className={`rounded-xl px-3 py-2.5 ${active ? 'bg-red-500/15 border border-red-400/40' : 'bg-black/25'}`} data-testid="round-script">
@@ -12,6 +42,7 @@ export function RoundScript({ label, r, active }: { label: string; r: ClassRound
       </div>
       <p className="text-[11px] text-gray-300 leading-relaxed mt-1.5"><span className="text-emerald-300/90 font-semibold">Look for: </span>{r.cue}</p>
       <p className="text-[11px] text-gray-400 leading-relaxed mt-0.5"><span className="text-amber-300/90 font-semibold">Fault: </span>{r.fault}</p>
+      <RoundTechnique r={r} />
     </div>
   );
 }
