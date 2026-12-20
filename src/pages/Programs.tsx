@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, Dumbbell, RotateCw, Play, Trophy, Flame } from 'lucide-react';
-import { dailyTarget, eatenToday, eatNow, dayFraction } from '../lib/intake';
+import { ChevronDown, Dumbbell, RotateCw, Play, Trophy, Flame, Check } from 'lucide-react';
+import { dailyTarget, targetMacros, eatenToday, eatNow, dayFraction } from '../lib/intake';
 import LiftTracker, { LIFTS, latestBodyweight } from '../components/LiftTracker';
 import WorkoutSession from '../components/WorkoutSession';
 import WorkoutHistory from '../components/WorkoutHistory';
@@ -16,7 +16,7 @@ import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
 import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
-import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES } from '../lib/cycle';
+import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, CYCLE, DEFAULT_WEEK, type Next, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 
 /*
@@ -44,33 +44,45 @@ function resolveTab(t: string | null): Tab | null {
 }
 const groupOf = (t: Tab) => GROUPS.find(g => g.subs.some(x => x.id === t))!;
 
+// The mode tag as a small chip on each row: speed work, the strength lift, size work or prehab.
+const MODE_CHIP: Record<string, [string, string]> = {
+  explode: ['Explode', 'text-orange-200 bg-orange-500/15'],
+  throw: ['Throw', 'text-orange-200 bg-orange-500/15'],
+  heavy: ['Heavy', 'text-red-200 bg-red-500/15'],
+  squeeze: ['Squeeze', 'text-cyan-200 bg-cyan-500/10'],
+  prehab: ['Prehab', 'text-gray-300 bg-white/8'],
+};
+
 function ExRow({ e, num, ss, bw }: { e: Ex; num: number; ss?: string; bw: number }) {
   const [open, setOpen] = useState(false);
   // The weight the app will pre-fill next time — visible before you press Start (double progression only).
   const a = suggest(e, bw);
+  const chip = e.mode ? MODE_CHIP[e.mode] : null;
   return (
-    <button onClick={() => setOpen(o => !o)} className={`w-full text-left px-4 py-2.5 block ${ss ? 'bg-orange-500/[0.04]' : ''}`}>
-      <div className="flex items-baseline gap-3">
-        <span className={`font-black text-[11px] w-5 flex-shrink-0 ${ss ? 'text-orange-300' : 'text-orange-500/70'}`} data-testid={ss ? 'ss-label' : undefined}>{ss ?? num}</span>
-        <span className="flex-1 min-w-0 text-[13px] text-gray-200">
-          {e.name}
-          {e.heavy && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/90 bg-red-500/10 rounded px-1 py-0.5">heavy</span>}
+    <button onClick={() => setOpen(o => !o)} className={`w-full text-left px-3.5 py-3 block transition-colors hover:bg-white/[0.02] ${e.heavy ? 'bg-red-500/[0.04]' : ''}`}>
+      <div className="flex items-center gap-3">
+        <span className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-[11px] font-black tabular-nums ${ss ? 'bg-orange-500/20 text-orange-200' : e.heavy ? 'bg-red-500/20 text-red-200' : 'bg-white/[0.06] text-gray-400'}`} data-testid={ss ? 'ss-label' : undefined}>{ss ?? num}</span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[14px] font-semibold text-gray-100 leading-snug">{e.name}</span>
+          <span className="flex items-center gap-1.5 mt-0.5 text-[10px] text-gray-500">
+            {chip && <span className={`font-bold rounded px-1.5 py-px ${chip[1]}`}>{chip[0]}</span>}
+            {e.rest ? <span className="tabular-nums">rest {mmss(e.rest)}</span> : ss?.endsWith('1') ? <span>straight into {ss[0]}2</span> : null}
+          </span>
         </span>
-        <span className="text-right flex-shrink-0">
-          <span className="block text-[11px] font-bold text-orange-400/90">{e.sets}</span>
+        <span className="text-right flex-shrink-0 max-w-[42%]">
+          <span className="block text-[13px] font-black text-white tabular-nums leading-tight">{e.sets}</span>
           {a && (
-            <span className={`block text-[10px] font-semibold tabular-nums ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-gray-400'}`} data-testid="ex-next">
+            <span className={`block text-[11px] font-semibold tabular-nums mt-0.5 ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-orange-300/90'}`} data-testid="ex-next">
               {e.bw ? '+' : ''}{a.kg}kg × {a.reps}{e.unit === 'm' ? 'm' : ''}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}
             </span>
           )}
         </span>
       </div>
       {open && (
-        <div className="pl-7 pt-1.5 space-y-1">
+        <div className="ml-10 mt-2.5 space-y-1.5 rounded-xl bg-black/25 px-3 py-2.5">
           <p className="text-xs text-gray-400 leading-relaxed"><span className="text-emerald-300/80 font-semibold">How: </span>{e.how}</p>
           {a && <p className="text-xs text-gray-400 leading-relaxed"><span className="text-orange-300/80 font-semibold">Next time: </span>{a.msg}</p>}
           {(() => { const f = focusOf(e); return f ? <p className="text-xs text-gray-400 leading-relaxed">{f.label && <span className="text-orange-300/80 font-semibold">{f.label}: </span>}{f.text}{f.cue ? `${f.text ? ' ' : ''}Form: ${f.cue}` : ''}</p> : null; })()}
-          <p className="text-xs text-gray-500 leading-relaxed"><span className="text-orange-300/80 font-semibold">Rest: </span>{e.rest ? mmss(e.rest) : '—'}</p>
           <p className="text-xs text-gray-500 leading-relaxed"><span className="text-orange-300/80 font-semibold">Why: </span>{e.why}</p>
         </div>
       )}
@@ -78,41 +90,62 @@ function ExRow({ e, num, ss, bw }: { e: Ex; num: number; ss?: string; bw: number
   );
 }
 
-function SessionCard({ s, isNext, today, onStart }: { s: Session<SessId>; isNext: boolean; today?: boolean; onStart: () => void }) {
+function SessionCard({ s, idx, isNext, today, onStart }: { s: Session<SessId>; idx?: number; isNext: boolean; today?: boolean; onStart: () => void }) {
   const [open, setOpen] = useState(isNext);
   const bw = latestBodyweight() ?? 80;
   const nums = itemNumbers(s);
   const extra = isExtra(s.id);
+  const work = s.exercises.filter(e => e.progression !== 'none');
+  const sets = work.reduce((t, e) => t + plannedSets(e), 0);
+  const heavy = s.exercises.find(e => e.heavy);
+  // Rows grouped so a superset sits in one bracket: [head exercise, partner?].
+  const groups: Ex[][] = [];
+  for (const e of s.exercises) {
+    const ss = supersetOf(s, e);
+    if (ss?.pos === 2 && groups.length && groups[groups.length - 1][0].superset === e.superset) groups[groups.length - 1].push(e);
+    else groups.push([e]);
+  }
   return (
-    <div className={`bg-[#111] border rounded-2xl overflow-hidden ${isNext ? 'border-orange-400/45' : 'border-white/8'}`} data-session={s.id}>
-      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
-        <span className="min-w-0">
-          <span className="block font-black text-gray-100">
-            {s.name}{extra && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-500/15 rounded-full px-2 py-0.5 align-middle">optional · home</span>}{isNext && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-orange-300 bg-orange-500/15 rounded-full px-2 py-0.5 align-middle">{today ? 'today' : 'next'}</span>}
+    <div className={`rounded-[1.25rem] border overflow-hidden ${isNext
+      ? 'bg-gradient-to-br from-orange-500/[0.16] via-[#15161d]/90 to-[#111218]/90 border-orange-400/45 shadow-[0_14px_36px_-16px_rgb(var(--g-500)/0.45)]'
+      : 'bg-[#16171f]/75 border-white/[0.07] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]'}`} data-session={s.id}>
+      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left">
+        <span className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 text-2xl font-black font-hud ${isNext ? 'bg-orange-400 text-black' : extra ? 'bg-amber-500/15 text-amber-200' : 'bg-white/[0.06] text-gray-300'}`}>{extra ? '+' : idx}</span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center flex-wrap gap-x-2 gap-y-1">
+            <span className="font-black text-[17px] text-white leading-tight">{s.name}</span>
+            {extra && <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-500/15 rounded-full px-2 py-0.5">optional · home</span>}
+            {isNext && <span className="text-[10px] font-black uppercase tracking-wider text-black bg-orange-300 rounded-full px-2 py-0.5">{today ? 'today' : 'next'}</span>}
           </span>
-          <span className="block text-[11px] text-gray-500 mt-0.5">{s.focus}</span>
+          <span className="block text-[12px] text-gray-400 mt-0.5 leading-snug">{s.focus}</span>
+          <span className="block text-[11px] text-gray-500 mt-1 tabular-nums" data-testid="session-meta">
+            {extra ? `${s.exercises.length} items` : `${work.length} exercises · ${sets} sets`}{heavy ? <> · <span className="text-red-300/90 font-semibold">{heavy.name}</span></> : null}
+          </span>
         </span>
         <ChevronDown size={16} className={`text-gray-500 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <>
-          <div className="px-4 pb-2.5">
-            <button onClick={onStart} className={`w-full rounded-xl py-2.5 text-sm font-black inline-flex items-center justify-center gap-2 ${isNext ? 'bg-orange-500 text-black' : 'bg-white/8 text-gray-200 border border-white/10'}`} data-start={s.id}>
-              <Play size={14} fill="currentColor" /> Start {s.name}
+          <div className="px-4 pb-3">
+            <button onClick={onStart} className={`w-full rounded-2xl py-3 text-[15px] font-black inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] ${isNext ? 'bg-orange-400 text-black shadow-[0_8px_24px_-8px_rgb(var(--g-400)/0.7)]' : 'bg-white/[0.07] text-gray-100 border border-white/10'}`} data-start={s.id}>
+              <Play size={15} fill="currentColor" /> Start {s.name}
             </button>
-            <p className="text-[11px] text-gray-500 mt-2">{s.note}{extra ? ' Tap an item for how and why.' : ' The weight under each set count is what the app will pre-fill. Tap an exercise for how and why.'}</p>
+            <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">{s.note}{extra ? ' Tap an item for how and why.' : ' The coloured weight is what the app will pre-fill. Tap an exercise for how and why.'}</p>
           </div>
-          <div className="divide-y divide-white/5 border-t border-white/5">
-            {s.exercises.map(e => {
-              const ss = supersetOf(s, e);
+          <div className="px-2 pb-2 space-y-1">
+            {groups.map(g => {
+              const head = g[0];
+              const ss = supersetOf(s, head);
+              if (g.length === 1) return <div key={head.id} className="rounded-xl overflow-hidden"><ExRow e={head} num={nums[head.id]} ss={ss?.tag} bw={bw} /></div>;
               return (
-                <div key={e.id}>
-                  {ss?.pos === 1 && (
-                    <p className="px-4 pt-2 text-[10px] font-black uppercase tracking-wider text-orange-300/90" data-testid="superset-head">
-                      {nums[e.id]} · Superset — {e.rest ? `alternate: one set of each, ${mmss(e.rest)} rest after each` : `one set of ${e.superset}1, straight into ${e.superset}2, rest ${mmss(ss.partner.rest)}, repeat`}
-                    </p>
-                  )}
-                  <ExRow e={e} num={nums[e.id]} ss={ss?.tag} bw={bw} />
+                <div key={head.id} className="rounded-xl border border-orange-400/25 bg-orange-500/[0.05] overflow-hidden">
+                  <p className="px-3.5 pt-2.5 text-[10px] font-black uppercase tracking-wider text-orange-300/90 flex items-center gap-1.5" data-testid="superset-head">
+                    <span className="w-1.5 h-1.5 rounded-full bg-orange-300" />
+                    {nums[head.id]} · Superset — {head.rest ? `alternate: one set of each, ${mmss(head.rest)} rest after each` : `one set of ${head.superset}1, straight into ${head.superset}2, rest ${mmss(g[1].rest)}, repeat`}
+                  </p>
+                  <div className="divide-y divide-orange-400/10">
+                    {g.map(e => <ExRow key={e.id} e={e} num={nums[e.id]} ss={supersetOf(s, e)?.tag} bw={bw} />)}
+                  </div>
                 </div>
               );
             })}
@@ -123,37 +156,121 @@ function SessionCard({ s, isNext, today, onStart }: { s: Session<SessId>; isNext
   );
 }
 
-/** Top of the Gym: today's calories and protein, what's eaten so far (if logged), and what to eat now. */
+/** Top of the Gym: today's calories and macros, what's eaten so far (if logged), and what to eat now. */
 function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
   const t = dailyTarget();
+  const m = targetMacros();
   const eaten = eatenToday();
   const now = eatNow();
   const f = dayFraction();
   const behind = eaten ? Math.round(t.kcal * f - eaten.kcal) : 0;
-  const bar = (v: number, max: number) => <div className="h-1.5 rounded-full bg-white/8 overflow-hidden"><div className="h-full rounded-full bg-orange-400" style={{ width: `${Math.min(100, (v / max) * 100)}%` }} /></div>;
+  // Ring: eaten so far when the fuel log has today, else the time-of-day pace.
+  const share = eaten ? Math.min(1, eaten.kcal / t.kcal) : f;
+  const R = 34, C = 2 * Math.PI * R;
   return (
-    <div className="bg-[#111] border border-orange-500/30 rounded-2xl p-4" data-testid="eat-today">
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="font-black text-white flex items-center gap-2"><Flame size={15} className="text-orange-400" /> Eat today</p>
-        <p className="text-sm font-black text-orange-200 tabular-nums">{t.kcal.toLocaleString()} kcal · {t.protein}g protein</p>
-      </div>
-      {t.notes.length > 0 && <p className="text-[11px] text-gray-500 text-right mt-0.5">{t.notes.join(' · ')}</p>}
-      <p className="text-[11px] text-gray-500 mt-1">Recomp: estimated ~250-350 under maintenance. Maintenance is an estimate; the 14-day weight trend decides (Track → Recomp check).</p>
-      {eaten ? (
-        <div className="mt-2.5 space-y-1.5">
-          <div className="flex justify-between text-[11px] text-gray-400"><span>{eaten.kcal.toLocaleString()} / {t.kcal.toLocaleString()} kcal</span><span>{eaten.protein} / {t.protein}g protein</span></div>
-          {bar(eaten.kcal, t.kcal)}
-          <p className={`text-[11px] ${behind > 400 ? 'text-amber-300' : 'text-gray-500'}`}>{behind > 400 ? `About ${behind.toLocaleString()} kcal behind for this time of day — have a snack.` : behind < -400 ? 'Ahead of pace — fine on a training day.' : 'On pace for this time of day.'}</p>
+    <div className="rounded-[1.25rem] border border-orange-400/30 bg-gradient-to-br from-orange-500/[0.12] via-[#15161d]/90 to-[#111218]/90 p-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]" data-testid="eat-today">
+      <div className="flex items-center gap-4">
+        <div className="relative w-[84px] h-[84px] flex-shrink-0">
+          <svg viewBox="0 0 84 84" className="w-full h-full -rotate-90" aria-hidden="true">
+            <circle cx="42" cy="42" r={R} fill="none" strokeWidth="7" style={{ stroke: 'rgb(255 255 255 / 0.07)' }} />
+            <circle cx="42" cy="42" r={R} fill="none" strokeWidth="7" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - share)} style={{ stroke: 'rgb(var(--g-400))' }} />
+          </svg>
+          <span className="absolute inset-0 flex flex-col items-center justify-center">
+            <Flame size={18} className="text-orange-300" />
+            <span className="text-[10px] font-bold text-gray-400 mt-0.5 tabular-nums">{Math.round(share * 100)}%</span>
+          </span>
         </div>
-      ) : null}
-      <div className="mt-2.5 rounded-lg bg-orange-500/[0.08] px-3 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-black uppercase tracking-wider text-orange-300/90">Eat today</p>
+          <p className="font-hud font-black text-white text-[34px] leading-none tabular-nums mt-1">{t.kcal.toLocaleString()}<span className="text-[13px] font-bold text-gray-400 ml-1.5">kcal</span></p>
+          <p className="text-[11px] text-gray-500 mt-1">{eaten ? `${eaten.kcal.toLocaleString()} eaten · ${eaten.protein}g protein` : 'Ring = how far through the eating day (7am-10pm)'}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5 mt-3.5">
+        {([['Protein', `${t.protein}-200g`], ['Carbs', `~${m.carbs}g`], ['Fat', `${m.fat}g`]] as const).map(([k, v]) => (
+          <div key={k} className="rounded-xl bg-black/25 px-2 py-2 text-center">
+            <p className="text-[15px] font-black text-white tabular-nums">{v}</p>
+            <p className="text-[10px] font-semibold text-gray-500 mt-0.5">{k}</p>
+          </div>
+        ))}
+      </div>
+      {t.notes.length > 0 && <p className="text-[11px] text-orange-200/80 mt-2">{t.notes.join(' · ')}</p>}
+      {eaten && <p className={`text-[11px] mt-2 ${behind > 400 ? 'text-amber-300' : 'text-gray-500'}`}>{behind > 400 ? `About ${behind.toLocaleString()} kcal behind for this time of day — have a snack.` : behind < -400 ? 'Ahead of pace — fine on a training day.' : 'On pace for this time of day.'}</p>}
+      <div className="mt-3 rounded-xl bg-orange-500/[0.1] border border-orange-400/15 px-3 py-2.5">
         <p className="text-[12px] font-bold text-orange-100">{now.title}</p>
         <p className="text-[12px] text-gray-300 leading-relaxed">{now.text}</p>
       </div>
-      <div className="flex gap-3 mt-2 text-[11px]">
-        <button onClick={() => setTab('food')} className="text-orange-300 font-semibold">{eaten ? 'Update fuel log' : 'Log food'} →</button>
-        <button onClick={() => setTab('meals')} className="text-gray-400">Meal plan →</button>
+      <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">Recomp: estimated ~250-350 under maintenance. Maintenance is an estimate; the 14-day weight trend decides (Track → Recomp check).</p>
+      <div className="flex gap-2 mt-2.5 text-[12px]">
+        <button onClick={() => setTab('food')} className="rounded-full bg-orange-400 text-black font-bold px-3.5 py-1.5">{eaten ? 'Update fuel log' : 'Log food'}</button>
+        <button onClick={() => setTab('meals')} className="rounded-full border border-white/10 text-gray-300 font-semibold px-3.5 py-1.5">Meal plan</button>
       </div>
+    </div>
+  );
+}
+
+const SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulders: 'S & A' };
+
+/** The cycle as a four-step track (done this round · next · to come) and the usual week as a strip. */
+function CycleCard({ next, focus, finishedToday, onKb }: { next: Next; focus: Sess; finishedToday: boolean; onKb: () => void }) {
+  const [kbOpen, setKbOpen] = useState(false);
+  const kb = kickboxingDays();
+  const todayDow = new Date().getDay();
+  const head = next.doneToday ? (finishedToday ? `Done today: ${SESSION_NAME[next.doneToday]} ✓` : `Today: ${SESSION_NAME[next.doneToday]} — logging`) : next.rest ? `Rest today · then ${SESSION_NAME[next.sess]}` : `Next: ${SESSION_NAME[next.sess]}`;
+  return (
+    <div className="rounded-[1.25rem] border border-white/[0.08] bg-[#16171f]/80 p-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]" data-testid="cycle">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> The cycle</p>
+        <p className="text-[11px] text-gray-500 tabular-nums">{CYCLE.length - next.left} of {CYCLE.length} done this round</p>
+      </div>
+      <ol className="grid grid-cols-4 gap-1.5 mt-3" aria-label="Push, Pull, Legs, Shoulders and Arms, then repeat">
+        {CYCLE.map((c, i) => {
+          const done = next.done.includes(c);
+          const on = c === focus && !(finishedToday && c === next.doneToday);
+          return (
+            <li key={c} className={`relative rounded-xl px-2 pt-2 pb-2.5 border ${on ? 'bg-orange-400 border-orange-300 text-black' : done ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200' : 'bg-white/[0.04] border-white/[0.07] text-gray-300'}`} data-step={c}>
+              <span className="flex items-center justify-between">
+                <span className="font-hud text-[26px] font-black leading-none">{i + 1}</span>
+                {done && !on && <Check size={14} />}
+              </span>
+              <span className={`block text-[11px] font-bold mt-1.5 leading-tight ${on ? 'text-black' : ''}`}>{SESSION_NAME[c]}</span>
+              {on && <span className="block text-[9px] font-black uppercase tracking-wider mt-0.5 text-black/70">{next.rest ? 'after rest' : next.doneToday && !finishedToday ? 'today' : 'next'}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-[11px] text-gray-500 mt-1.5">→ then back to 1. A missed day comes back; nothing is skipped.</p>
+
+      <div className="mt-3 rounded-xl bg-black/25 px-3 py-2.5" data-testid="next-up">
+        <p className="text-[14px] font-black text-orange-100">{head}</p>
+        {next.doneToday && <p className="text-[12px] text-orange-200/80">{next.rest ? `Tomorrow: rest · then ${SESSION_NAME[next.sess]}` : `Next time: ${SESSION_NAME[next.sess]}`}</p>}
+        <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed">{next.why}</p>
+      </div>
+
+      <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 mt-3.5 mb-1.5">Usual week</p>
+      <div className="grid grid-cols-7 gap-1" data-testid="week-strip">
+        {[1, 2, 3, 4, 5, 6, 0].map(d => {
+          const s = DEFAULT_WEEK[d];
+          const label = s ? SHORT[s] : d === 5 ? 'Catch-up' : d === 6 ? 'Bag' : 'Rest';
+          const isKb = kb.includes(d);
+          return (
+            <div key={d} className={`rounded-lg px-1 py-1.5 text-center border ${d === todayDow ? 'border-orange-400/50 bg-orange-500/[0.08]' : 'border-white/[0.06] bg-white/[0.02]'}`} title={s ? SESSION_NAME[s] : label}>
+              <p className={`text-[10px] font-bold ${d === todayDow ? 'text-orange-200' : 'text-gray-500'}`}>{DOW_NAMES[d]}</p>
+              <p className={`text-[11px] font-bold leading-tight mt-0.5 ${s ? 'text-gray-100' : 'text-gray-500'}`}>{label}</p>
+              {isKb && <p className="text-[9px] font-black text-red-300 mt-1 leading-tight">KB {kickboxingType(d) === 'sparring' ? 'spar' : 'tech'}</p>}
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
+        Legs once a week, never on or the day before kickboxing. Shoulders &amp; Arms never the day after Push or Pull (shared
+        shoulders, triceps, biceps) — the app picks the next one that fits. Sat bag session optional, max 2 a week.
+        Kickboxing: {kb.length ? kb.map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : 'on a break'}.
+      </p>
+      <button onClick={() => setKbOpen(o => !o)} className="mt-2 text-[12px] font-semibold text-orange-300 flex items-center gap-1" aria-expanded={kbOpen}>
+        Kickboxing days <ChevronDown size={13} className={`transition-transform ${kbOpen ? 'rotate-180' : ''}`} />
+      </button>
+      {kbOpen && <div className="mt-2"><KickboxingDays onChange={onKb} /></div>}
     </div>
   );
 }
@@ -352,27 +469,12 @@ export default function Programs() {
                 ))}
               </ol>
             </div>
-            <div className="bg-gradient-to-br from-orange-500/15 to-[#111] border border-orange-500/35 rounded-2xl p-4" data-testid="cycle">
-              <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> The cycle</p>
-              <p className="text-lg font-black text-white mt-1">Push → Pull → Legs → Shoulders &amp; Arms → repeat</p>
-              <p className="text-[13px] text-gray-400 leading-relaxed mt-1.5">
-                Whenever you train, do the next one — a missed day comes back, nothing is skipped. Legs once a week, never on or the
-                day before kickboxing. Shoulders &amp; Arms never the day after Push or Pull (shared shoulders, triceps, biceps): when a
-                missed day would do that, the app picks the next one that fits. Usual week: Mon Push · Tue Pull · Wed Legs ·
-                Thu Shoulders &amp; Arms · Fri catch-up or rest · Sat the home bag session (below, optional, max 2 a week) · Sun rest · kickboxing {kickboxingDays().length ? kickboxingDays().map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : 'on a break'}.
-              </p>
-              <div className="mt-2.5"><KickboxingDays onChange={() => tick(x => x + 1)} /></div>
-              <p className="text-[13px] text-orange-100 mt-2.5 bg-black/25 rounded-lg px-3 py-2" data-testid="next-up">
-                <span className="font-bold">{next.doneToday ? (finishedToday ? `Done today: ${SESSION_NAME[next.doneToday]} ✓` : `Today: ${SESSION_NAME[next.doneToday]} — logging`) : next.rest ? `Rest today · then ${SESSION_NAME[next.sess]}` : `Next: ${SESSION_NAME[next.sess]}`}</span>
-                {next.doneToday && <span className="block text-[12px] text-orange-200/80">{next.rest ? `Tomorrow: rest · then ${SESSION_NAME[next.sess]}` : `Next time: ${SESSION_NAME[next.sess]}`}</span>}
-                <span className="block text-[11px] text-gray-400 mt-0.5">{next.why}</span>
-              </p>
-            </div>
+            <CycleCard next={next} focus={focus} finishedToday={finishedToday} onKb={() => tick(x => x + 1)} />
 
             <FoldLines testid="reps-fold" title="Sets, reps and how to do them" tag="By goal — explosive, strength, muscle, abs, prehab — and what each tag means" items={[...SETS_BY_GOAL, ...HOW_REPS]} />
             <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, feeder sets, throws and sprints" items={WARMUP_SETS} />
             <FoldLines testid="before-fold" title="Before you train — pre-workout food" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, water" items={BEFORE_TRAINING} />
-            {SESSIONS.map(s => <SessionCard key={s.id} s={s} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
+            {SESSIONS.map((s, i) => <SessionCard key={s.id} s={s} idx={i + 1} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
             {EXTRAS.map(s => <SessionCard key={s.id} s={s} isNext={false} onStart={() => start(s.id)} />)}
 
             <div className="bg-[#111] border border-white/8 rounded-2xl p-4" data-testid="progression">

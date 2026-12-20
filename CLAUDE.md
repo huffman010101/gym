@@ -214,6 +214,13 @@ lats 1× a week; front delts 7.5, mid back 9.5, glutes 8, calves 3, abs 7.5 unde
 CLASH exempts them); incline and seated press 6-8 reps (top of range ≈ 75% 1RM). "~10 per session" passes up to 11 (Pull biceps 11).
 When you change the plan, read the printed result and tell him any new failure.
 
+**Plan look (v100, 2026-12-20, "make the layout look cool"):** Eat today is a ring (eaten share, or the 7am→10pm pace when
+nothing is logged) + the big kcal number + Protein/Carbs/Fat tiles (`targetMacros()`). `CycleCard` draws the cycle as four
+numbered steps (emerald ✓ = done this round from `Next.done`, filled = next) and the usual week as a 7-day strip (`DEFAULT_WEEK`,
+kickboxing days as red "KB tech/spar"); the kickboxing picker folds under "Kickboxing days". Session cards have a big cycle
+number, an "N exercises · N sets · heavy lift" line, mode chips and rest on each row, and supersets boxed as one group.
+The next card and Eat today use their own gradient classes, not `bg-[#111]` — the modern look's `!important` border on
+`bg-[#111]` would hide the highlight.
 Plan order: Eat today → **The whole game** (`THE_GAME`) → the cycle → folds **Sets, reps and how to do them**
 (`SETS_BY_GOAL` + `HOW_REPS`), **Warm-up sets** (`WARMUP_SETS`), **Before you train** (`BEFORE_TRAINING`, pre-workout food;
 caffeine 200-250mg — a double espresso is only ~130-150mg) → the four session cards → the Ankle routine card → **How your
@@ -392,7 +399,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v99`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v100`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
