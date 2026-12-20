@@ -5,7 +5,10 @@
  * Pure: no localStorage, no DOM.
  */
 import { SESSIONS, RULES, WORK, rirOf, plannedSets, plannedReps, type Muscle, type Ex } from '../data/gymPlan';
-import { CLASH, CYCLE, DEFAULT_WEEK, type Sess } from './cycle';
+import { CYCLE, SPLIT, type Sess } from './cycle';
+
+/** Times each session comes up per 7 days in the 8-day split. */
+const PER_WEEK = (id: Sess) => (SPLIT.filter(x => x === id).length * 7) / SPLIT.length;
 
 /** The muscles the weekly checks are about (forearms, traps, neck and adductors are counted but not required). */
 const MAJOR: Muscle[] = ['chest', 'front_delts', 'side_delts', 'rear_delts', 'lats', 'mid_back', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'abs'];
@@ -35,7 +38,7 @@ export function sessionSets(id: Sess): Partial<Record<Muscle, number>> {
 }
 export function weeklySets(): Partial<Record<Muscle, number>> {
   const out: Partial<Record<Muscle, number>> = {};
-  for (const id of CYCLE) for (const [m, v] of Object.entries(sessionSets(id))) out[m as Muscle] = (out[m as Muscle] ?? 0) + v!;
+  for (const id of CYCLE) for (const [m, v] of Object.entries(sessionSets(id))) out[m as Muscle] = (out[m as Muscle] ?? 0) + v! * PER_WEEK(id);
   return out;
 }
 
@@ -51,7 +54,7 @@ export function checkPlan(): CheckResult[] {
 
   // 1. ≥ 2× a week (leg muscles exempt, owner's choice).
   add(1, 'Every major muscle ≥ 2× a week (legs exempt)',
-    MAJOR.filter(m => !LEG.includes(m)).map(m => [m, CYCLE.filter(id => (per[id][m] ?? 0) >= 1).length] as const).filter(([, f]) => f < 2).map(([m, f]) => `${m} ${f}×`),
+    MAJOR.filter(m => !LEG.includes(m)).map(m => [m, CYCLE.filter(id => (per[id][m] ?? 0) >= 1).reduce((t, id) => t + PER_WEEK(id), 0)] as const).filter(([, f]) => f < 2).map(([m, f]) => `${m} ${r1(f)}×`),
     'all upper-body muscles 2×+');
 
   // 2. ≥ 10 fractional sets a week.
@@ -72,8 +75,7 @@ export function checkPlan(): CheckResult[] {
 
   // 6. Same muscle not hard on consecutive days: the default week, and every next-day pair the cycle allows.
   const pairs = new Set<string>();
-  for (let d = 0; d < 7; d++) { const a = DEFAULT_WEEK[d], b = DEFAULT_WEEK[(d + 1) % 7]; if (a && b) pairs.add(`${a}>${b}`); }
-  for (const a of CYCLE) for (const b of CYCLE) if (a !== b && !CLASH[a].includes(b)) pairs.add(`${a}>${b}`);
+  for (let i = 0; i < SPLIT.length; i++) { const a = SPLIT[i], b = SPLIT[(i + 1) % SPLIT.length]; if (a !== 'rest' && b !== 'rest') pairs.add(`${a}>${b}`); }
   add(6, 'Same muscle not trained hard on consecutive days', [...pairs].flatMap(p => {
     const [a, b] = p.split('>') as [Sess, Sess];
     const both = (Object.keys(per[a]) as Muscle[]).filter(m => (per[a][m] ?? 0) >= HARD && (per[b][m] ?? 0) >= HARD);
@@ -95,8 +97,8 @@ export function checkPlan(): CheckResult[] {
     !rirOf(e) ? `${e.id} has no RIR` : typeof e.rest !== 'number' ? `${e.id} has no rest` : '')).filter(Boolean), 'all set');
 
   // 10. Push : pull between 1:1 and 1:1.5 (sets of exercises whose main job is pushing vs pulling; raises are neither).
-  const sum = (ms: Muscle[]) => SESSIONS.flatMap(s => s.exercises).filter(e => WORK[e.id]?.[0].some(m => ms.includes(m))).reduce((t, e) => t + plannedSets(e), 0);
-  const push = sum(['chest', 'front_delts', 'triceps']), pull = sum(['lats', 'mid_back', 'rear_delts', 'biceps']);
+  const sum = (ms: Muscle[]) => SESSIONS.flatMap(s => s.exercises.map(e => [s.id, e] as const)).filter(([, e]) => WORK[e.id]?.[0].some(m => ms.includes(m))).reduce((t, [id, e]) => t + plannedSets(e) * PER_WEEK(id), 0);
+  const push = r1(sum(['chest', 'front_delts', 'triceps'])), pull = r1(sum(['lats', 'mid_back', 'rear_delts', 'biceps']));
   const ratio = pull / push;
   add(10, 'Push : pull 1:1 to 1:1.5', ratio < 0.95 || ratio > 1.55 ? [`push ${push} : pull ${pull} = 1:${ratio.toFixed(2)}`] : [], `push ${push} : pull ${pull} = 1:${ratio.toFixed(2)}`);
 

@@ -16,7 +16,7 @@ import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
 import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, PLAYBOOK, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
-import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, CYCLE, DEFAULT_WEEK, type Next, type Sess } from '../lib/cycle';
+import { nextSession, upcoming, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, SPLIT, type Next, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 import WeekPlan from '../components/WeekPlan';
 import HomeClassCard from '../components/HomeClassCard';
@@ -218,35 +218,36 @@ function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
 
 const SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulders: 'S & A' };
 
-/** The cycle as a four-step track (done this round · next · to come) and the usual week as a strip. */
-function CycleCard({ next, focus, finishedToday, onKb }: { next: Next; focus: Sess; finishedToday: boolean; onKb: () => void }) {
+/** His 8-day split as a track (done this round · today/next · to come) and the next 7 days as a strip. */
+function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: boolean; onKb: () => void }) {
   const [kbOpen, setKbOpen] = useState(false);
   const kb = kickboxingDays();
-  const todayDow = new Date().getDay();
   const head = next.doneToday ? (finishedToday ? `Done today: ${SESSION_NAME[next.doneToday]} ✓` : `Today: ${SESSION_NAME[next.doneToday]} — logging`) : next.rest ? `Rest today · then ${SESSION_NAME[next.sess]}` : `Next: ${SESSION_NAME[next.sess]}`;
+  const onSlot = next.doneToday && !finishedToday && next.todaySlot !== undefined ? next.todaySlot : next.slot;
+  const days = upcoming(7);
   return (
     <div className="rounded-[1.25rem] border border-white/[0.08] bg-[#16171f]/80 p-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]" data-testid="cycle">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> The cycle</p>
-        <p className="text-[11px] text-gray-500 tabular-nums">{CYCLE.length - next.left} of {CYCLE.length} done this round</p>
+        <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your split</p>
+        <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this round</p>
       </div>
-      <ol className="grid grid-cols-4 gap-1.5 mt-3" aria-label="Push, Pull, Legs, Shoulders and Arms, then repeat">
-        {CYCLE.map((c, i) => {
-          const done = next.done.includes(c);
-          const on = c === focus && !(finishedToday && c === next.doneToday);
+      <ol className="grid grid-cols-4 gap-1.5 mt-3" aria-label="Push, Pull, Legs, Shoulders and Arms, rest, Push, Pull, Shoulders and Arms, then repeat">
+        {SPLIT.map((c, i) => {
+          const done = next.doneSlots.includes(i);
+          const on = i === onSlot;
           return (
-            <li key={c} className={`relative rounded-xl px-2 pt-2 pb-2.5 border ${on ? 'bg-orange-400 border-orange-300 text-black' : done ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200' : 'bg-white/[0.04] border-white/[0.07] text-gray-300'}`} data-step={c}>
+            <li key={i} className={`relative rounded-xl px-2 pt-2 pb-2.5 border ${on ? 'bg-orange-400 border-orange-300 text-black' : done ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200' : c === 'rest' ? 'bg-transparent border-dashed border-white/[0.1] text-gray-500' : 'bg-white/[0.04] border-white/[0.07] text-gray-300'}`} data-step={i}>
               <span className="flex items-center justify-between">
-                <span className="font-hud text-[26px] font-black leading-none">{i + 1}</span>
+                <span className="font-hud text-[22px] font-black leading-none">{i + 1}</span>
                 {done && !on && <Check size={14} />}
               </span>
-              <span className={`block text-[11px] font-bold mt-1.5 leading-tight ${on ? 'text-black' : ''}`}>{SESSION_NAME[c]}</span>
-              {on && <span className="block text-[9px] font-black uppercase tracking-wider mt-0.5 text-black/70">{next.rest ? 'after rest' : next.doneToday && !finishedToday ? 'today' : 'next'}</span>}
+              <span className={`block text-[11px] font-bold mt-1.5 leading-tight ${on ? 'text-black' : ''}`}>{c === 'rest' ? 'Rest' : SHORT[c]}</span>
+              {on && <span className="block text-[9px] font-black uppercase tracking-wider mt-0.5 text-black/70">{next.doneToday && !finishedToday ? 'today' : next.rest ? (next.doneToday ? 'tomorrow' : 'today') : 'next'}</span>}
             </li>
           );
         })}
       </ol>
-      <p className="text-[11px] text-gray-500 mt-1.5">→ then back to 1. A missed day comes back; nothing is skipped.</p>
+      <p className="text-[11px] text-gray-500 mt-1.5">→ then back to 1. A missed day just waits; nothing is skipped.{next.owedLegs ? ' Legs is owed — it comes on the first day it fits.' : ''}</p>
 
       <div className="mt-3 rounded-xl bg-black/25 px-3 py-2.5" data-testid="next-up">
         <p className="text-[14px] font-black text-orange-100">{head}</p>
@@ -254,24 +255,22 @@ function CycleCard({ next, focus, finishedToday, onKb }: { next: Next; focus: Se
         <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed">{next.why}</p>
       </div>
 
-      <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 mt-3.5 mb-1.5">Usual week</p>
+      <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 mt-3.5 mb-1.5">Next 7 days, if every day goes to plan</p>
       <div className="grid grid-cols-7 gap-1" data-testid="week-strip">
-        {[1, 2, 3, 4, 5, 6, 0].map(d => {
-          const s = DEFAULT_WEEK[d];
-          const label = s ? SHORT[s] : d === 5 ? 'Catch-up' : d === 6 ? 'Bag' : 'Rest';
-          const isKb = kb.includes(d);
+        {days.map((x, i) => {
+          const dow = new Date(x.d + 'T12:00:00').getDay();
+          const label = x.s === 'kb' ? `KB ${kickboxingType(dow) === 'sparring' ? 'spar' : 'tech'}` : x.s === 'rest' ? 'Rest' : SHORT[x.s];
           return (
-            <div key={d} className={`rounded-lg px-1 py-1.5 text-center border ${d === todayDow ? 'border-orange-400/50 bg-orange-500/[0.08]' : 'border-white/[0.06] bg-white/[0.02]'}`} title={s ? SESSION_NAME[s] : label}>
-              <p className={`text-[10px] font-bold ${d === todayDow ? 'text-orange-200' : 'text-gray-500'}`}>{DOW_NAMES[d]}</p>
-              <p className={`text-[11px] font-bold leading-tight mt-0.5 ${s ? 'text-gray-100' : 'text-gray-500'}`}>{label}</p>
-              {isKb && <p className="text-[9px] font-black text-red-300 mt-1 leading-tight">KB {kickboxingType(d) === 'sparring' ? 'spar' : 'tech'}</p>}
+            <div key={x.d} className={`rounded-lg px-1 py-1.5 text-center border ${i === 0 ? 'border-orange-400/50 bg-orange-500/[0.08]' : 'border-white/[0.06] bg-white/[0.02]'}`}>
+              <p className={`text-[10px] font-bold ${i === 0 ? 'text-orange-200' : 'text-gray-500'}`}>{i === 0 ? 'Today' : DOW_NAMES[dow]}</p>
+              <p className={`text-[11px] font-bold leading-tight mt-0.5 ${x.s === 'kb' ? 'text-red-300' : x.s === 'rest' ? 'text-gray-500' : 'text-gray-100'}`}>{label}</p>
             </div>
           );
         })}
       </div>
       <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
-        Legs once a week, never on or the day before kickboxing. Shoulders &amp; Arms never the day after Push or Pull (shared
-        shoulders, triceps, biceps) — the app picks the next one that fits. Sat bag session optional, max 2 a week.
+        Legs once per split, never on or the day before kickboxing — if it would be, the next session goes first and Legs comes on
+        the first day it fits. Rested the day before the rest slot? It moves straight on. Home bag class optional, max 2 a week.
         Kickboxing: {kb.length ? kb.map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : 'on a break'}.
       </p>
       <button onClick={() => setKbOpen(o => !o)} className="mt-2 text-[12px] font-semibold text-orange-300 flex items-center gap-1" aria-expanded={kbOpen}>
@@ -429,8 +428,8 @@ export default function Programs() {
       {bat && <SkinBackdrop kind="bat" />}
       <div className={`max-w-2xl mx-auto px-5 ${bat ? '' : 'pt-6'}`}>
         {bat
-          ? <BatHero title="GYM" subtitle="Push → Pull → Legs → Shoulders, on repeat." />
-          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push → Pull → Legs → Shoulders, on repeat" />}
+          ? <BatHero title="GYM" subtitle="Push · Pull · Legs · Shoulders · rest · Push · Pull · Shoulders." />
+          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push · Pull · Legs · Shoulders · rest · Push · Pull · Shoulders" />}
 
         <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />
         {group.subs.length > 1 && (
@@ -522,7 +521,7 @@ export default function Programs() {
                 ))}
               </ol>
             </div>
-            <CycleCard next={next} focus={focus} finishedToday={finishedToday} onKb={() => tick(x => x + 1)} />
+            <CycleCard next={next} finishedToday={finishedToday} onKb={() => tick(x => x + 1)} />
             <WeekPlan />
 
             <FoldLines testid="playbook-fold" title="Abs, fat loss, muscle and strength — the playbook" tag="The abs routine, how the recomp works, what builds muscle and strength, realistic targets" items={PLAYBOOK} />
@@ -579,8 +578,8 @@ export default function Programs() {
               ['Abs — the honest bit', 'Abs show at about 10-12% body fat. A recomp is slower than a dedicated cut for abs. If abs are not showing after 16 weeks and lifts are fine, switch to an 8-week cut.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Hard sets per muscle per week (a helper muscle counts half): biceps 17, triceps 14, side delts 12, rear delts 11, chest 10,
-              lats 10, quads 10, hamstrings 10, abs 10.5, mid back 9.5, glutes 8, front delts 7.5, calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
+              Hard sets per muscle per week on your 8-day split (a helper muscle counts half): biceps 30, triceps 25, side delts 21, rear delts 19,
+              abs 18, chest 17.5, lats 17.5, mid back 16.5, front delts 13, quads 9, hamstrings 9, glutes 7, calves 2.5; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
