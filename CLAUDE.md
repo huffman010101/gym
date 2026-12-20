@@ -158,7 +158,8 @@ exercises. Still out: weighted dips, barbell bench and push press (wrists). Push
 press (heavy 4 × 6-8) → machine chest press (`chestpress`) → high-to-low fly → **A** lateral (`lateral_push`) + pushdown →
 overhead extension → cable crunch. Pull: explosive pull-up → weighted pull-up (heavy 4 × 3-5) → row → pulldown → face pull →
 **A** incline curl + single-arm cable lateral → incline hammer curl (`incline_hammer`; old `hammer` history is LEGACY) → neck
-4 ways (`neck_pull`). Legs (2026-12-20, "make the one session count", note says ~70 min, never skip items 2-5, cut 8-10 first):
+4 ways (`neck_pull`) → ab wheel rollout 3 × 6-12 (`ab_wheel`, bodyweight progression, `rir`; added 2026-12-20 when he asked for "the best
+routine for building abs" — abs 3× a week, ~10.5 sets). Legs (2026-12-20, "make the one session count", note says ~70 min, never skip items 2-5, cut 8-10 first):
 warm-up → sprints 5 × 20m → box jump 4 × 3 → trap bar (heavy, `emptyBar`) → Bulgarian split squat 3 × 6-10 each leg (`bss`, the old
 id, `track`, `since` 2026-12-20) → leg press 2-3 × 8-12 → seated leg curl (`feeder`) → **A** leg extension + calves → Nordic
 3 × 3-5 (the third set is what takes hamstrings to 10; first 2 weeks of Nordics = 2 sets) → Copenhagen. Shoulders & Arms:
@@ -207,8 +208,8 @@ was hidden (the bell only sounds if it ends on screen).
 - `feeder` (leg curl, preacher: 1 feeder set ~50% × 8) and `emptyBar` (trap bar: empty bar × 5 before the ramp).
 `plannedSets("2-3 × 3-5")` = 2. The tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus the LEGACY map for old ids) are
 derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step (fractional: triceps ~14, biceps
-~17, side delts ~12, rear delts ~11, chest 10, lats 10, quads 10, hamstrings 10, mid back ~9.5, glutes 8, front delts ~7.5,
-abs ~7.5, calves 3 — the build prints the real numbers). Every counted exercise also needs a `WORK` entry and an RIR (`rirOf()`,
+~17, side delts ~12, rear delts ~11, chest 10, lats 10, quads 10, hamstrings 10, mid back ~9.5, abs ~10.5, glutes 8,
+front delts ~7.5, calves 3 — the build prints the real numbers). Every counted exercise also needs a `WORK` entry and an RIR (`rirOf()`,
 from the mode tag; untagged farmer and leg raise carry `rir`).
 
 **Plan check** (2026-12-20, owner's rule: "after any plan change, run the section 10 checks and print failures"):
@@ -216,8 +217,8 @@ from the mode tag; untagged farmer and leg raise carry `rir`).
 (primary 1.0 / helper 0.5; throws, jumps, sprints, landmine press, warm-ups and extras not counted), and `scripts/check-plan.mjs`
 prints them — it runs inside `npm run build` (never fails it) and as `npm run check:plan`. Legs are exempt from "≥ 2× a week"
 (his choice) but quads and hamstrings must stay ≥ 10. Known failures on 2026-12-20, reported to him, not fixed unasked: chest and
-lats 1× a week; front delts 7.5, mid back 9.5, glutes 8, calves 3, abs 7.5 under 10; side delts on Push → Pull (the cycle's
-CLASH exempts them); incline and seated press 6-8 reps (top of range ≈ 75% 1RM). "~10 per session" passes up to 11 (Pull biceps 11).
+lats 1× a week; front delts 7.5, mid back 9.5, glutes 8, calves 3 under 10; side delts and (since the ab wheel) abs on Push → Pull (the
+cycle's CLASH exempts them — any 3 ab days in a 4-day cycle touch); incline and seated press 6-8 reps (top of range ≈ 75% 1RM). "~10 per session" passes up to 11 (Pull biceps 11).
 When you change the plan, read the printed result and tell him any new failure.
 
 **Plan look (v100, 2026-12-20, "make the layout look cool"):** Eat today is a ring (eaten share, or the 7am→10pm pace when
@@ -233,7 +234,9 @@ exercise's best set last time → this week's target (`suggest()`, the workout p
 after each session; the week turns over on Monday (on Sunday it shows the coming week). "Copy this week's full plan"
 (`weekPlanText()`) gives every session as text with the targets. The claude.ai plan page is a static snapshot — a cloud
 session cannot read his synced gist (sessions are bound to repos), so the live weekly plan lives here.
-Plan order: Eat today → **The whole game** (`THE_GAME`) → the cycle → folds **Sets, reps and how to do them**
+Plan order: Eat today → **The whole game** (`THE_GAME`) → the cycle → This week's weights → folds **Abs, fat loss, muscle and strength —
+the playbook** (`PLAYBOOK`: abs routine and why ab work doesn't burn belly fat, recomp how/judge/abs-first, muscle, strength drivers,
+fight speed-strength, strength killers, realistic targets) → **Sets, reps and how to do them**
 (`SETS_BY_GOAL` + `HOW_REPS`), **Warm-up sets** (`WARMUP_SETS`), **Before you train** (`BEFORE_TRAINING`, pre-workout food;
 caffeine 200-250mg — a double espresso is only ~130-150mg) → the four session cards → the Ankle routine card → **How your
 weights go up** (`PROGRESSION_EXAMPLE`, a worked incline example at his real weights — best 40kg × 5 per hand unassisted,
@@ -411,7 +414,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v102`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v103`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

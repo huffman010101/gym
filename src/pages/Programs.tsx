@@ -15,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
+import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, PLAYBOOK, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
 import { nextSession, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, CYCLE, DEFAULT_WEEK, type Next, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 import WeekPlan from '../components/WeekPlan';
@@ -478,6 +478,7 @@ export default function Programs() {
             <CycleCard next={next} focus={focus} finishedToday={finishedToday} onKb={() => tick(x => x + 1)} />
             <WeekPlan />
 
+            <FoldLines testid="playbook-fold" title="Abs, fat loss, muscle and strength — the playbook" tag="The abs routine, how the recomp works, what builds muscle and strength, realistic targets" items={PLAYBOOK} />
             <FoldLines testid="reps-fold" title="Sets, reps and how to do them" tag="By goal — explosive, strength, muscle, abs, prehab — and what each tag means" items={[...SETS_BY_GOAL, ...HOW_REPS]} />
             <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, feeder sets, throws and sprints" items={WARMUP_SETS} />
             <FoldLines testid="before-fold" title="Before you train — pre-workout food" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, water" items={BEFORE_TRAINING} />
@@ -531,7 +532,7 @@ export default function Programs() {
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Hard sets per muscle per week (a helper muscle counts half): biceps 17, triceps 14, side delts 12, rear delts 11, chest 10,
-              lats 10, quads 10, hamstrings 10, mid back 9.5, glutes 8, front delts 7.5, abs 7.5, calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
+              lats 10, quads 10, hamstrings 10, abs 10.5, mid back 9.5, glutes 8, front delts 7.5, calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
