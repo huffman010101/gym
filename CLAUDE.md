@@ -365,7 +365,7 @@ Thirteen pages in six tabs (same `GROUPS` pattern as Gym). Striking opens on **E
 `src/data/strikeManual.ts`): power leaks, the guard, every punch and kick (sequence/power/speed/fault/drill), the
 knee-raise answer per kick, hook wrist pain, speed, cited research, a 6-week plan — plus (2026-12-05) the kickboxing-days picker,
 "1-to-1 + group" (`TWO_SESSIONS`), step-by-step hip rotation + drills (`HIP_ROTATION`, `HIP_DRILLS` — Hips & power links here
-instead of repeating it), footwork (`MOVEMENT`) and power/speed drills (`POWER_SPEED_DRILLS`). Stance & basics links there instead of
+instead of repeating it), footwork (`MOVEMENT`) and power/speed drills (`POWER_SPEED_DRILLS`). **Tips from the greats** (`FROM_THE_GREATS`, v108: "the best tips from people like Bas Rutten"): Rutten's liver shot, breathing and call-out rounds, Dekkers, the Dutch finish-with-a-kick, D'Amato, Lomachenko, the southpaw foot battle, Bruce Lee — paraphrased, never invented quotes, written southpaw. Stance & basics links there instead of
 repeating the punches and kicks. The default tab is **★ This Session**
 (`FightFocus.tsx`): a 17-step kickboxing progression, one focus per class. Rating "nailed it" advances,
 anything else repeats; the log is `gymforge_fight_log`. Tuesday's session on Command links to it.
@@ -431,7 +431,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v107`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v108`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

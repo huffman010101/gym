@@ -4,7 +4,7 @@ import { ArrowLeft, Shield, Swords, Hand, AlertTriangle, Target, Users, Zap, Che
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { STRIKING, COMBAT_POWER, STREET_ESCAPES } from '../data/docNotes';
-import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN, HIP_ROTATION, HIP_DRILLS, MOVEMENT, POWER_SPEED_DRILLS, TWO_SESSIONS } from '../data/strikeManual';
+import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN, HIP_ROTATION, HIP_DRILLS, MOVEMENT, POWER_SPEED_DRILLS, TWO_SESSIONS, FROM_THE_GREATS } from '../data/strikeManual';
 import KickboxingDays from '../components/KickboxingDays';
 import FightFocus from '../components/FightFocus';
 
@@ -384,6 +384,7 @@ export default function Combat() {
             <SectionTitle icon={Zap} title="Kicks and knees" sub="The hip turns over; the leg just follows it." />
             <Fold title="Lift the knee first? The answer, kick by kick" tag="No on the roundhouse; yes on the teep, knees and head kick" items={KNEE_QUESTION} />
             {KICKS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
+            <Fold title="Tips from the greats — Bas Rutten and co." tag="Liver shot, breathing, call-outs, Dutch combos, angles — written for a southpaw" items={FROM_THE_GREATS} />
             <SectionTitle icon={Target} title="Speed, the research, and putting it into class" />
             <Fold title="Power and speed drills" tag="Singles, speed bursts, snap rounds, kick drills" items={POWER_SPEED_DRILLS} />
             <Fold title="How to get faster" tag="Relaxed, no telegraph, snap back, read the chest" items={SPEED} />
