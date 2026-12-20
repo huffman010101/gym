@@ -136,8 +136,8 @@ export async function importWhoopFile(file: File): Promise<number> {
 export interface TodaySession { title: string; to: string; detail: string }
 
 /**
- * Today: a kickboxing day is kickboxing; any other day is the next session in his 8-day split (src/lib/cycle.ts),
- * or its rest day (the optional home bag class is offered there). Future days show the split run forward
+ * Today: a kickboxing day is kickboxing; any other day is the next session in his week (src/lib/cycle.ts),
+ * or a rest day (the optional home bag class is offered there). Future days show the split run forward
  * (`upcoming()`), which assumes every day goes to plan.
  */
 export function todaysSession(zone: Zone | null, date = new Date()): TodaySession {
@@ -148,7 +148,7 @@ export function todaysSession(zone: Zone | null, date = new Date()): TodaySessio
   if (next?.doneToday) return { title: SESSION_NAME[next.doneToday], to: '/programs?tab=plan', detail: `Logged today. Next time: ${SESSION_NAME[next.sess]}.` };
   if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk and do the daily routine. Feeling fresh? The home bag class is optional (Gym → ★ Plan), max 2 a week.` };
   const ahead = next ? null : upcoming(14).find(x => x.d === localDay(date))?.s;
-  if (ahead === 'rest') return { title: 'Rest day', to: '/programs?tab=posture', detail: 'The rest day in your split. Walk, eat, sleep, and the daily routine.' };
+  if (ahead === 'rest') return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Weekend rest. Walk, eat, sleep, and the daily routine.' };
   const sess = next ? next.sess : ahead && ahead !== 'kb' ? ahead : null;
   if (!sess) return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Rest, walk, and the daily routine.' };
   const p = { title: SESSION_NAME[sess], to: '/programs?tab=plan' };
