@@ -144,8 +144,8 @@ export default function Padel() {
             ]} />
             <Fold title="What padel needs from the gym" tag="The qualities — the lifting itself is in Gym → ★ Plan" items={[
               ['Lateral quickness over straight-line speed', 'A small court is side-to-side and split-steps, not long sprints. Lateral bounds with a held landing, and side shuffles, matter more here than top speed.'],
-              ['Rotational power for the smash and bandeja', 'Rotational med ball throws train the exact pattern — hips leading, shoulders following. Your gym plan has them: the rotational scoop toss opens Shoulders & Arms.'],
-              ['Shoulder health is the non-negotiable', 'Overheads are repetitive overhead load. Band external rotations and face pulls 2-3×/week. Face pulls are already on your Pull day and the external rotations in the Shoulders & Arms warm-up; add a set before padel.'],
+              ['Rotational power for the smash and bandeja', 'Rotational med ball throws train the exact pattern — hips leading, shoulders following. Your gym plan has them: the rotational scoop toss opens Chest, Back & Arms.'],
+              ['Shoulder health is the non-negotiable', 'Overheads are repetitive overhead load. Band external rotations and face pulls 2-3×/week. Face pulls are already on your Push day and the external rotations in the Shoulders warm-up; add a set before padel.'],
               ['Reactive agility', 'A partner calling a direction, or a ball dropped for you to chase. Pre-planned cone drills never train the decision, which is the half padel actually demands.'],
               ['Do not run a separate padel programme', 'One gym plan covers all of it. These are the four things to bias toward within it, not a second routine.'],
             ]} />

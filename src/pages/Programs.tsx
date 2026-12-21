@@ -26,8 +26,8 @@ import BodyScan from '../components/BodyScan';
 import { deloadDay, deloadDue, startDeload, endDeload, skipDeload, deloadSets, DELOAD_DAYS } from '../lib/deload';
 
 /*
- * Gym, condensed (2026-12): four tabs. ★ Plan is the cycle — Push → Pull →
- * Legs → Shoulders & Arms, legs once a week — with one card per session (tap an
+ * Gym, condensed (2026-12): four tabs. ★ Plan is the rotation — Push → Pull →
+ * Shoulders → Legs → rest → Chest, Back & Arms → rest, legs once — with one card per session (tap an
  * exercise for how and why) and the rules, each stated once. Track holds the
  * lift tracker, weigh-ins and physique; Food the meal plan, fuel log and AI
  * calorie plan; Routine the daily posture + mobility routine.
@@ -216,9 +216,9 @@ function EatToday({ setTab }: { setTab: (t: Tab) => void }) {
   );
 }
 
-const SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'C & B', shoulders: 'S & A' };
+const SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'C·B·A', shoulders: 'Shldr' };
 
-/** His week as seven tiles (done · today/next · to come · rest) and the next 7 days as a strip. */
+/** His 7-day rotation as seven tiles (done · today/next · to come · rest) and the next 7 days as a strip. */
 function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: boolean; onKb: () => void }) {
   const [kbOpen, setKbOpen] = useState(false);
   const kb = kickboxingDays();
@@ -228,17 +228,17 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
   return (
     <div className="rounded-[1.25rem] border border-white/[0.08] bg-[#16171f]/80 p-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]" data-testid="cycle">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your week</p>
-        <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this week</p>
+        <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your rotation</p>
+        <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this round</p>
       </div>
-      <ol className="grid grid-cols-7 gap-1 mt-3" aria-label="Monday Push, Tuesday Pull, Wednesday Legs, Thursday rest, Friday Chest and Back, Saturday Shoulders and Arms, Sunday rest">
+      <ol className="grid grid-cols-7 gap-1 mt-3" aria-label="Day 1 Push, Day 2 Pull, Day 3 Shoulders, Day 4 Legs, Day 5 rest, Day 6 Chest, Back and Arms, Day 7 rest">
         {SPLIT.map((c, i) => {
           const done = next.doneSlots.includes(i);
           const on = i === onSlot;
           return (
             <li key={i} className={`relative rounded-xl px-1 pt-1.5 pb-2 text-center border ${on ? 'bg-orange-400 border-orange-300 text-black' : done ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200' : c === 'rest' ? 'bg-transparent border-dashed border-white/[0.1] text-gray-500' : 'bg-white/[0.04] border-white/[0.07] text-gray-300'}`} data-step={i}>
               <span className="flex items-center justify-between">
-                <span className="text-[10px] font-black leading-none uppercase tracking-wide">{DOW_NAMES[(i + 1) % 7]}</span>
+                <span className="text-[10px] font-black leading-none uppercase tracking-wide">Day {i + 1}</span>
                 {done && !on && <Check size={11} />}
               </span>
               <span className={`block text-[11px] font-bold mt-1.5 leading-tight ${on ? 'text-black' : ''}`}>{c === 'rest' ? 'Rest' : SHORT[c]}</span>
@@ -247,7 +247,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
           );
         })}
       </ol>
-      <p className="text-[11px] text-gray-500 mt-1.5">Missed one? The week slides back a day — Thursday's rest becomes the catch-up. Monday always starts fresh at Push.{next.owedLegs ? ' Legs comes on the first day it fits.' : ''}</p>
+      <p className="text-[11px] text-gray-500 mt-1.5">Not tied to weekdays: each day you train moves you one step on. Missed a day? Nothing is skipped — the rotation waits. A rest day is skipped if you already had a day off.{next.owedLegs ? ' Legs comes on the first day it fits.' : ''}</p>
 
       <div className="mt-3 rounded-xl bg-black/25 px-3 py-2.5" data-testid="next-up">
         <p className="text-[14px] font-black text-orange-100">{head}</p>
@@ -269,7 +269,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
         })}
       </div>
       <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
-        Five sessions, about an hour each, with a rest day after Legs. Legs once a week, never on or the day before kickboxing —
+        Five sessions in 7 days, about an hour each, with a rest day after Legs and after Chest, Back & Arms. Legs once a round, never on or the day before kickboxing —
         then the next session goes first and Legs comes on the first day it fits. Home bag class optional, max 2 a week.
         Kickboxing: {kb.length ? kb.map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : 'on a break'}.
       </p>
@@ -428,8 +428,8 @@ export default function Programs() {
       {bat && <SkinBackdrop kind="bat" />}
       <div className={`max-w-2xl mx-auto px-5 ${bat ? '' : 'pt-6'}`}>
         {bat
-          ? <BatHero title="GYM" subtitle="Mon Push · Tue Pull · Wed Legs · Fri Chest & Back · Sat Shoulders." />
-          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Mon Push · Tue Pull · Wed Legs · Fri Chest & Back · Sat Shoulders" />}
+          ? <BatHero title="GYM" subtitle="Push · Pull · Shoulders · Legs · rest · Chest, Back & Arms · rest." />
+          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push · Pull · Shoulders · Legs · rest · Chest, Back & Arms · rest" />}
 
         <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />
         {group.subs.length > 1 && (
@@ -578,8 +578,8 @@ export default function Programs() {
               ['Abs — the honest bit', 'Abs show at about 10-12% body fat. A recomp is slower than a dedicated cut for abs. If abs are not showing after 16 weeks and lifts are fine, switch to an 8-week cut.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Hard sets per muscle per week (a helper muscle counts half): biceps 19.5, lats 15, triceps 14.5, mid back 14.5, rear delts 13.5, chest 13,
-              side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front delts 7.5 (plus both heavy presses), calves 3; traps 8 from the wide-grip row, carries and the trap bar. Doing 2 sets of everything halves all of it.
+              Hard sets per muscle per 7-day round (a helper muscle counts half): biceps 16.5, lats 15, triceps 14.5, mid back 14.5, rear delts 13.5, chest 13,
+              side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front delts 7.5 (plus both heavy presses), calves 3; traps 8 from the T-bar row, carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
