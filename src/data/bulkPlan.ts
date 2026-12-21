@@ -138,17 +138,18 @@ export const SHAKES: PlanItem[] = [
 /*
  * The week: each day is generated from the options above and checked against
  * the targets (3,000–3,200 kcal, 180–200g protein, 70–90g fat). Re-solved for the recomp on 2026-12-20:
- * same breakfasts, lunches and dinners, only the snacks changed (the bagel stays on lifting days).
+ * same breakfasts, lunches and dinners, only the snacks changed (the bagel stays on lifting days). Training labels follow the rotation started on a Monday; if your rotation has
+ * drifted, eat the bagel days on the days you lift.
  * Totals are added up by the page from the items, never typed in.
  * Lunches follow the prep: chilli batch Mon–Wed, peri chicken batch Thu–Sat.
  */
 export const WEEK: { day: string; training: string; ids: string[] }[] = [
   { day: 'Mon', training: 'Push', ids: ['B1', 'L3', 'D1', 'S4', 'S5'] },
   { day: 'Tue', training: 'Pull', ids: ['B3', 'L3', 'D2', 'S1', 'S2', 'S5'] },
-  { day: 'Wed', training: 'Legs', ids: ['B1', 'L3', 'D6', 'S2', 'S5', 'S7'] },
-  { day: 'Thu', training: 'Shoulders & Arms', ids: ['B1', 'L5', 'D1', 'S2', 'S5', 'S7'] },
-  { day: 'Fri', training: 'Catch-up or rest', ids: ['B1', 'L5', 'D3', 'S2', 'S3', 'S6'] },
-  { day: 'Sat', training: 'Home bag session or rest', ids: ['B1', 'L5', 'D4', 'S2', 'S3', 'S5'] },
+  { day: 'Wed', training: 'Shoulders', ids: ['B1', 'L3', 'D6', 'S2', 'S5', 'S7'] },
+  { day: 'Thu', training: 'Legs', ids: ['B1', 'L5', 'D1', 'S2', 'S5', 'S7'] },
+  { day: 'Fri', training: 'Rest', ids: ['B1', 'L5', 'D3', 'S2', 'S3', 'S6'] },
+  { day: 'Sat', training: 'Chest, Back & Arms', ids: ['B1', 'L5', 'D4', 'S2', 'S3', 'S5'] },
   { day: 'Sun', training: 'Rest', ids: ['B1', 'L6', 'D5', 'S2', 'S3', 'S6'] },
 ];
 export const SPORT_EXTRA = 'Kickboxing and home bag days (+300 kcal): add the Berry Yoghurt Shake (+362) on top. Protein runs a little over 200g on those days — that is fine.';

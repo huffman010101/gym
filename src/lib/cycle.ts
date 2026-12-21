@@ -1,27 +1,28 @@
 /*
- * The gym runs a fixed week (v107 2026-12-20, rest day after Legs v109 — the owner: "put whatever plan you think will
- * maximise my gains, keep the incline routine and legs only once a week"; 5 days, ~60 min, heavy incline and heavy
- * shoulder press on different days; then "shouldn't I have a rest day after leg day" → rest Thursday, train Saturday):
- * Mon Push · Tue Pull · Wed Legs · Thu rest · Fri Chest & Back · Sat Shoulders & Arms · Sun rest.
- * nextSession() works per calendar week: the first session not done yet this week, in order. Thursday's rest becomes a
- * catch-up only when more sessions are left than training days after it, so a missed day slides the week back one day
- * and Monday always starts fresh at Push — the week never drifts. Sunday is always rest.
+ * The gym is a ROTATION, not tied to weekdays (v111 2026-12-21, the owner: "make sure it's not tied to specific days —
+ * push pull shoulders legs rest then whatever you want, in that order"; "Pull should have biceps, shoulders should just
+ * be shoulders"): Push → Pull → Shoulders → Legs → rest → Chest, Back & Arms → rest, then round again. 7 slots, 5
+ * sessions, legs once a round with a rest straight after, and the two heavy presses (incline Day 1, seated Day 3) apart.
+ * nextSession() walks the logged sessions since ROTATION_START through SPLIT, so a missed day just waits — nothing is
+ * skipped. A rest slot is taken only if he trained the day before; any empty day already counts as that rest.
  * Legs never goes on or the day before a kickboxing day, nor within LEGS_GAP days of the last Legs: the next session
- * goes first and Legs comes on the first day it fits. Kickboxing days lift nothing. The home extras never count.
+ * goes first and Legs is owed — it comes first on the first day it fits. Kickboxing days lift nothing. Extras never count.
  */
 
 import { SESSIONS } from '../data/gymPlan';
 
 export type Sess = 'push' | 'pull' | 'legs' | 'chestback' | 'shoulders';
-export const CYCLE: Sess[] = ['push', 'pull', 'legs', 'chestback', 'shoulders'];
-export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'Chest & Back', shoulders: 'Shoulders & Arms' };
+export const CYCLE: Sess[] = ['push', 'pull', 'shoulders', 'legs', 'chestback'];
+export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'Chest, Back & Arms', shoulders: 'Shoulders' };
 /** Names of the home extras and of sessions from earlier plans, for workout history. */
 const OLD_NAME: Record<string, string> = { upper: 'Upper', lower: 'Lower', ankle: 'Ankle routine', bag: 'Home bag session' };
 /** Display name for any session id — current, the ankle routine, or one from an earlier plan. */
 export const sessName = (id: string) => SESSION_NAME[id as Sess] ?? OLD_NAME[id] ?? id;
-export const SESSION_SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'C&B', shoulders: 'Shldr' };
-/** The day this order started: history before it doesn't decide where the cycle is. */
+export const SESSION_SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'C·B·A', shoulders: 'Shldr' };
+/** The day the plan started (deload.ts counts weeks from it). */
 export const PLAN_START = '2026-12-19';
+/** The day this rotation started: history before it doesn't decide where the rotation is. */
+export const ROTATION_START = '2026-12-21';
 /** Legs once a week: at least this many days between Legs sessions. */
 export const LEGS_GAP = 6;
 
@@ -31,20 +32,17 @@ export const LEGS_GAP = 6;
  */
 const LEGACY: Record<string, Sess> = {
   bench: 'push', dips: 'push', bss: 'legs', pushpress: 'shoulders',
-  hammer: 'pull', incline_machine: 'push', fly_low: 'push', warmup_upper: 'push', cable_row: 'pull', warmup_legs: 'legs', legpress: 'legs', jump: 'legs', curl: 'pull',
+  hammer: 'pull', incline_machine: 'push', fly_low: 'push', warmup_upper: 'push', cable_row: 'pull', warmup_legs: 'legs', legpress: 'legs', jump: 'legs', curl: 'pull', wide_row: 'chestback',
 };
 export const LIFT_SESSION: Record<string, Sess> = {
   ...LEGACY,
   ...Object.fromEntries(SESSIONS.flatMap(s => s.exercises.map(e => [e.id, s.id] as [string, Sess]))),
 };
 
-/** The split, one slot per day. */
+/** The rotation, one slot per day — not tied to weekdays. */
 export type Slot = Sess | 'rest';
-export const SPLIT: Slot[] = ['push', 'pull', 'legs', 'rest', 'chestback', 'shoulders', 'rest'];
-/** Monday-first index of a day of the week (getDay number). */
-const dayIdx = (dow: number) => (dow + 6) % 7;
-/** Training days left in the week after a given day (Mon-first index), not counting kickboxing days. */
-const trainingDaysAfter = (idx: number, kb: number[]) => SPLIT.slice(idx + 1).filter((x, j) => x !== 'rest' && !kb.includes((idx + 1 + j + 1) % 7)).length;
+export const SPLIT: Slot[] = ['push', 'pull', 'shoulders', 'legs', 'rest', 'chestback', 'rest'];
+const N = SPLIT.length;
 
 /** Kickboxing days (getDay numbers), set by the owner — group plus 1-to-1. Default: Tuesday. Empty = on a break. Synced. */
 export const DOW_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -90,9 +88,9 @@ export function loggedSessions(): { d: string; sess: Sess }[] {
 }
 
 /**
- * slot = the SPLIT index (Mon = 0) of `sess` (or of the day itself when `rest`); todaySlot = the slot of today's logged
- * session; doneSlots = SPLIT slots done this week; left = sessions still to do this week; fresh = nothing done this week.
- * done = the sessions of doneSlots. owedLegs = Legs was pushed back and comes on the first day it fits.
+ * slot = the SPLIT index of `sess` (or of the rest slot when `rest`); todaySlot = the slot today's logged session filled;
+ * doneSlots = slots done this round; left/remaining = sessions still to do this round; fresh = a new round.
+ * done = the sessions of doneSlots. owedLegs = Legs was pushed back and comes first on the first day it fits.
  */
 export interface Next { sess: Sess; doneToday?: Sess; why: string; rest?: boolean; extra?: boolean; left: number; done: Sess[]; slot: number; todaySlot?: number; doneSlots: number[]; fresh: boolean; owedLegs?: boolean; remaining: Sess[] }
 
@@ -101,63 +99,98 @@ const addDays = (day: string, n: number) => { const d = new Date(day + 'T12:00:0
 /** Monday (local date) of the week a day falls in. */
 export const mondayOf = (day: string) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return localDay(d); };
 
-/**
- * The session to do next (after today's, if one is already logged today), judged for the day you'd train.
- * The week runs Monday to Sunday: the first of CYCLE's five not done yet this week is next, in order. Legs is
- * passed over while it can't go (on/the day before kickboxing, or within LEGS_GAP days of the last Legs) and comes
- * on the first day it fits. Thursday is rest unless more sessions are left than training days after it (then it is
- * the catch-up). Sunday is rest. A new week starts at Push; anything not done last week is gone (not owed).
- */
-export function nextSession(now = new Date()): Next {
-  const today = localDay(now);
-  const hist = loggedSessions().filter(h => h.d <= today);
-  const doneToday = hist[0]?.d === today ? hist[0].sess : undefined;
-  const target = doneToday ? addDays(today, 1) : today;
+/** Where the rotation stands after the logged sessions (oldest first): next slot, owed sessions, this round's slots. */
+function walk(hist: { d: string; sess: Sess }[]) {
+  let p = 0, started = false, lastSlot: number | undefined, roundNo = 0;
+  const owed: { sess: Sess; roundNo: number }[] = [];
+  let round: number[] = [];
+  const newRound = () => { round = []; roundNo++; };
+  for (const h of hist) {
+    while (SPLIT[p] === 'rest') { p = (p + 1) % N; if (p === 0) newRound(); }
+    const oi = owed.findIndex(o => o.sess === h.sess);
+    if (oi >= 0) {
+      // An owed session fills its own slot — in this round's tiles only if it was owed from this round.
+      const [o] = owed.splice(oi, 1);
+      lastSlot = SPLIT.indexOf(h.sess);
+      if (o.roundNo === roundNo) round.push(lastSlot);
+      continue;
+    }
+    let k = 0;
+    while (k < N && SPLIT[(p + k) % N] !== h.sess) k++;
+    if (k >= N) continue;
+    // Sessions passed over are owed — except before the first logged one (the rotation simply starts there).
+    let wrapped = false;
+    for (let j = 0; j < k; j++) {
+      const i = (p + j) % N, x = SPLIT[i];
+      if (p + j >= N && !wrapped) { newRound(); wrapped = true; }
+      if (started && x !== 'rest' && !owed.some(o => o.sess === x) && !round.includes(i)) owed.push({ sess: x, roundNo });
+    }
+    if ((p + k >= N && !wrapped) || !started) newRound();
+    lastSlot = (p + k) % N;
+    round.push(lastSlot);
+    p = (lastSlot + 1) % N;
+    started = true;
+  }
+  return { p, owed: owed.map(o => o.sess), round, lastSlot };
+}
+
+/** The pure decision for one day, given the logged sessions before it (oldest first). */
+function decide(hist: { d: string; sess: Sess }[], target: string, kb: number[], doneToday?: Sess): Next {
+  const w = walk(hist);
   const tDow = new Date(target + 'T12:00:00').getDay();
-  const idx = dayIdx(tDow);
-  const kb = kickboxingDays();
-  const mon = mondayOf(target);
-  const doneWeek = new Set(hist.filter(h => h.d >= mon && h.d < target).map(h => h.sess));
-  const remaining = CYCLE.filter(c => !doneWeek.has(c));
-  const doneSlots = CYCLE.filter(c => doneWeek.has(c)).map(c => SPLIT.indexOf(c));
-  const todaySlot = doneToday ? SPLIT.indexOf(doneToday) : undefined;
-  const lastLegs = hist.find(h => h.sess === 'legs' && h.d < target)?.d;
+  const lastD = hist[hist.length - 1]?.d;
+  const lastLegs = [...hist].reverse().find(h => h.sess === 'legs')?.d;
   const legsAgo = lastLegs ? Math.round((new Date(target + 'T12:00:00').getTime() - new Date(lastLegs + 'T12:00:00').getTime()) / 86400000) : Infinity;
   const legsBlock = kb.includes(tDow) ? `Legs isn't on a kickboxing day`
     : kb.includes((tDow + 1) % 7) ? `Legs isn't the day before kickboxing`
-    : legsAgo < LEGS_GAP ? `Legs was ${legsAgo} day${legsAgo === 1 ? '' : 's'} ago — once a week` : null;
-  const base = { doneToday, todaySlot, doneSlots, done: [...doneWeek], remaining, left: remaining.length, fresh: !doneSlots.length, owedLegs: remaining[0] !== 'legs' && remaining.includes('legs') && !!legsBlock };
-  const last = hist[0]?.sess;
-  const label = doneToday ? `Logged today: ${SESSION_NAME[doneToday]}.` : last ? `Last time: ${SESSION_NAME[last]}.` : 'Nothing logged yet — the week starts at Push.';
+    : legsAgo < LEGS_GAP ? `Legs was ${legsAgo} day${legsAgo === 1 ? '' : 's'} ago — once a round` : null;
+  let q = w.p, round = w.round;
+  const yesterday = !!lastD && lastD === addDays(target, -1);
+  // Rest when the rotation says so and he trained yesterday — and always the day after Legs, even a pushed-back Legs.
+  const afterLegs = yesterday && hist[hist.length - 1]?.sess === 'legs' && SPLIT[q] !== 'rest';
+  const restDue = (SPLIT[q] === 'rest' && yesterday) || afterLegs;
+  if (SPLIT[q] === 'rest' && !restDue) { q = (q + 1) % N; if (q === 0) round = []; }
+  const cands: Sess[] = [...w.owed];
+  for (let j = 0; j < N; j++) { const x = SPLIT[(q + j) % N]; if (x !== 'rest' && !cands.includes(x)) cands.push(x); }
+  const doneS = round.map(i => SPLIT[i]).filter((x): x is Sess => x !== 'rest');
+  const remaining = CYCLE.filter(c => !doneS.includes(c));
+  const base = { doneToday, todaySlot: doneToday ? w.lastSlot : undefined, doneSlots: round, done: doneS, remaining, left: remaining.length, fresh: !round.length };
+  const last = hist[hist.length - 1]?.sess;
+  const label = doneToday ? `Logged today: ${SESSION_NAME[doneToday]}.` : last ? `Last time: ${SESSION_NAME[last]}.` : 'Nothing logged yet — the rotation starts at Push.';
   const when = doneToday ? 'tomorrow' : 'today';
-  const Day = when === 'today' ? 'Today' : 'Tomorrow';
-  const after = trainingDaysAfter(idx, kb);
-
-  if (tDow === 0) return { ...base, sess: 'push', slot: idx, rest: true, why: `${label} ${Day} is a rest day — the week starts fresh with Push on Monday.` };
-  if (!remaining.length) return { ...base, sess: 'push', slot: idx, rest: true, why: `${label} All five done this week — rest until Monday, then Push.` };
-  if (SPLIT[idx] === 'rest' && remaining.length <= after) return { ...base, sess: remaining[0], slot: idx, rest: true, why: `${label} ${Day} is the rest day after Legs — ${SESSION_NAME[remaining[0]]} next.` };
-  const pick = remaining.find(c => c !== 'legs' || !legsBlock);
-  if (!pick) return { ...base, sess: 'legs', slot: idx, rest: true, owedLegs: true, why: `${label} Only Legs is left this week and ${legsBlock!.charAt(0).toLowerCase() + legsBlock!.slice(1)} — rest ${when}, Legs on the first day it fits.` };
-  const swapped = pick !== remaining[0];
-  if (SPLIT[idx] === 'rest') return { ...base, sess: pick, slot: SPLIT.indexOf(pick), extra: true, why: `${label} ${remaining.length} sessions left and ${after} training day${after === 1 ? '' : 's'} after ${when} — ${when}'s rest day catches one up${swapped ? ` (${legsBlock}, so ${SESSION_NAME[pick]} first)` : ''}.` };
-  return { ...base, sess: pick, slot: SPLIT.indexOf(pick), extra: swapped, why: swapped ? `${label} ${legsBlock}, so ${SESSION_NAME[pick]} first — Legs comes on the first day it fits.` : label };
+  if (restDue) return { ...base, sess: cands[0], slot: afterLegs ? SPLIT.indexOf('legs') + 1 : q, rest: true, owedLegs: w.owed.includes('legs'), why: `${label} Rest ${when}${last === 'legs' ? ' — the rest after Legs' : ''}. Then ${SESSION_NAME[cands[0]]}.` };
+  const pick = cands.find(c => c !== 'legs' || !legsBlock) ?? cands[0];
+  const owedLegs = w.owed.includes('legs') || (cands[0] === 'legs' && pick !== 'legs');
+  if (pick !== cands[0]) return { ...base, sess: pick, slot: SPLIT.indexOf(pick), extra: true, owedLegs, why: `${label} ${legsBlock}, so ${SESSION_NAME[pick]} first — Legs comes on the first day it fits.` };
+  return { ...base, sess: pick, slot: SPLIT.indexOf(pick), owedLegs, why: w.owed.includes(pick) ? `${label} ${SESSION_NAME[pick]} was pushed back — it goes first now.` : label };
 }
 
-/** The next `days` days from today as the week would run if every day went to plan (kickboxing days lift nothing). */
-export function upcoming(days = 7, now = new Date()): { d: string; s: Slot | 'kb' }[] {
-  const n = nextSession(now);
+/** The logged sessions the rotation reads, oldest first, up to a day. */
+const rotationHist = (upTo: string) => loggedSessions().filter(h => h.d >= ROTATION_START && h.d <= upTo).reverse();
+
+/** The session to do next (after today's, if one is already logged today), judged for the day you'd train. */
+export function nextSession(now = new Date()): Next {
   const today = localDay(now);
-  const out: { d: string; s: Slot | 'kb' }[] = [];
+  const hist = rotationHist(today);
+  const doneToday = hist[hist.length - 1]?.d === today ? hist[hist.length - 1].sess : undefined;
+  return decide(hist, doneToday ? addDays(today, 1) : today, kickboxingDays(), doneToday);
+}
+
+/** The next `days` days from today, running the rotation forward as if every day went to plan (kickboxing days lift nothing). */
+export function upcoming(days = 7, now = new Date()): { d: string; s: Slot | 'kb' }[] {
+  const today = localDay(now);
   const kb = kickboxingDays();
-  let left = [...n.remaining];
+  const hist = rotationHist(today);
+  const out: { d: string; s: Slot | 'kb' }[] = [];
   for (let i = 0; i < days; i++) {
     const d = addDays(today, i);
     const dow = new Date(d + 'T12:00:00').getDay();
-    if (i === 0 && n.doneToday) { out.push({ d, s: n.doneToday }); continue; }
-    if (i > 0 && dow === 1) left = [...CYCLE];
+    if (i === 0 && hist[hist.length - 1]?.d === today) { out.push({ d, s: hist[hist.length - 1].sess }); continue; }
     if (kb.includes(dow)) { out.push({ d, s: 'kb' }); continue; }
-    if (dow === 0 || (SPLIT[dayIdx(dow)] === 'rest' && left.length <= trainingDaysAfter(dayIdx(dow), kb))) { out.push({ d, s: 'rest' }); continue; }
-    out.push({ d, s: left.shift() ?? 'rest' });
+    const n = decide(hist, d, kb);
+    if (n.rest) { out.push({ d, s: 'rest' }); continue; }
+    out.push({ d, s: n.sess });
+    hist.push({ d, sess: n.sess });
   }
   return out;
 }
