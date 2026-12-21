@@ -155,13 +155,15 @@ string. NO weekend football (said 2026-11-30).
 bench and push press (wrists). **Push** (Mon, ~60): warm-up → med ball shot-put (`mb_shotput`) → incline DB press (heavy 4 × 4-6,
 `since: STRENGTH`) → high-to-low fly → **A** lateral (`lateral_push`) + pushdown → **B** overhead extension (`ohtri`) + cable crunch →
 face pull → neck 4 ways (`neck_pull`, the id stays though it now sits on Push). **Pull** (Tue, ~60): warm-up → explosive pull-up →
-weighted pull-up (heavy 4 × 3-5) → row → pulldown → **A** incline curl + single-arm cable lateral → incline hammer curl
+weighted pull-up (heavy 4 × 3-5) → row → pulldown → **A** Bayesian curl (`bayesian`, v110 — he swapped out the incline curl `curl`, now
+LEGACY; the same id as Saturday's, so both days share one progression) + single-arm cable lateral → incline hammer curl
 (`incline_hammer`; old `hammer` is LEGACY) → ab wheel 3 × 6-12 (`ab_wheel`). **Legs** (Wed, ~55, v109 no leg press — `legpress` is LEGACY; cut the
 Copenhagen, then the 4th leg-extension set): warm-up → sprints 4 × 20m → trap bar (heavy, `emptyBar`) → Bulgarian split squat 4 × 6-10 (`bss`, one
 leg then straight into the other) → seated leg curl (`feeder`) → **A** leg extension 4 × 12-15 + calves → Nordic 3 × 3-5 →
-Copenhagen. Box jump (`jump`) dropped in v107 (the home bag primer has jumps). **Chest & Back** (Fri, ~45, new in v107, no heavy lift,
-light on arms): warm-up (`warmup_cb`) → scoop toss (`mb_scoop`) → machine chest press (`chestpress`) → seated cable row (`cable_row`,
-re-used id) → **A** pec deck (`pecdeck`, new — chosen over a low-to-high fly so Saturday's press starts with fresh front delts) +
+Copenhagen. Box jump (`jump`) dropped in v107 (the home bag primer has jumps). **Chest & Back** (Fri, ~50, new in v107, no heavy lift,
+light on arms): warm-up (`warmup_cb`) → scoop toss (`mb_scoop`) → machine chest press (`chestpress`) → seated cable row 2 × 10-12 (`cable_row`,
+re-used id) → wide-grip row, elbows out 3 × 10-12 (`wide_row`, v110: "something that will fill in my upper back like the rows with diff
+variation"; the cable row went to 2 sets so Fri → Sat adds no biceps/rear-delt overlap) → **A** pec deck (`pecdeck`, new — chosen over a low-to-high fly so Saturday's press starts with fresh front delts) +
 straight-arm pulldown (`straight_pd`, new) → farmer carry. **Shoulders & Arms** (Sat, ~55): warm-up → landmine punch press 3 × 5 each
 side (`landmine_press`, allowed) → seated DB press (heavy 4 × 4-6) → **A** lateral 4 × 12-20 + rear delt → **B** preacher (`feeder`) +
 single-arm pushdown → **C** Bayesian curl + hanging leg raise → neck 4 ways (`neck_sh`). Abs 3× a week (Mon crunch, Tue wheel, Sat leg
@@ -206,8 +208,8 @@ was hidden (the bell only sounds if it ends on screen).
   superset as one item (`itemNumbers`, `supersetOf`) and its head line reads the rests.
 - `feeder` (leg curl, preacher: 1 feeder set ~50% × 8) and `emptyBar` (trap bar: empty bar × 5 before the ramp).
 `plannedSets("2-3 × 3-5")` = 2. The tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus the LEGACY map for old ids) are
-derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step with the build's printout (v107, per week: biceps 18.5,
-lats 16, triceps 14.5, chest 13, rear delts 12.5, mid back 12.5, side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front
+derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step with the build's printout (v110, per week: biceps 19.5,
+lats 15, triceps 14.5, mid back 14.5, rear delts 13.5, chest 13, side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front
 delts 7.5, calves 3). Every counted exercise also needs a `WORK` entry and an RIR (`rirOf()`,
 from the mode tag; untagged farmer and leg raise carry `rir`).
 
@@ -431,7 +433,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v109`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v110`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

@@ -578,8 +578,8 @@ export default function Programs() {
               ['Abs — the honest bit', 'Abs show at about 10-12% body fat. A recomp is slower than a dedicated cut for abs. If abs are not showing after 16 weeks and lifts are fine, switch to an 8-week cut.'],
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
-              Hard sets per muscle per week (a helper muscle counts half): biceps 18.5, lats 16, triceps 14.5, chest 13, rear delts 12.5, mid back 12.5,
-              side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front delts 7.5 (plus both heavy presses), calves 3; traps from carries and the trap bar. Doing 2 sets of everything halves all of it.
+              Hard sets per muscle per week (a helper muscle counts half): biceps 19.5, lats 15, triceps 14.5, mid back 14.5, rear delts 13.5, chest 13,
+              side delts 12, abs 10.5, hamstrings 10, quads 10, glutes 8, front delts 7.5 (plus both heavy presses), calves 3; traps 8 from the wide-grip row, carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
