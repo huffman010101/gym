@@ -5,7 +5,7 @@ import { dailyTarget, targetMacros, eatenToday, eatNow, dayFraction } from '../l
 import LiftTracker, { LIFTS, latestBodyweight } from '../components/LiftTracker';
 import WorkoutSession from '../components/WorkoutSession';
 import WorkoutHistory from '../components/WorkoutHistory';
-import { loadActive, saveActive, clearActive, finishWorkout, loadHistory, suggest, volume, duration, mmss, workoutsThisWeek, type ActiveWorkout, type SavedWorkout } from '../lib/workouts';
+import { loadActive, saveActive, clearActive, finishWorkout, loadHistory, suggest, setsText, targetText, volume, duration, mmss, workoutsThisWeek, type ActiveWorkout, type SavedWorkout } from '../lib/workouts';
 import BulkCheck from '../components/BulkCheck';
 import BulkMealPlan from '../components/BulkMealPlan';
 import Plan from './Plan';
@@ -79,7 +79,7 @@ function ExRow({ e, num, ss, bw }: { e: Ex; num: number; ss?: string; bw: number
           <span className="block text-[13px] font-black text-white tabular-nums leading-tight">{e.sets}</span>
           {a && (
             <span className={`block text-[11px] font-semibold tabular-nums mt-0.5 ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-orange-300/90'}`} data-testid="ex-next">
-              {e.bw ? '+' : ''}{a.kg}kg × {a.reps}{e.unit === 'm' ? 'm' : ''}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}
+              {targetText(e, a).full}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}
             </span>
           )}
         </span>
@@ -491,16 +491,19 @@ export default function Programs() {
                 )}
                 {saved.prs.map(p => <p key={p} className="text-xs text-amber-200 mt-1 flex items-center gap-1.5"><Trophy size={12} /> New best — {p}</p>)}
                 {!isExtra(saved.sess) && <div className="mt-2 rounded-lg bg-black/25 px-3 py-2" data-testid="next-weights">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {sessName(saved.sess)} — lift this</p>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300/80 mb-1">Next {sessName(saved.sess)}: weight and reps</p>
                   {saved.ex.map(x => {
                     const def = ALL_EXERCISES.find(e => e.id === x.id);
                     const a = def ? suggest(def, latestBodyweight() ?? 80) : null;
                     if (!a) return null;
                     return (
-                      <p key={x.id} className="text-xs text-gray-300 flex justify-between gap-3 py-0.5">
-                        <span className="truncate">{x.name}</span>
-                        <span className={`flex-shrink-0 font-semibold ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-orange-200'}`}>{a.kg}{def?.bw ? 'kg added' : 'kg'} × {a.reps}{def?.unit === 'm' ? 'm' : ''}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}</span>
-                      </p>
+                      <div key={x.id} className="py-1.5 border-t border-white/5 first:border-0">
+                        <p className="text-[13px] font-semibold text-gray-100">{x.name}</p>
+                        <p className="text-xs flex justify-between gap-3 tabular-nums">
+                          <span className="text-gray-500 min-w-0">{setsText(x.sets, def!)}</span>
+                          <span className={`flex-shrink-0 font-bold ${a.dir === 'up' ? 'text-emerald-300' : a.dir === 'down' ? 'text-amber-300' : 'text-orange-200'}`}>→ {targetText(def!, a).full}{a.dir === 'up' ? ' ↑' : a.dir === 'down' ? ' ↓' : ''}</span>
+                        </p>
+                      </div>
                     );
                   })}
                 </div>}
@@ -536,6 +539,9 @@ export default function Programs() {
               <p className="text-[13px] text-gray-400 leading-relaxed mt-1">
                 Every exercise has a rep range. Keep the weight until <span className="text-gray-100 font-semibold">every set hits the top</span> of the
                 range, still 1-2 reps short of failure — then add the smallest jump (2.5kg on dumbbells, 2.5-5kg on a stack or bar) and start again at the bottom. Until then, add one rep to your lowest set each time. If that jump is big for the weight, the app first asks for a rep or two past the top, so you land in the range instead of under it.
+              </p>
+              <p className="text-[13px] text-gray-400 leading-relaxed mt-1.5">
+                Type what you <span className="text-gray-100 font-semibold">actually</span> lifted, because the next session is built from it. If a set shows the weight is well off, the app moves your next set too. Three weeks away from a lift and it eases you back in. If your gym's jumps are different, set them under ⓘ on the exercise. Typed something wrong? Track → History → Fix a number.
               </p>
               <div className="mt-2.5 rounded-lg bg-black/25 divide-y divide-white/5">
                 <p className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-gray-500">Example — your incline, 4-6 reps</p>

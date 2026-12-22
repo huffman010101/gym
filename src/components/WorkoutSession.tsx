@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown, Play } from 'lucide-react';
-import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, isExtra, type Ex } from '../data/gymPlan';
+import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, isExtra, stepOf, setStep, type Ex } from '../data/gymPlan';
 import { roundScript, roundLabel, currentClass, strikesIn, STRIKE_TECH, type ClassRound } from '../data/homeClass';
 import HomeClassCard, { RoundScript } from './HomeClassCard';
 import { sessName } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
-import { previousSets, guide, mmss, priorBest, epley, type ActiveWorkout, type DoneSet, type Guide } from '../lib/workouts';
+import { previousSets, guide, mmss, priorBest, epley, nextSet, looksWrong, num, setsText, targetText, weightChange, type ActiveWorkout, type DoneSet, type Guide } from '../lib/workouts';
 
 /*
  * Gym → ★ Plan → Start workout. One table per exercise — SET · PREVIOUS · KG · REPS · ✓ —
@@ -19,6 +19,8 @@ const unitOf = (e: Ex) => (e.unit === 'm' ? 'm' : e.unit === 's' ? 's' : '');
 const prevText = (e: Ex, s?: DoneSet) => !s ? '—' : e.log === 'kg' ? `${fmt(s.kg)} × ${fmt(s.reps)}${unitOf(e)}` : e.log === 'reps' ? `${fmt(s.reps)}${unitOf(e)}` : '✓';
 /** Epley bests only mean something on double-progression lifts counted in reps (not throws, holds or carries). */
 const countsForBest = (e: Ex) => e.log === 'kg' && e.progression === 'double' && e.unit !== 'm';
+/** The jumps gyms really have; the plan's own step is the default. */
+const STEP_CHOICES = [1, 1.25, 2, 2.5, 5, 7.5, 10];
 const lowerReps = (e: Ex) => { const m = plannedReps(e).match(/^\d+/); return m ? m[0] : ''; };
 
 /*
@@ -132,6 +134,9 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, []);
   const [howOpen, setHowOpen] = useState<string | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
+  // A number that looks like a slip (400 for 40): asked about once, a second tap on ✓ accepts it.
+  const [check, setCheck] = useState<{ at: string; msg: string } | null>(null);
+  const [steps, setSteps] = useState(0); // bumped when a weight jump is changed, so targets are worked out again
   // Finished exercises fold to one line so the next one is on screen; tapping one reopens it.
   const [reopened, setReopened] = useState<string[]>([]);
 
@@ -162,19 +167,23 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [w.sess, w.start]);
+  }, [w.sess, w.start, steps]);
 
   const exOf = (id: string) => session.exercises.find(e => e.id === id)!;
   /** A set that beats every earlier set of this exercise (estimated max; bodyweight counted on pull-ups). */
   const isBest = (e: Ex, kg: string, reps: string) => {
     const best = info[e.id]?.best ?? 0;
-    const k = parseFloat(kg), r = parseInt(reps, 10);
-    return !w.deload && countsForBest(e) && best > 0 && !isNaN(k) && r > 0 && epley(k + (e.bw ? bw : 0), r) > best + 0.01;
+    const k = num(kg), r = parseInt(reps, 10);
+    return !w.deload && countsForBest(e) && best > 0 && k !== null && r > 0 && epley(k + (e.bw ? bw : 0), r) > best + 0.01;
   };
   const fill = (e: Ex, i: number) => {
     const { prev, target } = info[e.id] ?? { prev: [] };
     const p = prev[i] ?? prev[prev.length - 1];
+    // Today's own sets come first: a changed weight carries down, and a set that was far off moves the next one.
+    const live = nextSet(e, target, w.ex.find(x => x.id === e.id)?.sets ?? [], i, bw, !w.deload);
+    if (live) return { kg: fmt(live.kg), reps: String(live.reps ?? target?.perSet?.[i] ?? target?.reps ?? lowerReps(e)), note: live.note };
     return {
+      note: undefined as string | undefined,
       kg: target?.kg !== undefined ? fmt(target.kg) : fmt(p?.kg),
       reps: target?.perSet?.[i] !== undefined ? String(target.perSet[i]) : target?.reps !== undefined ? String(target.reps) : p?.reps !== undefined ? fmt(p.reps) : lowerReps(e),
     };
@@ -196,8 +205,13 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
       return;
     }
     const f = fill(e, i);
-    const kg = cur.kg || f.kg;
-    const reps = cur.reps || f.reps;
+    const kg = cur.kg.trim() ? (num(cur.kg) === null ? '' : fmt(num(cur.kg)!)) : f.kg;
+    const reps = cur.reps.trim() ? (parseInt(cur.reps, 10) > 0 ? String(parseInt(cur.reps, 10)) : '') : f.reps;
+    const at = `${exId}:${i}`;
+    const { prev, target } = info[exId] ?? { prev: [] };
+    const odd = (cur.kg || cur.reps) && check?.at !== at ? looksWrong(e, kg, reps, target?.kg ?? prev[0]?.kg) : null;
+    if (odd) { setCheck({ at, msg: odd }); return; }
+    setCheck(null);
     if ((e.log === 'kg' && (kg === '' || reps === '')) || (e.log === 'reps' && reps === '')) { setMissing(`${exId}:${i}`); return; }
     setMissing(null);
     buzz(isBest(e, kg, reps) ? [30, 50, 30, 50, 60] : 15);
@@ -291,10 +305,25 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
               </div>
               <p className="text-[11px] text-gray-500 mt-0.5">
                 {e.sets}{ss && !e.rest ? ` · then straight to ${ss.partner.name}` : e.rest ? ` · rest ${mmss(e.rest)}${ss ? `, then ${ss.partner.name}` : ''}` : ''}
-                {target && e.progression === 'double' && target.kg !== undefined && <> · <span className={target.dir === 'up' ? 'text-emerald-300 font-semibold' : target.dir === 'down' ? 'text-amber-300 font-semibold' : 'text-orange-200'}>target {fmt(target.kg)} × {target.perSet ? target.perSet.join('/') : target.reps}{unitOf(e)}{target.dir === 'up' ? ' ↑' : target.dir === 'down' ? ' ↓' : ''}</span></>}
-                {target && target.kg === undefined && target.reps !== undefined && <> · <span className={target.dir === 'variant' ? 'text-emerald-300 font-semibold' : 'text-orange-200'}>target {target.reps}{tUnit}{target.dir === 'variant' ? ' — harder variant' : ''}</span></>}
-
               </p>
+              {target && target.reps !== undefined && (() => {
+                const t = targetText(e, target);
+                const ch = weightChange(e, target, prev);
+                const tone = target.dir === 'up' || target.dir === 'variant' ? 'text-emerald-300' : target.dir === 'down' ? 'text-amber-300' : 'text-orange-200';
+                return (
+                  <div className="mt-2 grid grid-cols-2 gap-2" data-testid="target-card">
+                    <div className="rounded-xl bg-black/30 px-3 py-2 min-w-0">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-gray-500">Last time</p>
+                      <p className="text-[13px] font-semibold text-gray-300 tabular-nums leading-snug mt-0.5">{prev.length ? (e.log === 'kg' ? setsText(prev, e) : prev.map(s => s.reps).join(' / ') + tUnit) : 'First time'}</p>
+                    </div>
+                    <div className={`rounded-xl px-3 py-2 min-w-0 border ${target.dir === 'up' ? 'bg-emerald-500/10 border-emerald-400/30' : target.dir === 'down' ? 'bg-amber-500/10 border-amber-400/30' : 'bg-orange-500/10 border-orange-400/25'}`}>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-gray-400">Today{ch ? <span className={tone}> · {ch > 0 ? '+' : '−'}{fmt(Math.abs(ch))}kg {ch > 0 ? '↑' : '↓'}</span> : target.dir === 'variant' ? <span className={tone}> · harder variant</span> : null}</p>
+                      <p className={`text-[15px] font-black tabular-nums leading-snug mt-0.5 ${tone}`} data-testid="target">{t.full}{e.log === 'reps' ? tUnit : ''}</p>
+                      <p className="text-[11px] text-gray-400 tabular-nums">aim {t.aims}</p>
+                    </div>
+                  </div>
+                );
+              })()}
               {(() => {
                 const f = focusOf(e);
                 const tone = f?.label === 'Explode' || f?.label === 'Throw' ? 'bg-sky-500/15 text-sky-200' : f?.label === 'Heavy' ? 'bg-red-500/15 text-red-200' : f?.label === 'Prehab' ? 'bg-amber-500/15 text-amber-200' : 'bg-emerald-500/15 text-emerald-200';
@@ -329,7 +358,22 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                   </div>
                 );
               })()}
-              {howOpen === e.id && <p className="text-xs text-gray-400 leading-relaxed mt-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">{e.how}</p>}
+              {howOpen === e.id && (
+                <div className="mt-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">
+                  <p className="text-xs text-gray-400 leading-relaxed">{e.how}</p>
+                  {e.log === 'kg' && e.progression === 'double' && (
+                    <div className="mt-2" data-testid="step-picker">
+                      <p className="text-[11px] text-gray-400">Smallest weight jump on this at your gym. Every target uses it.</p>
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        {STEP_CHOICES.map(s => (
+                          <button key={s} onClick={() => { setStep(e.id, s); setSteps(x => x + 1); }} aria-pressed={stepOf(e) === s}
+                            className={`rounded-lg px-3 py-2 text-xs font-bold tabular-nums border ${stepOf(e) === s ? 'bg-orange-400/20 border-orange-300/60 text-orange-100' : 'border-white/10 text-gray-400'}`}>{s}kg</button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               {w.sess === 'bag' && e.round && (
                 <div className="mt-2 space-y-1.5">
                   {x.sets.map((s, i) => { const r = roundScript(cls, e.id, i); return r && !s.done ? <RoundScript key={i} label={roundLabel(e.id, i)} r={r} active={w.phase === 'work' && w.workEx === e.id && w.workSet === i} /> : null; })}
@@ -345,20 +389,25 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
             {x.sets.map((s, i) => {
               const f = fill(e, i);
               const miss = missing === `${x.id}:${i}`;
+              const ask = check?.at === `${x.id}:${i}` ? check.msg : null;
+              // The live note sits on the next set to do, once.
+              const note = !s.done && !s.kg && x.sets.findIndex(y => !y.done) === i ? f.note : undefined;
               return (
-                <div key={i} className={`grid ${cols} gap-1.5 items-center px-3 py-1 ${s.done ? 'bg-emerald-500/[0.09]' : ''}`} data-set={i}>
+                <div key={i}>
+                {note && <p className="mx-3 mt-1 rounded-lg bg-sky-500/10 border border-sky-400/30 px-2.5 py-1.5 text-[12px] text-sky-100 leading-snug" data-testid="live-note" aria-live="polite">{note}</p>}
+                <div className={`grid ${cols} gap-1.5 items-center px-3 py-1 ${s.done ? 'bg-emerald-500/[0.09]' : ''}`} data-set={i}>
                   {s.done && isBest(e, s.kg, s.reps)
                     ? <span className="text-amber-300" title="New best" data-testid="set-best"><Trophy size={13} /></span>
                     : <span className="text-xs font-black text-gray-400">{i + 1}</span>}
                   <span className="text-xs text-gray-500 truncate tabular-nums">{e.log === 'tick' ? (i === 0 ? e.sets : '') : prevText(e, prev[i])}</span>
                   {e.log === 'kg' && (
                     <input inputMode="decimal" value={s.kg} placeholder={f.kg} aria-label={`${e.name} set ${i + 1} kg`}
-                      onChange={ev => setEx(x.id, ss => ss.map((y, j) => (j === i ? { ...y, kg: ev.target.value } : y)))}
+                      onChange={ev => { setCheck(null); setEx(x.id, ss => ss.map((y, j) => (j === i ? { ...y, kg: ev.target.value } : y))); }}
                       className={`${input} ${miss ? 'border-red-400/70' : 'border-white/10'}`} />
                   )}
                   {e.log !== 'tick' && (
                     <input inputMode="numeric" value={s.reps} placeholder={f.reps} aria-label={`${e.name} set ${i + 1} reps`}
-                      onChange={ev => setEx(x.id, ss => ss.map((y, j) => (j === i ? { ...y, reps: ev.target.value } : y)))}
+                      onChange={ev => { setCheck(null); setEx(x.id, ss => ss.map((y, j) => (j === i ? { ...y, reps: ev.target.value } : y))); }}
                       className={`${input} ${miss ? 'border-red-400/70' : 'border-white/10'}`} />
                   )}
                   {e.round && !s.done
@@ -371,10 +420,12 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                         <Check size={16} strokeWidth={3} />
                       </button>}
                 </div>
+                {ask && <p className="mx-3 mb-1 rounded-lg bg-amber-500/10 border border-amber-400/40 px-2.5 py-1.5 text-[12px] text-amber-100 leading-snug" data-testid="ask" role="alert">{ask} Fix it, or tap ✓ again if it's right.</p>}
+                </div>
               );
             })}
             <div className="flex gap-2 px-3 pt-1.5 pb-3">
-              <button onClick={() => setEx(x.id, ss => [...ss, { kg: ss[ss.length - 1]?.kg ?? '', reps: '', done: false }])}
+              <button onClick={() => setEx(x.id, ss => [...ss, { kg: '', reps: '', done: false }])}
                 className="flex-1 rounded-lg py-1.5 text-[11px] font-semibold bg-white/5 text-gray-300 inline-flex items-center justify-center gap-1"><Plus size={12} /> Add set</button>
               {x.sets.length > 1 && !x.sets[x.sets.length - 1].done && (
                 <button onClick={() => setEx(x.id, ss => ss.slice(0, -1))} aria-label="Remove last set" className="rounded-lg px-3 py-1.5 text-[11px] bg-white/5 text-gray-500"><Minus size={12} /></button>
@@ -385,7 +436,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
       })}
 
       <button onClick={onDiscard} className="w-full rounded-xl py-2.5 text-xs font-semibold border border-red-500/30 text-red-300 inline-flex items-center justify-center gap-1.5"><X size={13} /> Discard workout</button>
-      <p className="text-[11px] text-gray-600 text-center">Empty boxes use the grey numbers when you tick. Saved as you go.</p>
+      <p className="text-[11px] text-gray-600 text-center">Type what you actually lifted: next time's weight comes from it. Empty boxes save the grey numbers when you tick. Saved as you go.</p>
       <Rest w={w} update={update} onRoundEnd={endRound} roundName={w.workEx ? exOf(w.workEx)?.name : undefined} script={w.sess === 'bag' && w.workEx ? roundScript(cls, w.workEx, w.workSet ?? 0) : null} />
     </div>
   );

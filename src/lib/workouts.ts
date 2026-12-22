@@ -9,8 +9,8 @@
  * next-session advice, stall detection and the gym cycle keep working.
  */
 import { localDay } from './cycle';
-import { advise, type Advice } from '../components/LiftTracker';
-import { liftOf, plannedReps, plannedSets, isExtra, type Ex, type SessId } from '../data/gymPlan';
+import { advise, workingWeight, LIFTS, type Advice } from '../components/LiftTracker';
+import { liftOf, stepOf, plannedReps, plannedSets, isExtra, ALL_EXERCISES, type Ex, type SessId } from '../data/gymPlan';
 
 export interface WSet { kg: string; reps: string; done: boolean }
 export interface WEx { id: string; sets: WSet[] }
@@ -31,31 +31,30 @@ export const loadActive = () => read<ActiveWorkout | null>(KA, null);
 export const saveActive = (w: ActiveWorkout) => write(KA, w);
 export const clearActive = () => { try { localStorage.removeItem(KA); } catch { /* ignore */ } };
 export const loadHistory = () => read<SavedWorkout[]>(KH, []);
-export const deleteWorkout = (id: string) => write(KH, loadHistory().filter(w => w.id !== id));
 
 type LiftEntry = { d: string; kg: number; reps: number; sets?: { kg: number; reps: number }[] };
 
 /** Last time's sets for an exercise: the latest workout that has it, else the lift tracker's latest entry. */
 export function previousSets(exId: string): DoneSet[] {
+  // Weighted sets come from the merged history, so this always matches the session the target was worked out from.
+  const h = exerciseHistory(exId)[0];
+  if (h) return h.sets?.length ? h.sets : [{ kg: h.kg, reps: h.reps }];
   for (const w of loadHistory()) {
     if (w.deload) continue; // a deload week's light sets never set next time's numbers
     const e = w.ex.find(x => x.id === exId);
     if (e && e.sets.length) return e.sets;
   }
-  const lifts = read<Record<string, LiftEntry[]>>(KL, {});
-  const hist = [...(lifts[exId] ?? [])].sort((a, b) => b.d.localeCompare(a.d));
-  if (hist[0]) return hist[0].sets?.length ? hist[0].sets : [{ kg: hist[0].kg, reps: hist[0].reps }];
   return [];
 }
 
 export const epley = (kg: number, reps: number) => kg * (1 + reps / 30);
 
-/** Best estimated max ever logged for an exercise before this workout (bw = bodyweight to add, for dips/pull-ups). */
-export function priorBest(exId: string, bw: number): number {
+/** Best estimated max ever logged for an exercise, or before one saved workout (bw = bodyweight to add, for dips/pull-ups). */
+export function priorBest(exId: string, bw: number, before?: SavedWorkout): number {
   let best = 0;
-  for (const w of loadHistory()) for (const e of w.ex) if (e.id === exId) for (const s of e.sets) if (s.kg !== undefined && s.reps) best = Math.max(best, epley(s.kg + bw, s.reps));
+  for (const w of loadHistory()) if (!before || w.start < before.start) for (const e of w.ex) if (e.id === exId) for (const s of e.sets) if (s.kg !== undefined && s.reps) best = Math.max(best, epley(s.kg + bw, s.reps));
   const lifts = read<Record<string, LiftEntry[]>>(KL, {});
-  for (const en of lifts[exId] ?? []) for (const s of en.sets?.length ? en.sets : [en]) best = Math.max(best, epley(s.kg + bw, s.reps));
+  for (const en of lifts[exId] ?? []) if (!before || en.d < before.d) for (const s of en.sets?.length ? en.sets : [en]) best = Math.max(best, epley(s.kg + bw, s.reps));
   return best;
 }
 
@@ -77,7 +76,7 @@ export function finishWorkout(
     const m = meta[e.id];
     if (!m) continue;
     const sets: DoneSet[] = e.sets.filter(s => s.done).map(s => ({
-      ...(m.log === 'kg' ? { kg: parseFloat(s.kg) || 0 } : {}),
+      ...(m.log === 'kg' ? { kg: num(s.kg) ?? 0 } : {}),
       ...(m.log !== 'tick' ? { reps: parseInt(s.reps, 10) || 0 } : {}),
     }));
     if (!sets.length) continue;
@@ -100,6 +99,52 @@ export function finishWorkout(
   if (ex.length) write(KH, [saved, ...loadHistory().filter(w => w.id !== saved.id)].slice(0, 200));
   clearActive();
   return saved;
+}
+
+const sameSets = (a: { kg: number; reps: number }[] = [], b: { kg: number; reps: number }[] = []) =>
+  a.length === b.length && a.every((s, i) => s.kg === b[i].kg && s.reps === b[i].reps);
+const kgSets = (sets: DoneSet[]) => sets.filter(s => s.kg !== undefined && s.reps).map(s => ({ kg: s.kg!, reps: s.reps! }));
+
+/** Delete a finished workout and the tracker entries it wrote (an entry changed by hand since then is kept). */
+export function deleteWorkout(id: string) {
+  const w = loadHistory().find(x => x.id === id);
+  if (!w) return;
+  if (!w.deload) {
+    const lifts = read<Record<string, LiftEntry[]>>(KL, {});
+    for (const e of w.ex) if (lifts[e.id]) lifts[e.id] = lifts[e.id].filter(x => !(x.d === w.d && sameSets(x.sets, kgSets(e.sets))));
+    write(KL, lifts);
+  }
+  write(KH, loadHistory().filter(x => x.id !== id));
+}
+
+/**
+ * Correct the sets of a finished workout (a typo would otherwise steer every later target). The tracker's entry for
+ * that day and the workout's "new best" lines are redone from the corrected sets; an exercise left with no sets goes.
+ */
+export function editWorkout(id: string, sets: Record<string, DoneSet[]>, bodyweight: number) {
+  const w = loadHistory().find(x => x.id === id);
+  if (!w) return;
+  const lifts = read<Record<string, LiftEntry[]>>(KL, {});
+  let prs = w.prs;
+  const ex = w.ex.map(e => {
+    if (!sets[e.id]) return e;
+    const next = { ...e, sets: sets[e.id] };
+    if (e.log !== 'kg') return next;
+    const bw = LIFTS.find(l => l.id === e.id)?.bw ? bodyweight : 0;
+    const good = kgSets(next.sets);
+    const top = good.length ? good.reduce((b, s) => (epley(s.kg + bw, s.reps) > epley(b.kg + bw, b.reps) ? s : b)) : null;
+    if (!w.deload && LIFTS.some(l => l.id === e.id)) {
+      const rest = (lifts[e.id] ?? []).filter(x => x.d !== w.d);
+      lifts[e.id] = (top ? [...rest, { d: w.d, ...top, sets: good }] : rest).sort((a, b) => a.d.localeCompare(b.d));
+    }
+    prs = prs.filter(p => !p.startsWith(`${e.name}: `));
+    const def = ALL_EXERCISES.find(x => x.id === e.id);
+    const prior = w.deload || def?.progression !== 'double' || e.unit === 'm' ? 0 : priorBest(e.id, bw, w);
+    if (top && prior > 0 && epley(top.kg + bw, top.reps) > prior + 0.01) prs = [...prs, `${e.name}: ${top.kg}kg × ${top.reps}`];
+    return next;
+  }).filter(e => e.sets.length);
+  write(KL, lifts);
+  write(KH, loadHistory().map(x => (x.id === id ? { ...x, ex, prs } : x)));
 }
 
 /** Finished cycle workouts since Monday (local), this one included — the ankle routine does not count. */
@@ -144,18 +189,107 @@ const range = (e: Ex) => { const [lo, hi] = plannedReps(e).split('-').map(Number
 export function suggest(e: Ex, bodyweight: number): Advice | null {
   if (e.log !== 'kg' || e.progression !== 'double') return null;
   if (e.unit === 'm') return carryAdvice(e);
-  return advise(liftOf(e), exerciseHistory(e.id), bodyweight);
+  const hist = exerciseHistory(e.id);
+  return hist.length ? advise(liftOf(e), hist, bodyweight) : seeded(e);
+}
+
+/** First time on an exercise whose movement he already lifts in another rep range: start from that, 2 reps in hand. */
+function seeded(e: Ex): Advice | null {
+  const src = ALL_EXERCISES.find(x => x.id === e.seed);
+  const last = src && exerciseHistory(src.id)[0];
+  if (!src || !last) return null;
+  const sets = last.sets?.length ? last.sets : [last];
+  const W = workingWeight(sets, plannedSets(src));
+  const reps = Math.max(...sets.filter(s => s.kg === W).map(s => s.reps));
+  const { lo, hi } = range(e);
+  const step = stepOf(e);
+  const kg = Math.max(step, Math.floor(epley(W, reps) / (1 + (hi + 2) / 30) / step + 1e-9) * step);
+  return { kg, reps: lo, dir: 'same', msg: `First time here, so this is worked out from your ${src.id === 'incline' ? 'heavy incline' : 'other lateral raise day'} (${fmtKg(W)}kg × ${reps}). Too light or too heavy? Change it on set 1 and the rest follows.` };
+}
+
+/** "40kg × 5/4/4/4" — or "42.5kg × 3, 40kg × 5/5" when the weight changed between sets. */
+export function setsText(sets: DoneSet[], e: { bw?: boolean; unit?: string }): string {
+  const out: { kg: number; reps: number[] }[] = [];
+  for (const s of sets) {
+    if (s.kg === undefined) continue;
+    const g = out[out.length - 1];
+    if (g && g.kg === s.kg) g.reps.push(s.reps ?? 0); else out.push({ kg: s.kg, reps: [s.reps ?? 0] });
+  }
+  return out.map(g => `${e.bw ? '+' : ''}${fmtKg(g.kg)}kg × ${g.reps.join('/')}${e.unit === 'm' ? 'm' : ''}`).join(', ');
+}
+
+/** A target in words: the weight, the rep range to land in, and what to aim for on each set. */
+export function targetText(e: Ex, a: { kg?: number; reps?: number; perSet?: number[] }) {
+  const { lo, hi } = range(e);
+  const u = e.unit === 'm' ? 'm' : e.unit === 's' ? 's' : '';
+  const best = Math.max(a.reps ?? 0, ...(a.perSet ?? []));
+  const kg = a.kg === undefined ? '' : `${e.bw ? '+' : ''}${fmtKg(a.kg)}kg`;
+  const reps = lo === hi && best <= hi ? `${lo}${u}` : `${lo}-${Math.max(hi, best)}${u}`; // past the top while "repping out" before a big jump
+  return { kg, reps, full: kg ? `${kg} × ${reps}` : reps, aims: a.perSet?.length ? a.perSet.join(' / ') : a.reps !== undefined ? `${a.reps}${u}+ each set` : '' };
+}
+
+/** How far today's weight is from last time's working weight. */
+export function weightChange(e: Ex, a: { kg?: number }, prev: DoneSet[]): number | null {
+  const sets = kgSets(prev);
+  return a.kg === undefined || !sets.length ? null : +(a.kg - workingWeight(sets, plannedSets(e))).toFixed(2);
+}
+
+/**
+ * The next set, adjusted to the ones already done today. Follows a weight he changed himself (ticking an empty row used
+ * to log the old target), and moves the weight when a set shows it is clearly wrong: well past the range and the next
+ * weight would still land in it, or far under it. Otherwise the plan for the day stands (null).
+ */
+export function nextSet(e: Ex, target: { kg?: number; reps?: number } | undefined, sets: WSet[], i: number, bodyweight: number, adjust = true): { kg: number; reps?: number; note?: string } | null {
+  if (e.log !== 'kg') return null;
+  let j = i - 1;
+  while (j >= 0 && num(sets[j].kg) === null) j--;
+  if (j < 0) return null;
+  const kg = num(sets[j].kg)!;
+  const reps = sets[j].done ? parseInt(sets[j].reps, 10) || 0 : 0;
+  const follow = kg !== target?.kg ? { kg, ...(reps ? { reps } : {}) } : null;
+  if (!adjust || !reps || e.progression !== 'double' || e.unit === 'm') return follow;
+  const { lo, hi } = range(e);
+  const step = stepOf(e);
+  const adj = e.bw ? bodyweight : 0;
+  // What the last set predicts at another weight, less one rep for fatigue.
+  const at = (x: number) => Math.floor(30 * (epley(kg + adj, reps) / (x + adj) - 1) + 1e-9) - 1;
+  const mid = Math.ceil((lo + hi) / 2);
+  if (reps >= hi + 2 && at(kg + step) >= lo) {
+    let up = kg + step;
+    while (at(up + step) >= mid) up += step;
+    return { kg: up, reps: Math.min(hi, Math.max(lo, at(up))), note: `Too light: ${fmtKg(kg)}kg went for ${reps}. Try ${fmtKg(up)}kg on this set.` };
+  }
+  if (reps < lo * 0.75) {
+    let down = kg;
+    while (at(down) < lo && (e.bw ? down > 0 : down - step > 0)) down = Math.max(0, down - step);
+    if (down < kg) return { kg: down, reps: lo, note: `${fmtKg(kg)}kg only went for ${reps}. Drop to ${fmtKg(down)}kg so this set lands in ${lo}-${hi}.` };
+  }
+  return follow ? { ...follow, reps: Math.min(hi, reps) } : null;
+}
+
+/** A typed weight or rep count ("42,5" counts), or null when it isn't one. */
+export const num = (v: string): number | null => { const n = parseFloat(v.replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
+
+/** Asks before saving a number that looks like a slip (400 for 40): it would steer every later target. */
+export function looksWrong(e: Ex, kg: string, reps: string, usual: number | undefined): string | null {
+  const k = num(kg), r = num(reps);
+  if (e.log === 'kg' && k !== null && usual) {
+    const far = Math.abs(k - usual) > stepOf(e) * 3;
+    if (far && (k > usual * 1.5 || k < usual * 0.5)) return `${fmtKg(k)}kg? You usually lift about ${fmtKg(usual)}kg.`;
+  }
+  if (!e.unit && r !== null && r > 50) return `${r} reps?`;
+  return null;
 }
 
 function carryAdvice(e: Ex): Advice | null {
   const last = exerciseHistory(e.id)[0];
   if (!last) return null;
   const sets = last.sets?.length ? last.sets : [{ kg: last.kg, reps: last.reps }];
-  const W = Math.max(...sets.map(s => s.kg));
+  const W = workingWeight(sets, plannedSets(e));
   const work = sets.filter(s => s.kg === W);
   const { lo, hi } = range(e);
   const n = plannedSets(e);
-  const step = e.step ?? 2.5;
+  const step = stepOf(e);
   if (work.length >= n && work.every(s => s.reps >= hi)) {
     return { kg: W + step, reps: lo, dir: 'up', msg: `All ${n} sets hit ${hi}m at ${fmtKg(W)}kg → ${fmtKg(W + step)}kg next time. Aim for ${lo}m+ unbroken, then build back to ${hi}m.` };
   }
@@ -186,10 +320,11 @@ export function guide(e: Ex, bodyweight: number): Guide | null {
         ? `Every set hit ${hi}s — move to the harder variant (${e.id === 'copenhagen' ? 'foot on the bench, long lever' : 'the next progression'}) and start again at ${lo}s.`
         : `Every set hit ${hi} — add load or a harder variant${e.id === 'nordic' ? ' (control further down, then hold a plate)' : e.id === 'legraise' ? ' (straighter legs, then a light dumbbell between the feet)' : ''}, and start again at ${lo}.` };
     }
-    const t = Math.min(hi, done[0] + (hold ? 5 : 1));
-    return { reps: t, dir: 'same', msg: hold
-      ? `Aim for ${t}${unit} on each set. At ${hi}s on every set, move to the harder variant.`
-      : `Aim for ${t} reps. At ${hi} on every set, add load or a harder variant.` };
+    // Same idea as the weights: repeat last time, and add to the weakest set.
+    const low = Math.min(...done), at = done.indexOf(low);
+    const t = Math.min(hi, low + (hold ? 5 : 1));
+    const perSet = Array.from({ length: Math.max(done.length, plannedSets(e)) }, (_, i) => (i === at ? t : done[Math.min(i, done.length - 1)]));
+    return { reps: t, dir: 'same', perSet, msg: `Match last time and take your weakest set (set ${at + 1}) to ${t}${unit}. At ${hi}${unit} on every set, ${hold ? 'move to the harder variant' : 'add load or a harder variant'}.` };
   }
   return null;
 }

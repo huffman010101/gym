@@ -340,6 +340,21 @@ table, day-calories table, clubbing, lean-bulk setup, jawline — each now one l
 (hands-behind-back, wall test, chin-tuck progression, leaning forward, posture and the face). The theory behind fight
 power lives in Combat → Strength & Power (`/combat?tab=gym`).
 
+**v115 (2026-12-22, "takes in my weights and reps then every new session… recommends a new weight and suggested rep range… done really well"):**
+- `advise()` works from `workingWeight()` (heaviest weight used for ≥ half the planned sets, else the most-used), never the day's max: one
+  heavy test set used to set every set next time. 21+ days off → same weight, bottom of the range; 42+ (or already under range) → ~10%
+  lighter. First set under 75% of the range at a weight never held in range → straight to a weight that fits. Jumps count in steps from
+  the logged weight, so odd stacks stay on real weights; nothing drops to 0kg except added weight on pull-ups.
+- `nextSet()` (workouts.ts) = live, between sets: carries a changed weight down to the empty rows (a blank tick used to log the OLD
+  target), and moves the next set when one was 2+ reps past the top and the next weight fits, or under 75% of the bottom. Follow-only in a deload.
+- `gymforge_steps` {id: kg}: his gym's real weight jump per exercise, picked under ⓘ in a workout (`stepOf()`; `liftOf().step` is a getter — never spread it).
+- `seed` on an exercise: with no history, start from the same movement's other slot (`incline_light` ← `incline`, the two laterals).
+- Every screen words targets with `targetText()` ("40kg × 4-6", aims "5 / 5 / 4 / 4") and past sets with `setsText()`. The workout shows a Last time → Today card.
+- `looksWrong()` asks once before saving a slip (400 for 40). History → "Fix a number" (`editWorkout()`) also rewrites that day's tracker
+  entry and its bests; deleting a workout removes the tracker entries it wrote.
+- Checked with 33 rule cases and a 50-week simulation: a heavy test set every 4th week, sets in range 12% → 77%; starting 35% too heavy,
+  first 8 weeks at or above the range bottom 37% → 80%; normal training unchanged.
+
 ### Look, measures and the meal plan
 
 - **Look:** `html[data-look]` is `modern` (default: Space Grotesk + Inter via `@fontsource`, frosted cards, pill
@@ -452,7 +467,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v114`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v115`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
