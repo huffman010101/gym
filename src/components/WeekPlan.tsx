@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarDays, ChevronDown, Copy, Trophy } from 'lucide-react';
 import { SESSIONS, EXTRAS, isExtra, type Ex } from '../data/gymPlan';
-import { loadHistory, suggest, exerciseHistory, mmss } from '../lib/workouts';
+import { loadHistory, suggest, exerciseHistory, setsText, targetText, mmss } from '../lib/workouts';
 import { latestBodyweight } from './LiftTracker';
 import { localDay } from '../lib/cycle';
 
@@ -21,16 +21,14 @@ function weekStart(now = new Date()): Date {
   return d;
 }
 const fmtDay = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const kg = (n: number) => (Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
 
 function target(e: Ex, bw: number) {
   const a = suggest(e, bw);
   if (!a) return null;
   const last = exerciseHistory(e.id)[0];
-  // Per-set targets (the lowest set +1) when the tracker gives them, else one number for every set.
-  const reps = a.perSet?.length ? a.perSet.join('/') : String(a.reps);
-  const was = last ? `${kg(last.kg)} × ${last.sets?.length ? last.sets.map(x => x.reps).join('/') : last.reps}` : '';
-  return { a, last, was, txt: `${e.bw ? '+' : ''}${a.kg}kg × ${reps}${e.unit === 'm' ? 'm' : ''}` };
+  const was = last ? setsText(last.sets?.length ? last.sets : [last], e) : '';
+  const t = targetText(e, a);
+  return { a, last, was, txt: t.full, aims: t.aims };
 }
 
 export function lastWeek(now = new Date()) {
@@ -54,7 +52,7 @@ export function weekPlanText(now = new Date()): string {
     s.exercises.forEach((e, i) => {
       const t = target(e, bw);
       const was = t?.was ? ` (last: ${t.was})` : '';
-      lines.push(`${i + 1}. ${e.superset ? `[${e.superset}] ` : ''}${e.name}: ${e.sets}${e.rest ? `, rest ${mmss(e.rest)}` : ''}${t ? ` - this week ${t.txt}${t.a.dir === 'up' ? ' UP' : t.a.dir === 'down' ? ' DOWN' : ''}${was}` : ''}`);
+      lines.push(`${i + 1}. ${e.superset ? `[${e.superset}] ` : ''}${e.name}: ${e.sets}${e.rest ? `, rest ${mmss(e.rest)}` : ''}${t ? ` - this week ${t.txt}${t.a.dir === 'up' ? ' UP' : t.a.dir === 'down' ? ' DOWN' : ''}, aim ${t.aims}${was}` : ''}`);
     });
     lines.push('');
   }
@@ -97,11 +95,11 @@ export default function WeekPlan() {
                 <div className="rounded-xl bg-black/25 divide-y divide-white/5">
                   {!ex.length && <p className="px-3 py-1.5 text-[12px] text-gray-500">Nothing logged yet — your first {s.name} sets the weights.</p>}
                   {ex.map(({ e, t }) => (
-                    <div key={e.id} className="px-3 py-1.5 flex items-baseline justify-between gap-3 text-[12px]">
-                      <span className="min-w-0 text-gray-200 truncate">{e.name}</span>
-                      <span className="flex-shrink-0 text-right tabular-nums">
-                        <span className="text-gray-500 mr-1.5">{t!.was ? `${t!.was} →` : 'first time →'}</span>
-                        <span className={`font-bold ${t!.a.dir === 'up' ? 'text-emerald-300' : t!.a.dir === 'down' ? 'text-amber-300' : 'text-white'}`}>{t!.txt}{t!.a.dir === 'up' ? ' ↑' : t!.a.dir === 'down' ? ' ↓' : ''}</span>
+                    <div key={e.id} className="px-3 py-2 text-[12px]">
+                      <span className="block text-gray-200 font-semibold">{e.name}</span>
+                      <span className="flex items-baseline justify-between gap-3 tabular-nums mt-0.5">
+                        <span className="text-gray-500 min-w-0">{t!.was || 'first time'}</span>
+                        <span className={`flex-shrink-0 font-bold ${t!.a.dir === 'up' ? 'text-emerald-300' : t!.a.dir === 'down' ? 'text-amber-300' : 'text-white'}`}>{t!.txt}{t!.a.dir === 'up' ? ' ↑' : t!.a.dir === 'down' ? ' ↓' : ''}</span>
                       </span>
                     </div>
                   ))}
@@ -109,7 +107,7 @@ export default function WeekPlan() {
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-gray-500 mt-2.5 leading-relaxed">Left: your best set last time. Right: this week's target — the same numbers the workout pre-fills. It recalculates after every session and turns over each Monday.</p>
+          <p className="text-[11px] text-gray-500 mt-2.5 leading-relaxed">Left: every set last time. Right: the weight and rep range to land in next, the same numbers the workout pre-fills. It recalculates after every session and turns over each Monday.</p>
           <button onClick={copy} className="mt-2.5 w-full rounded-2xl py-2.5 text-[13px] font-black inline-flex items-center justify-center gap-2 bg-white/[0.07] border border-white/10 text-gray-100" data-testid="copy-week">
             <Copy size={14} /> Copy this week's full plan
           </button>
