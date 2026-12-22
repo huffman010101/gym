@@ -127,7 +127,7 @@ export default function Home() {
         )}
       </section>
 
-      <footer className="border-t border-cyan-400/10 px-6 py-6 text-center text-gray-700 text-sm">
+      <footer className="home-foot border-t border-cyan-400/10 px-6 py-6 text-center text-gray-700 text-sm">
         <div className="flex items-center justify-center gap-2 font-hud uppercase tracking-[0.25em] text-[11px]">
           <BatMark className="w-7 text-cyan-400/40" />
           Wayne–Stark Systems · GymForge

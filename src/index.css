@@ -466,3 +466,90 @@ html[data-look="modern"] .home-more span { text-transform: none; letter-spacing:
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   select, textarea { font-size: 16px !important; }
 }
+
+/* ================= CLEAN LOOK (html[data-look="clean"], the default since v116) =================
+ * Black page, flat grey cards, one accent colour, the phone's own font, sentence case, no glow, art
+ * or gradients. Everything is done here on shared classes, so pages keep their markup and the
+ * 'modern' and 'hud' looks are untouched. */
+html[data-look="clean"] {
+  --hud-bg: #000;
+  --card: #1c1c1e;
+  --card-2: #2c2c2e;
+  --sys: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+html[data-look="clean"] body { font-family: var(--sys); color: #f2f2f7; -webkit-tap-highlight-color: transparent; }
+html[data-look="clean"] body::before { background: #000; }
+html[data-look="clean"] :is(h1, h2, h3, .font-hud, .font-orbitron, .tracking-widest, .tracking-wider) { font-family: var(--sys); }
+html[data-look="clean"] :is(h1, h2, h3) { text-transform: none; letter-spacing: -0.015em; }
+html[data-look="clean"] :is(h2, h3) { color: #fff; }
+html[data-look="clean"] .section-header h1 { font-size: 34px; line-height: 1.15; font-weight: 700; color: #fff; }
+html[data-look="clean"] .greet { font-size: 30px; line-height: 1.15; }
+html[data-look="clean"] :is(.hud-text-cyan, .hud-text-gold) { color: inherit; text-shadow: none; }
+/* Sentence case everywhere: capitals and wide spacing made every label shout. */
+html[data-look="clean"] .uppercase { text-transform: none; }
+html[data-look="clean"] .uppercase::first-letter { text-transform: uppercase; }
+html[data-look="clean"] :is(.tracking-wide, .tracking-wider, .tracking-widest, [class*="tracking-[0."]) { letter-spacing: 0 !important; }
+html[data-look="clean"] .font-black { font-weight: 700; }
+/* Small print, one step up. */
+html[data-look="clean"] .text-\[8px\] { font-size: 10px; }
+html[data-look="clean"] :is(.text-\[9px\], .text-\[10px\], .text-\[10\.5px\]) { font-size: 11px; }
+html[data-look="clean"] .text-\[11px\] { font-size: 12px; }
+html[data-look="clean"] :is(.text-gray-500, .text-gray-600) { color: #98989f; }
+html[data-look="clean"] .text-gray-700 { color: #7c7c82; }
+
+/* Cards: one flat grey, no outline, no shadow. */
+html[data-look="clean"] :is(.bg-\[\#111\], .card-premium, .hud-panel, .home-tile, [class*="bg-[#16171f]"], .onething) {
+  background: var(--card) !important; border-color: transparent; box-shadow: none; border-radius: 14px;
+}
+html[data-look="clean"] :is(.bg-\[\#1a1a1a\], .bg-\[\#161616\], .bg-\[\#141414\], .bg-\[\#1c1c1c\]) { background-color: var(--card-2) !important; }
+html[data-look="clean"] [class*="bg-gradient-to-br"] { background-image: none; background-color: var(--card); border-color: transparent; }
+html[data-look="clean"] .min-h-screen[class*="bg-gradient-to-b"] { background-image: none; }
+html[data-look="clean"] [class*="shadow-["] { box-shadow: none; }
+html[data-look="clean"] :is(.rounded-2xl, .rounded-\[1\.25rem\]) { border-radius: 14px; }
+html[data-look="clean"] :is(.hud-frame, .card-premium)::before,
+html[data-look="clean"] .hud-frame::after { display: none; }
+html[data-look="clean"] .onething { border: 0; }
+html[data-look="clean"] .glow-pulse { animation: none; box-shadow: none; }
+/* Main buttons: white text on the blue. Other accents keep black text, which reads better on them. */
+html[data-look="clean"][data-theme="cobalt"] :is(.bg-orange-400, .bg-orange-500, .bg-cyan-400).text-black { background-color: rgb(var(--g-500)); color: #fff; }
+
+/* Tabs: a segmented control when there are few, quiet pills when there are many. */
+html[data-look="clean"] .tabbar { margin-bottom: 1rem; }
+html[data-look="clean"] .tabbar button {
+  text-transform: none; font-size: 14px; font-weight: 600; border-color: transparent; border-radius: 9999px;
+  background: var(--card); color: #aeaeb2; box-shadow: none;
+}
+html[data-look="clean"] .tabbar button[data-active="true"] { background: #f2f2f7; color: #000; }
+html[data-look="clean"] .tabbar[data-seg] { margin-left: 0; margin-right: 0; padding: 2px; gap: 0; background: var(--card); border-radius: 10px; }
+html[data-look="clean"] .tabbar[data-seg] button { flex: 1 1 auto; padding: 7px 8px; font-size: 13px; border-radius: 8px; background: transparent; color: #d1d1d6; white-space: nowrap; }
+html[data-look="clean"] .tabbar[data-seg] button[data-active="true"] { background: #636366; color: #fff; }
+
+/* Tab bar: full width, flat, a hairline on top. */
+html[data-look="clean"] .app-dock { background: rgba(18, 18, 20, 0.94); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+html[data-look="clean"] .dock-line { display: none; }
+html[data-look="clean"] .dock-row { height: 54px; }
+html[data-look="clean"] .dock-row a { gap: 2px; padding-top: 4px; padding-bottom: 4px; color: #8e8e93; min-width: 60px; }
+html[data-look="clean"] .dock-row a[aria-current] { color: rgb(var(--a-400)); }
+html[data-look="clean"] .dock-row a span { font-size: 10.5px; font-weight: 500; }
+
+/* Home */
+html[data-look="clean"] .home-tile-title { font-size: 17px; text-transform: none; }
+html[data-look="clean"] .home-tile-icon { background: transparent; width: auto; height: auto; }
+html[data-look="clean"] .home-foot { display: none; }
+html[data-look="clean"] .jv-status { font-size: 15px; margin-top: 0; color: #d1d1d6; }
+
+/* Workout screen: sets run edge to edge, filled boxes, no outlines. */
+html[data-look="clean"] [data-testid="workout"] > .sticky { background: rgba(0, 0, 0, 0.94); }
+html[data-look="clean"] [data-testid="workout"] input { background: var(--card-2); border-color: transparent; border-radius: 8px; font-weight: 600; }
+html[data-look="clean"] [data-testid="workout"] input[class*="border-red"] { border-color: rgb(248 113 113); }
+html[data-look="clean"] [data-testid="workout"] input::placeholder { color: #8e8e93; font-weight: 500; }
+html[data-look="clean"] [data-testid="workout"] [data-set] button[aria-pressed="false"] { background: var(--card-2); border-color: transparent; color: #aeaeb2; }
+
+/* Pages appear at once: the staggered fade made the app feel slow. */
+html[data-look="clean"] .fade-up { animation: none; opacity: 1; }
+html[data-look="clean"] .stagger > * { animation: none; opacity: 1; }
+
+/* The rest and round timer sits at the bottom of the full-screen workout. */
+/* Room to scroll past the workout bar when a workout is running. */
+:is(main, .min-h-screen):has(.workout-bar) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+.timer-dock { bottom: calc(12px + env(safe-area-inset-bottom)); }

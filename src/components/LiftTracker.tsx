@@ -261,7 +261,7 @@ function Row({ l, hist, bw, onAdd, onDel }: { l: Lift; hist: Entry[]; bw: number
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left">
         <span className="text-[10px] font-black text-orange-400 w-9 flex-shrink-0">{SESSION_SHORT[LIFT_SESSION[l.id]]}</span>
         <span className="flex-1 min-w-0">
-          <span className="block text-[13px] font-semibold text-gray-100 truncate">{l.name}{heavy(l) && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/80">heavy</span>}</span>
+          <span className="block text-[13px] font-semibold text-gray-100 truncate">{l.name}{heavy(l) && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/80">Heavy</span>}</span>
           <span className="block text-[11px] text-gray-500">
             {last ? <>Last {setsOf(last).map(s => `${fmt(s.kg)}×${s.reps}`).join(', ')}{newBest && <span className="text-emerald-300 font-semibold"> · ★ new best</span>}</> : <>{l.lo}-{l.hi} reps · not logged yet</>}
             {a && <> · <span className={dirText(a.dir)}>Next {fmt(a.kg)}kg × {repRange(l, a)}{arrow(a.dir)}</span></>}

@@ -1,3 +1,4 @@
+import { currentLook } from '../lib/themes';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, Upload, Plus, ChevronRight, Loader2, Info } from 'lucide-react';
@@ -132,14 +133,15 @@ export default function WhoopPanel({ onChange }: { onChange?: (d: WhoopDay | nul
       {last && !isToday && <p className="text-[11px] text-gray-500 mt-2">Showing your latest data. Tap Log with this morning's numbers to set today's session.</p>}
       {msg && <p className="text-[11px] text-cyan-200/80 mt-2">{msg}</p>}
 
-      <Link to={session.to} className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-yellow-400/30 bg-yellow-400/[0.06] px-3.5 py-2.5 hover:bg-yellow-400/10">
+      {/* The clean Home already opens with today's workout. */}
+      {currentLook() !== 'clean' && <Link to={session.to} className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-yellow-400/30 bg-yellow-400/[0.06] px-3.5 py-2.5 hover:bg-yellow-400/10">
         <div className="min-w-0">
           <p className="font-hud text-[10px] uppercase tracking-[0.22em] text-yellow-400/80">Today's session{z ? ` · ${z.label}` : ''}</p>
           <p className="text-sm font-semibold text-gray-100">{session.title}</p>
           <p className="text-[11px] text-gray-400 leading-snug">{session.detail}</p>
         </div>
         <ChevronRight size={16} className="text-yellow-300 flex-shrink-0" />
-      </Link>
+      </Link>}
     </div>
   );
 }

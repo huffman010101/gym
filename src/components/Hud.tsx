@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { currentLook } from '../lib/themes';
+import { DOCK_PATHS } from './BottomNav';
 
 /*
  * Shared J.A.R.V.I.S. chrome so every section looks and reads the same:
@@ -10,6 +12,19 @@ import type { LucideIcon } from 'lucide-react';
  */
 
 export function SectionHeader({ icon: Icon, title, subtitle, back }: { icon: LucideIcon; title: string; subtitle?: string; back?: { to: string; label: string } }) {
+  const { pathname } = useLocation();
+  // Clean look: a plain large title. Pages on the tab bar need no back link.
+  if (currentLook() === 'clean') return (
+    <div className="mb-4 section-header">
+      {(back || !DOCK_PATHS.includes(pathname)) && (
+        <Link to={back?.to ?? '/'} className="inline-flex items-center gap-0.5 text-[15px] text-cyan-400 -ml-1.5 py-1 mb-1">
+          <ChevronLeft size={20} /> {back?.label ?? 'Home'}
+        </Link>
+      )}
+      <h1>{title}</h1>
+      {subtitle && <p className="text-gray-500 text-[13px] mt-0.5 leading-snug">{subtitle}</p>}
+    </div>
+  );
   return (
     <div className="mb-5 section-header">
       <Link to={back?.to ?? '/'} className="inline-flex items-center gap-1 font-hud text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400/70 hover:text-cyan-200 mb-4">
@@ -39,8 +54,10 @@ export function TabBar<T extends string>({ tabs, active, onChange }: { tabs: { i
     const b = bar.current.getBoundingClientRect(), e = el.getBoundingClientRect();
     if (e.left < b.left || e.right > b.right) bar.current.scrollLeft += (e.left + e.width / 2) - (b.left + b.width / 2);
   }, [active]);
+  // Few short labels: a full-width segmented control (clean look only, see index.css).
+  const seg = tabs.length <= 4 && tabs.reduce((n, t) => n + t.label.length, 0) <= 36;
   return (
-    <div ref={bar} className="tabbar flex gap-1.5 overflow-x-auto scrollbar-hide mb-5 -mx-5 px-5 pb-1">
+    <div ref={bar} data-seg={seg || undefined} className="tabbar flex gap-1.5 overflow-x-auto scrollbar-hide mb-5 -mx-5 px-5 pb-1">
       {tabs.map(t => (
         <button key={t.id} data-active={active === t.id} onClick={() => onChange(t.id)}
           className={`flex-shrink-0 px-3.5 py-2 rounded-lg font-hud text-[13px] font-bold uppercase tracking-wide border transition-all ${

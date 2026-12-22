@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, Pencil, Trash2, Trophy } from 'lucide-react';
 import { sessName } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
-import { loadHistory, deleteWorkout, editWorkout, num, volume, duration, type DoneSet, type SavedWorkout, type SavedEx } from '../lib/workouts';
+import { epley, loadHistory, deleteWorkout, editWorkout, num, volume, duration, type DoneSet, type SavedWorkout, type SavedEx } from '../lib/workouts';
 
 /* Gym → Track → History: every finished workout, newest first. Tap one for its sets, to fix a wrong number, or to delete it. */
 
@@ -57,6 +57,12 @@ function Editor({ w, onDone }: { w: SavedWorkout; onDone: () => void }) {
   );
 }
 
+/** The set with the best estimated max (or the most reps). */
+const bestSet = (e: SavedEx) => {
+  const b = [...e.sets].sort((x, y) => (e.log === 'kg' ? epley(y.kg ?? 0, y.reps ?? 0) - epley(x.kg ?? 0, x.reps ?? 0) : 0) || (y.reps ?? 0) - (x.reps ?? 0))[0];
+  return b ? setText({ ...e, sets: [b] }).replace('×', e.log === 'kg' ? 'kg × ' : '×') : '';
+};
+
 function Card({ w, onDelete, onEdit }: { w: SavedWorkout; onDelete: () => void; onEdit: () => void }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -66,7 +72,7 @@ function Card({ w, onDelete, onEdit }: { w: SavedWorkout; onDelete: () => void; 
     <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-workout={w.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full text-left px-4 py-3 flex items-center gap-3">
         <span className="flex-1 min-w-0">
-          <span className="block font-bold text-gray-100">{sessName(w.sess)} <span className="text-[11px] font-normal text-gray-500">· {date}</span></span>
+          <span className="block font-bold text-[17px] text-gray-100">{sessName(w.sess)} <span className="text-[11px] font-normal text-gray-500">· {date}</span></span>
           <span className="block text-[11px] text-gray-500 mt-0.5">
             {duration(w.end - w.start)} · {Math.round(volume(w)).toLocaleString()} kg · {sets} sets
             {w.prs.length > 0 && <span className="text-amber-300 font-semibold"> · {w.prs.length} new best{w.prs.length > 1 ? 's' : ''}</span>}
@@ -74,6 +80,17 @@ function Card({ w, onDelete, onEdit }: { w: SavedWorkout; onDelete: () => void; 
         </span>
         <ChevronDown size={15} className={`text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
+      {!open && (
+        <button onClick={() => setOpen(true)} tabIndex={-1} aria-hidden className="block w-full text-left px-4 pb-3" data-testid="history-lines">
+          <span className="flex justify-between text-[11px] font-semibold text-gray-500 mb-1"><span>Exercise</span><span>Best set</span></span>
+          {w.ex.filter(e => e.log !== 'tick').map(e => (
+            <span key={e.id} className="flex justify-between gap-3 text-[13px] leading-6 text-gray-300">
+              <span className="truncate">{e.sets.length} × {e.name.replace(/ \(.*\)$/, '')}</span>
+              <span className="tabular-nums flex-shrink-0 text-gray-400">{bestSet(e)}</span>
+            </span>
+          ))}
+        </button>
+      )}
       {open && editing && <div className="px-4 pb-3"><Editor w={w} onDone={() => { setEditing(false); onEdit(); }} /></div>}
       {open && !editing && (
         <div className="px-4 pb-3 space-y-1.5">
