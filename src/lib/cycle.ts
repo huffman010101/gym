@@ -15,7 +15,7 @@ export type Sess = 'push' | 'pull' | 'legs' | 'chestback' | 'shoulders';
 export const CYCLE: Sess[] = ['push', 'pull', 'shoulders', 'legs', 'chestback'];
 export const SESSION_NAME: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'Chest, Back & Arms', shoulders: 'Shoulders' };
 /** Names of the home extras and of sessions from earlier plans, for workout history. */
-const OLD_NAME: Record<string, string> = { upper: 'Upper', lower: 'Lower', ankle: 'Ankle routine', bag: 'Home bag session' };
+const OLD_NAME: Record<string, string> = { upper: 'Upper', lower: 'Lower', ankle: 'Ankle routine', neck: 'Neck routine', bag: 'Home bag session' };
 /** Display name for any session id — current, the ankle routine, or one from an earlier plan. */
 export const sessName = (id: string) => SESSION_NAME[id as Sess] ?? OLD_NAME[id] ?? id;
 export const SESSION_SHORT: Record<Sess, string> = { push: 'Push', pull: 'Pull', legs: 'Legs', chestback: 'C·B·A', shoulders: 'Shldr' };
@@ -32,7 +32,7 @@ export const LEGS_GAP = 6;
  */
 const LEGACY: Record<string, Sess> = {
   bench: 'push', dips: 'push', bss: 'legs', pushpress: 'shoulders',
-  hammer: 'pull', incline_machine: 'push', fly_low: 'push', warmup_upper: 'push', cable_row: 'pull', warmup_legs: 'legs', legpress: 'legs', jump: 'legs', curl: 'pull', wide_row: 'chestback',
+  hammer: 'pull', incline_machine: 'push', fly_low: 'push', warmup_upper: 'push', cable_row: 'pull', warmup_legs: 'legs', legpress: 'legs', jump: 'legs', curl: 'pull', wide_row: 'chestback', neck_pull: 'push', neck_sh: 'shoulders',
 };
 export const LIFT_SESSION: Record<string, Sess> = {
   ...LEGACY,
@@ -44,21 +44,40 @@ export type Slot = Sess | 'rest';
 export const SPLIT: Slot[] = ['push', 'pull', 'shoulders', 'legs', 'rest', 'chestback', 'rest'];
 const N = SPLIT.length;
 
-/** Kickboxing days (getDay numbers), set by the owner — group plus 1-to-1. Default: Tuesday. Empty = on a break. Synced. */
 export const DOW_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export function kickboxingDays(): number[] {
+/**
+ * Kickboxing days (getDay numbers) on a given date. He is on a break until KB_RETURN, then back on Tuesdays, technique
+ * (his answers, 2026-12-22). A change in the picker stamps gymforge_kickboxing_set, and from then on his own choice
+ * (gymforge_kickboxing_days / _types, synced; empty = on a break) applies on every date.
+ */
+export const KB_RETURN = '2027-01-20';
+const KB_DEFAULT = [2];
+const kbPicked = () => { try { return !!localStorage.getItem('gymforge_kickboxing_set'); } catch { return false; } };
+/** On the planned break: before the return date, with nothing picked since. */
+export const onKbBreak = (d = new Date()) => !kbPicked() && localDay(d) < KB_RETURN;
+export function kickboxingDays(d = new Date()): number[] {
+  if (!kbPicked()) return onKbBreak(d) ? [] : KB_DEFAULT;
   try { const v = JSON.parse(localStorage.getItem('gymforge_kickboxing_days') || 'null'); if (Array.isArray(v) && v.every(n => Number.isInteger(n) && n >= 0 && n < 7)) return v; } catch { /* ignore */ }
-  return [2];
+  return KB_DEFAULT;
 }
-export const setKickboxingDays = (days: number[]) => { try { localStorage.setItem('gymforge_kickboxing_days', JSON.stringify([...new Set(days)].sort())); } catch { /* quota */ } };
-export const isKickboxingDay = (d = new Date()) => kickboxingDays().includes(d.getDay());
-/** Per kickboxing day: a technique class or sparring (gymforge_kickboxing_types, synced; unset = technique). */
+export const isKickboxingDay = (d = new Date()) => kickboxingDays(d).includes(d.getDay());
+/** Per kickboxing day: a technique class or sparring (unset = technique). */
 export type KbType = 'technique' | 'sparring';
 export function kickboxingTypes(): Partial<Record<number, KbType>> {
+  if (!kbPicked()) return {};
   try { const v = JSON.parse(localStorage.getItem('gymforge_kickboxing_types') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 }
 export const kickboxingType = (dow: number): KbType => kickboxingTypes()[dow] === 'sparring' ? 'sparring' : 'technique';
-export const setKickboxingType = (dow: number, t: KbType) => { try { localStorage.setItem('gymforge_kickboxing_types', JSON.stringify({ ...kickboxingTypes(), [dow]: t })); } catch { /* quota */ } };
+/** Save the picker's days and types together, and mark them as his own choice. */
+function saveKickboxing(days: number[], types: Partial<Record<number, KbType>>) {
+  try {
+    localStorage.setItem('gymforge_kickboxing_days', JSON.stringify([...new Set(days)].sort()));
+    localStorage.setItem('gymforge_kickboxing_types', JSON.stringify(types));
+    localStorage.setItem('gymforge_kickboxing_set', localDay());
+  } catch { /* quota */ }
+}
+export const setKickboxingDays = (days: number[]) => saveKickboxing(days, kickboxingTypes());
+export const setKickboxingType = (dow: number, t: KbType) => saveKickboxing(kickboxingDays(), { ...kickboxingTypes(), [dow]: t });
 
 export const localDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -135,14 +154,14 @@ function walk(hist: { d: string; sess: Sess }[]) {
 }
 
 /** The pure decision for one day, given the logged sessions before it (oldest first). */
-function decide(hist: { d: string; sess: Sess }[], target: string, kb: number[], doneToday?: Sess): Next {
+function decide(hist: { d: string; sess: Sess }[], target: string, doneToday?: Sess): Next {
   const w = walk(hist);
-  const tDow = new Date(target + 'T12:00:00').getDay();
+  const kbOn = (d: string) => isKickboxingDay(new Date(d + 'T12:00:00'));
   const lastD = hist[hist.length - 1]?.d;
   const lastLegs = [...hist].reverse().find(h => h.sess === 'legs')?.d;
   const legsAgo = lastLegs ? Math.round((new Date(target + 'T12:00:00').getTime() - new Date(lastLegs + 'T12:00:00').getTime()) / 86400000) : Infinity;
-  const legsBlock = kb.includes(tDow) ? `Legs isn't on a kickboxing day`
-    : kb.includes((tDow + 1) % 7) ? `Legs isn't the day before kickboxing`
+  const legsBlock = kbOn(target) ? `Legs isn't on a kickboxing day`
+    : kbOn(addDays(target, 1)) ? `Legs isn't the day before kickboxing`
     : legsAgo < LEGS_GAP ? `Legs was ${legsAgo} day${legsAgo === 1 ? '' : 's'} ago — once a round` : null;
   let q = w.p, round = w.round;
   const yesterday = !!lastD && lastD === addDays(target, -1);
@@ -173,21 +192,19 @@ export function nextSession(now = new Date()): Next {
   const today = localDay(now);
   const hist = rotationHist(today);
   const doneToday = hist[hist.length - 1]?.d === today ? hist[hist.length - 1].sess : undefined;
-  return decide(hist, doneToday ? addDays(today, 1) : today, kickboxingDays(), doneToday);
+  return decide(hist, doneToday ? addDays(today, 1) : today, doneToday);
 }
 
 /** The next `days` days from today, running the rotation forward as if every day went to plan (kickboxing days lift nothing). */
 export function upcoming(days = 7, now = new Date()): { d: string; s: Slot | 'kb' }[] {
   const today = localDay(now);
-  const kb = kickboxingDays();
   const hist = rotationHist(today);
   const out: { d: string; s: Slot | 'kb' }[] = [];
   for (let i = 0; i < days; i++) {
     const d = addDays(today, i);
-    const dow = new Date(d + 'T12:00:00').getDay();
     if (i === 0 && hist[hist.length - 1]?.d === today) { out.push({ d, s: hist[hist.length - 1].sess }); continue; }
-    if (kb.includes(dow)) { out.push({ d, s: 'kb' }); continue; }
-    const n = decide(hist, d, kb);
+    if (isKickboxingDay(new Date(d + 'T12:00:00'))) { out.push({ d, s: 'kb' }); continue; }
+    const n = decide(hist, d);
     if (n.rest) { out.push({ d, s: 'rest' }); continue; }
     out.push({ d, s: n.sess });
     hist.push({ d, sess: n.sess });

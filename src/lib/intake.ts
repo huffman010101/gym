@@ -6,12 +6,13 @@
  * weight flat for 4 weeks AND waist not down → −150 (needs a waist in Physique); never below 2,800. "Lifts going
  * backwards 2 weeks running → +150" is a button on the Recomp check, because the app can't judge that fairly.
  * Plus "what to eat now", keyed to what the app actually knows — the time, whether today is kickboxing, and whether
- * a workout is in progress or finished today. It cannot know when he trains, so pre-workout is "1-2 hours before".
+ * a workout is in progress or finished today. He trains in the afternoon, so lunch is the pre-workout meal.
  */
 import { weeklyRate, weighins, physique, TOO_FAST, FLAT } from '../components/BulkCheck';
 import { BREAKFAST, LUNCH, DINNER, SNACKS } from '../data/bulkPlan';
 import { loadActive, loadHistory } from './workouts';
-import { localDay, isKickboxingDay } from './cycle';
+import { isMini } from '../data/gymPlan';
+import { localDay, isKickboxingDay, nextSession } from './cycle';
 import type { Macros } from './types';
 
 export const BASE_KCAL = 3100;
@@ -94,12 +95,11 @@ export const dayFraction = (now = new Date()) => Math.min(1, Math.max(0, (now.ge
 
 export function eatNow(now = new Date()): { title: string; text: string } {
   const h = now.getHours() + now.getMinutes() / 60;
-  const dow = now.getDay();
   const pick = <T extends { name: string }>(xs: T[]) => xs[now.getDate() % xs.length].name;
-  // The ankle routine is not training for food purposes.
+  // The ankle and neck routines are not training for food purposes.
   const a = loadActive();
-  const active = a && a.sess !== 'ankle' ? a : null;
-  const finished = loadHistory().find(w => w.d === localDay(now) && w.sess !== 'ankle');
+  const active = a && !isMini(a.sess) ? a : null;
+  const finished = loadHistory().find(w => w.d === localDay(now) && !isMini(w.sess));
 
   if (active) return { title: 'Mid-workout', text: 'Water between sets. Straight after: 40g+ protein and carbs — a shake and a bagel is fine.' };
   if (finished && now.getTime() - finished.end < 2 * 3600 * 1000) return { title: 'Post-workout — eat within 2 hours', text: `40g+ protein and plenty of carbs: ${pick(DINNER)}, or a shake and ${SNACKS.find(s => s.id === 'S5')?.name ?? 'a bagel'}.` };
@@ -109,8 +109,9 @@ export function eatNow(now = new Date()): { title: string; text: string } {
     if (h < 17) return { title: 'Kickboxing today', text: `2-3 hours before class: carbs + protein, low fat — ${pick(LUNCH)}. 30-60 min before: a banana.` };
     return { title: 'After class', text: `40g+ protein and carbs: ${pick(DINNER)} — plus the Berry Yoghurt Shake (the +300 for a kickboxing day).` };
   }
-  const liftingDay = dow !== 0 && !finished; // the cycle can land on any day but Sunday
-  if (liftingDay && h < 20) return { title: 'Training today? 1-2 hours before', text: `Carbs + lean protein, low fat and fibre: ${pick(LUNCH)}, or a bagel with honey and a yoghurt. 30 min before: a banana.` };
+  // He trains in the afternoon (said 2026-12-22): lunch is the pre-workout meal. A rest day in the rotation skips this.
+  const liftingDay = !finished && !nextSession(now).rest;
+  if (liftingDay && h < 18) return { title: 'Training this afternoon — lunch 1-2 hours before', text: `Carbs + lean protein, low fat and fibre: ${pick(LUNCH)}, or a bagel with honey and a yoghurt. 30 min before: a banana.` };
   if (h < 15) return { title: 'Lunch', text: `${pick(LUNCH)}.` };
   if (h < 18) return { title: 'Snack', text: `Keep protein coming every 3-4 hours: ${pick(SNACKS)}.` };
   return { title: 'Dinner', text: `${pick(DINNER)}.` };
