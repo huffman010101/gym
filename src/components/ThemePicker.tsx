@@ -43,16 +43,16 @@ export default function ThemePicker() {
       </button>
       {open && (
         <div className="px-3 pb-3">
-          <div className="grid grid-cols-2 gap-2 mb-3" role="radiogroup" aria-label="Style">
-            {([['modern', 'Modern', 'Clean glass cards, new fonts'], ['hud', 'Classic HUD', 'The original J.A.R.V.I.S. grid']] as [Look, string, string][]).map(([id, name, line]) => (
-              <button key={id} role="radio" aria-checked={look === id} onClick={() => { setLook(id); setLookState(id); }}
+          <div className="grid grid-cols-3 gap-2 mb-3" role="radiogroup" aria-label="Style">
+            {([['clean', 'Clean', 'Flat, simple, fast to read'], ['modern', 'Skins', 'Bat gym, the Cave, Aura'], ['hud', 'Classic', 'The J.A.R.V.I.S. grid']] as [Look, string, string][]).map(([id, name, line]) => (
+              <button key={id} role="radio" aria-checked={look === id} onClick={() => { setLook(id); setLookState(id); setActive(currentTheme()); setSkinsState(skinsOn()); }}
                 className={`text-left rounded-xl border px-3 py-2.5 ${look === id ? 'border-cyan-300/60 bg-cyan-400/10' : 'border-white/8 bg-black/30'}`}>
                 <span className="block text-[13px] font-bold text-gray-100">{name}</span>
                 <span className="block text-[10px] text-gray-500">{line}</span>
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-gray-500 px-1 mb-2">Tap to switch — it recolours the whole app straight away and syncs to your other devices. Red, green and amber always keep their meaning (warning, good, caution).</p>
+          <p className="text-[11px] text-gray-500 px-1 mb-2">Accent colour. Tap to switch — it recolours the whole app straight away and syncs to your other devices. Red, green and amber always keep their meaning (warning, good, caution).</p>
           <div className="grid grid-cols-2 gap-2">
             {THEMES.map(t => (
               <button key={t.id} onClick={() => { setTheme(t.id); setActive(t.id); }}
@@ -66,7 +66,7 @@ export default function ThemePicker() {
               </button>
             ))}
           </div>
-          <button onClick={() => { setSkins(!skins); setSkinsState(!skins); }}
+          {look !== 'clean' && <button onClick={() => { setSkins(!skins); setSkinsState(!skins); }}
             className="mt-2 w-full flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-black/30 px-3 py-2.5 text-left">
             <span>
               <span className="block text-[13px] font-semibold text-gray-200">Section skins</span>
@@ -75,7 +75,7 @@ export default function ThemePicker() {
             <span className={`w-10 h-6 rounded-full p-0.5 flex-shrink-0 transition-colors ${skins ? 'bg-cyan-400/60' : 'bg-white/10'}`}>
               <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${skins ? 'translate-x-4' : ''}`} />
             </span>
-          </button>
+          </button>}
         </div>
       )}
     </div>

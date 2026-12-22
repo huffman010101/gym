@@ -4,6 +4,10 @@ import { Volume2, VolumeX, Pencil, Check, Sunrise, Moon, Dumbbell, Fingerprint, 
 import LockIn, { lockedInToday, lockinLog } from './LockIn';
 import WhoopPanel from './WhoopPanel';
 import { loadWhoop, latest, zoneOf, todayKey as whoopToday, todaysSession } from '../lib/whoop';
+import { currentLook } from '../lib/themes';
+import { loadActive } from '../lib/workouts';
+import { nextSession, sessName } from '../lib/cycle';
+import { sessionById, plannedSets } from '../data/gymPlan';
 
 /*
  * J.A.R.V.I.S. — the command layer on the home screen.
@@ -86,6 +90,7 @@ const BOOT_LINES = [
 export function JarvisBoot() {
   const [phase, setPhase] = useState<'off' | 'on' | 'out'>(() => {
     try {
+      if (currentLook() === 'clean') return 'off'; // opens straight into the app
       if (sessionStorage.getItem(BOOT_KEY)) return 'off';
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'off';
     } catch { return 'off'; }
@@ -227,7 +232,32 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
 
 /* ---------- HUD ---------- */
 
+/** Clean look, top of Home: today's lift with one Start button (or Resume, or what to do on a day off). */
+function NextWorkout({ session, recovery }: { session: { title: string; to: string; detail: string }; recovery: boolean }) {
+  const active = loadActive();
+  const next = nextSession();
+  const lift = !next.rest && !next.doneToday && session.to.startsWith('/programs') ? sessionById(next.sess) : undefined;
+  const work = lift?.exercises.filter(e => e.progression !== 'none') ?? [];
+  const title = active ? `${sessName(active.sess)} workout` : lift ? lift.name : session.title;
+  const line = active ? 'In progress. Your sets are saved.'
+    : lift ? `${work.length} exercises · ${work.reduce((t, e) => t + plannedSets(e), 0)} sets` : session.detail;
+  return (
+    <div className="bg-[#111] rounded-2xl p-4 mb-3" data-testid="next-workout">
+      <p className="text-[13px] text-gray-500">{active ? 'Workout running' : lift ? 'Next workout' : 'Today'}</p>
+      <p className="text-[22px] font-bold text-white leading-tight mt-0.5">{title}</p>
+      <p className="text-[13px] text-gray-400 leading-relaxed mt-1">{line}</p>
+      {lift && !active && <p className="text-[13px] text-gray-500 leading-relaxed mt-1 line-clamp-2">{work.map(e => e.name.replace(/ \(.*\)$/, '')).join(', ')}</p>}
+      {lift && !active && recovery && <p className="text-[13px] text-gray-300 leading-relaxed mt-1.5">{session.detail}</p>}
+      <Link to={active ? '/programs?tab=plan' : lift ? `/programs?tab=plan&start=${lift.id}` : session.to}
+        className={`mt-3 w-full rounded-xl py-3 text-[16px] font-bold flex items-center justify-center ${active || lift ? 'bg-orange-400 text-black' : 'bg-white/10 text-white'}`}>
+        {active ? 'Resume workout' : lift ? 'Start workout' : session.to.startsWith('/combat') ? 'Open Combat' : 'Open Gym'}
+      </Link>
+    </div>
+  );
+}
+
 export default function JarvisHud() {
+  const clean = currentLook() === 'clean';
   const [now, setNow] = useState(() => new Date());
   const [title, setTitle] = useState(() => {
     try { return localStorage.getItem(TITLE_KEY) || 'sir'; } catch { return 'sir'; }
@@ -322,10 +352,35 @@ export default function JarvisHud() {
   const R = 30;
   const C = 2 * Math.PI * R;
 
+  const greet = editing ? (
+            <div className="flex items-center gap-2 mb-1">
+              <input autoFocus value={draft} onChange={e => setDraft(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && saveTitle()} maxLength={24}
+                placeholder="sir, Mr Wayne, your name…"
+                className="flex-1 min-w-0 bg-black/40 border border-cyan-400/30 rounded-lg px-3 py-1.5 text-sm text-cyan-50 outline-none focus:border-cyan-300" />
+              <button onClick={saveTitle} className="text-cyan-300 p-1.5" aria-label="Save"><Check size={18} /></button>
+            </div>
+          ) : (
+            <button onClick={() => { setDraft(title); setEditing(true); }}
+              className="group flex items-center gap-2 text-left" title="How should I address you?">
+              <h2 className="greet text-2xl md:text-3xl font-bold text-white leading-tight">
+                {greeting}, <span className="hud-text-gold">{title}</span>.
+              </h2>
+              <Pencil size={13} className="text-gray-600 group-hover:text-cyan-300 transition-colors flex-shrink-0" />
+            </button>
+          );
+
   return (
     <section className="px-5 pt-5 pb-4 max-w-4xl mx-auto">
+      {clean && (
+        <>
+          <p className="text-[13px] text-gray-500">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <div className="mb-4 mt-0.5">{greet}</div>
+          <NextWorkout session={session} recovery={!!zone} />
+        </>
+      )}
       {/* System bar */}
-      <div className="flex items-center justify-between mb-4">
+      {!clean && <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
           <ArcReactor size={34} />
           <div className="leading-none">
@@ -341,32 +396,16 @@ export default function JarvisHud() {
             {now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}
           </p>
         </div>
-      </div>
+      </div>}
 
       {/* Main panel */}
       <div className="hud-panel hud-frame relative p-5 overflow-hidden">
-        <div className="hud-scanline" />
-        <BatMark className="absolute -right-8 -bottom-4 w-64 text-cyan-300/[0.035] pointer-events-none" />
+        {!clean && <div className="hud-scanline" />}
+        {!clean && <BatMark className="absolute -right-8 -bottom-4 w-64 text-cyan-300/[0.035] pointer-events-none" />}
 
         <div className="relative">
-          {editing ? (
-            <div className="flex items-center gap-2 mb-1">
-              <input autoFocus value={draft} onChange={e => setDraft(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && saveTitle()} maxLength={24}
-                placeholder="sir, Mr Wayne, your name…"
-                className="flex-1 min-w-0 bg-black/40 border border-cyan-400/30 rounded-lg px-3 py-1.5 text-sm text-cyan-50 outline-none focus:border-cyan-300" />
-              <button onClick={saveTitle} className="text-cyan-300 p-1.5" aria-label="Save"><Check size={18} /></button>
-            </div>
-          ) : (
-            <button onClick={() => { setDraft(title); setEditing(true); }}
-              className="group flex items-center gap-2 text-left" title="How should I address you?">
-              <h2 className="text-2xl md:text-3xl font-bold text-white leading-tight">
-                {greeting}, <span className="hud-text-gold">{title}</span>.
-              </h2>
-              <Pencil size={13} className="text-gray-600 group-hover:text-cyan-300 transition-colors flex-shrink-0" />
-            </button>
-          )}
-          <p className="font-hud text-sm uppercase tracking-[0.18em] text-cyan-300/80 mt-1">
+          {!clean && greet}
+          <p className="font-hud text-sm uppercase tracking-[0.18em] text-cyan-300/80 mt-1 jv-status">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-300 mr-2 align-middle glow-pulse" />
             {statusLine}
           </p>
@@ -381,7 +420,7 @@ export default function JarvisHud() {
                     strokeDasharray={C} strokeDashoffset={C - (C * pct) / 100}
                     style={{ stroke: 'rgb(var(--a-400))', transition: 'stroke-dashoffset 1s ease', filter: 'drop-shadow(0 0 5px rgb(var(--a-400) / 0.7))' }} />
                 </svg>
-                <p className="absolute inset-0 flex flex-col items-center justify-center font-orbitron text-base text-cyan-100 leading-none">{lockedMins}<span className="text-[8px] font-hud tracking-wider text-gray-500 mt-0.5">/ {LOCK_TARGET} MIN</span></p>
+                <p className="absolute inset-0 flex flex-col items-center justify-center font-orbitron text-base text-cyan-100 leading-none">{lockedMins}<span className="text-[8px] font-hud tracking-wider text-gray-500 mt-0.5">/ {LOCK_TARGET} min</span></p>
               </div>
               <p className="font-hud text-[10px] uppercase tracking-[0.18em] text-gray-500">Locked in</p>
             </div>

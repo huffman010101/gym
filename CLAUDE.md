@@ -250,11 +250,11 @@ exercise's best set last time → this week's target (`suggest()`, the workout p
 after each session; the week turns over on Monday (on Sunday it shows the coming week). "Copy this week's full plan"
 (`weekPlanText()`) gives every session as text with the targets. The claude.ai plan page is a static snapshot — a cloud
 session cannot read his synced gist (sessions are bound to repos), so the live weekly plan lives here.
-Plan order: Eat today → **The whole game** (`THE_GAME`) → the cycle → This week's weights → folds **Abs, fat loss, muscle and strength —
+Plan order (v116): the next workout's card with Start → Eat today → the cycle → This week's weights → **All workouts** (the other session cards, then the home extras) → **Guides**: The whole game (`THE_GAME`) → folds **Abs, fat loss, muscle and strength —
 the playbook** (`PLAYBOOK`: abs routine and why ab work doesn't burn belly fat, recomp how/judge/abs-first, muscle, strength drivers,
 fight speed-strength, strength killers, realistic targets) → **Sets, reps and how to do them**
 (`SETS_BY_GOAL` + `HOW_REPS`), **Warm-up sets** (`WARMUP_SETS`), **Before you train** (`BEFORE_TRAINING`, pre-workout food;
-caffeine 200-250mg — a double espresso is only ~130-150mg) → the four session cards → the Ankle routine card → **How your
+caffeine 200-250mg — a double espresso is only ~130-150mg) → **How your
 weights go up** (`PROGRESSION_EXAMPLE`, a worked incline example at his real weights — best 40kg × 5 per hand unassisted,
 42.5 with a spot (2026-12-06), so 4 × 4-6 starts at 40 and rep-outs to 7s before 42.5 — that must match `advise()`) → How to run it (`RULES`; deload when
 2+ lifts go backwards twice or joints ache, else every 6-8 weeks) → **Adjusting food** (`ADJUSTING_FOOD`) → **How to train
@@ -357,8 +357,17 @@ power lives in Combat → Strength & Power (`/combat?tab=gym`).
 
 ### Look, measures and the meal plan
 
-- **Look:** `html[data-look]` is `modern` (default: Space Grotesk + Inter via `@fontsource`, frosted cards, pill
-  tabs, floating dock) or `hud` (the original grid). Set from `gymforge_look` in `startTheme()`; switch in
+- **Look — v116 (2026-12-22, "make the whole interface very good and as if it's from strong"):** the default is now **`clean`**: black page, flat
+  `#1c1c1e` cards, one accent, the phone's own font, sentence case, no art, glow or gradients (`html[data-look="clean"]` block at the end of
+  index.css; own look, no copied branding). Key `gymforge_look2` (the old `gymforge_look` is ignored on purpose). In clean the second palette = the
+  first for every theme, the default theme is `cobalt` (Clean Blue), `skinsOn()` is false (no Bat/Cave/Aura, no Alfred or stations), `SectionHeader` is a
+  large title (back link only off the tab bar), a short `TabBar` is a segmented control (`data-seg`), the boot screen is skipped, and Home opens
+  with the greeting + `NextWorkout` (one-tap Start via `/programs?tab=plan&start=<id>`, used once then removed from the address). Labels are written in sentence case
+  in the source: `uppercase` only applies in the other looks. ThemePicker: Clean / Skins (= `modern`) / Classic (= `hud`).
+- **Workout is full screen in every look:** while one is open Programs renders no header, tabs or `BottomNav`. ⌄ hides it; `WorkoutBar` (in BottomNav, reads
+  `gymforge_workout_active`) then shows time, sets and rest on every page, tap to resume. "This time" is behind ⓘ when the weight is simply unchanged.
+- **`modern` look:** (was the default: Space Grotesk + Inter via `@fontsource`, frosted cards, pill
+  tabs, floating dock); `hud` is the original grid. Applied in `startTheme()`; switch in
   ThemePicker. All modern styling is the `html[data-look="modern"]` block at the end of `index.css`, hooked on
   the classes `section-header`, `tabbar`, `onething` and `app-dock` — keep those classes on the shared frame.
   The modern block also strips HUD residue (hud-frame corner brackets, glows, wide-tracked caps, the
@@ -467,7 +476,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v115`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v116`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

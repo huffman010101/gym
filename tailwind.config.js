@@ -15,7 +15,14 @@ import plugin from 'tailwindcss/plugin';
  */
 const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
 
+// Clean Blue: one strong blue, used for both palettes.
+const cobalt = {
+  50: '#eff8ff', 100: '#dceeff', 200: '#b3dbff', 300: '#74bdff', 400: '#2f9bff', 500: '#0a84ff',
+  600: '#0a6fd8', 700: '#0b58ab', 800: '#0c4786', 900: '#0d3761', 950: '#08213c',
+};
+
 export const THEMES = {
+  cobalt: [cobalt, cobalt],                 // Clean Blue — the default in the clean look
   arc: [colors.cyan, colors.yellow],        // Arc Reactor — the default
   mark3: [colors.orange, colors.yellow],    // Mark III — hot-rod orange + gold
   vibranium: [colors.violet, colors.slate], // Vibranium — violet + silver
@@ -83,6 +90,8 @@ export default {
       const [a, g] = THEMES.arc;
       addBase({ ':root': vars(a, g) });
       for (const [id, [x, y]] of Object.entries(THEMES)) addBase({ [`html[data-theme="${id}"]`]: vars(x, y) });
+      // Clean look: one accent colour. The second palette follows the first, whatever the theme.
+      for (const [id, [x]] of Object.entries(THEMES)) addBase({ [`html[data-look="clean"][data-theme="${id}"]`]: vars(x, x) });
       for (const [id, [x, y]] of Object.entries(SKINS)) addBase({ [`[data-skin="${id}"]`]: vars(x, y) });
     }),
   ],

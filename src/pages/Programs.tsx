@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, Dumbbell, RotateCw, Play, Trophy, Flame, Check } from 'lucide-react';
 import { dailyTarget, targetMacros, eatenToday, eatNow, dayFraction } from '../lib/intake';
@@ -16,7 +16,7 @@ import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
 import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, PLAYBOOK, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
-import { nextSession, upcoming, onKbBreak, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, SPLIT, type Next, type Sess } from '../lib/cycle';
+import { nextSession, upcoming, onKbBreak, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, SPLIT, CYCLE, type Next, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
 import WeekPlan from '../components/WeekPlan';
 import HomeClassCard from '../components/HomeClassCard';
@@ -96,8 +96,13 @@ function ExRow({ e, num, ss, bw }: { e: Ex; num: number; ss?: string; bw: number
   );
 }
 
+/** A plain list heading between groups of cards. */
+function Label({ children }: { children: ReactNode }) {
+  return <h2 className="text-[17px] font-bold text-white pt-3 px-0.5">{children}</h2>;
+}
+
 function SessionCard({ s, idx, isNext, today, onStart }: { s: Session<SessId>; idx?: number; isNext: boolean; today?: boolean; onStart: () => void }) {
-  const [open, setOpen] = useState(isNext);
+  const [open, setOpen] = useState(false);
   const bw = latestBodyweight() ?? 80;
   const nums = itemNumbers(s);
   const extra = isExtra(s.id);
@@ -120,25 +125,27 @@ function SessionCard({ s, idx, isNext, today, onStart }: { s: Session<SessId>; i
         <span className="min-w-0 flex-1">
           <span className="flex items-center flex-wrap gap-x-2 gap-y-1">
             <span className="font-black text-[17px] text-white leading-tight">{s.name}</span>
-            {extra && <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-500/15 rounded-full px-2 py-0.5">optional · home</span>}
-            {isNext && <span className="text-[10px] font-black uppercase tracking-wider text-black bg-orange-300 rounded-full px-2 py-0.5">{today ? 'today' : 'next'}</span>}
+            {extra && <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-500/15 rounded-full px-2 py-0.5">Optional · home</span>}
+            {isNext && <span className="text-[10px] font-black uppercase tracking-wider text-black bg-orange-300 rounded-full px-2 py-0.5">{today ? 'Today' : 'Next'}</span>}
           </span>
           <span className="block text-[12px] text-gray-400 mt-0.5 leading-snug">{s.focus}</span>
           <span className="block text-[11px] text-gray-500 mt-1 tabular-nums" data-testid="session-meta">
-            {extra ? `${s.exercises.length} items` : `${work.length} exercises · ${sets} sets`}{heavy ? <> · <span className="text-red-300/90 font-semibold">{heavy.name}</span></> : null}
+            {extra ? `${s.exercises.length} items` : `${work.length} exercises · ${sets} sets`}{heavy && open ? <> · <span className="text-red-300/90 font-semibold">{heavy.name}</span></> : null}
           </span>
         </span>
         <ChevronDown size={16} className={`text-gray-500 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
-        <>
+      {!open && <p className="mx-4 mb-3 -mt-1 text-[13px] text-gray-500 leading-relaxed line-clamp-2" data-testid="session-preview">{s.exercises.filter(e => e.progression !== 'none' || extra).map(e => e.name.replace(/ \(.*\)$/, '')).join(', ')}</p>}
+      {(open || isNext) && (
           <div className="px-4 pb-3">
             <button onClick={onStart} className={`w-full rounded-2xl py-3 text-[15px] font-black inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] ${isNext ? 'bg-orange-400 text-black shadow-[0_8px_24px_-8px_rgb(var(--g-400)/0.7)]' : 'bg-white/[0.07] text-gray-100 border border-white/10'}`} data-start={s.id}>
-              <Play size={15} fill="currentColor" /> Start {s.name}
+              <Play size={15} fill="currentColor" /> {isNext ? 'Start workout' : `Start ${s.name}`}
             </button>
-            <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">{s.note}{extra ? ' Tap an item for how and why.' : ' The coloured weight is what the app will pre-fill. Tap an exercise for how and why.'}</p>
-            {s.id === 'bag' && <div className="mt-2.5"><HomeClassCard /></div>}
+            {open && <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">{s.note}{extra ? ' Tap an item for how and why.' : ' The coloured weight is what the app will pre-fill. Tap an exercise for how and why.'}</p>}
+            {open && s.id === 'bag' && <div className="mt-2.5"><HomeClassCard /></div>}
           </div>
+      )}
+      {open && (
           <div className="px-2 pb-2 space-y-1">
             {groups.map(g => {
               const head = g[0];
@@ -157,7 +164,6 @@ function SessionCard({ s, idx, isNext, today, onStart }: { s: Session<SessId>; i
               );
             })}
           </div>
-        </>
       )}
     </div>
   );
@@ -237,12 +243,10 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
           const on = i === onSlot;
           return (
             <li key={i} className={`relative rounded-xl px-1 pt-1.5 pb-2 text-center border ${on ? 'bg-orange-400 border-orange-300 text-black' : done ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200' : c === 'rest' ? 'bg-transparent border-dashed border-white/[0.1] text-gray-500' : 'bg-white/[0.04] border-white/[0.07] text-gray-300'}`} data-step={i}>
-              <span className="flex items-center justify-between">
-                <span className="text-[10px] font-black leading-none uppercase tracking-wide">Day {i + 1}</span>
-                {done && !on && <Check size={11} />}
-              </span>
+              <span className="block text-[10px] font-black leading-none uppercase tracking-wide whitespace-nowrap">Day {i + 1}</span>
               <span className={`block text-[11px] font-bold mt-1.5 leading-tight ${on ? 'text-black' : ''}`}>{c === 'rest' ? 'Rest' : SHORT[c]}</span>
-              {on && <span className="block text-[9px] font-black uppercase tracking-wider mt-0.5 text-black/70">{next.doneToday && !finishedToday ? 'today' : next.rest ? (next.doneToday ? 'tomorrow' : 'today') : 'next'}</span>}
+              {done && !on && <Check size={13} strokeWidth={3} className="mx-auto mt-0.5" />}
+              {on && <span className="block text-[9px] font-black uppercase tracking-wider mt-0.5 text-black/70">{next.doneToday && !finishedToday ? 'Today' : next.rest ? (next.doneToday ? 'Tmrw' : 'Today') : 'Next'}</span>}
             </li>
           );
         })}
@@ -356,7 +360,7 @@ const ROUTINE: [string, string, boolean, string][] = [
 ];
 
 export default function Programs() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => resolveTab(params.get('tab')) ?? 'plan');
   // Follow ?tab= changes while already on this page (links between its own tabs).
   useEffect(() => {
@@ -389,7 +393,6 @@ export default function Programs() {
     document.addEventListener('visibilitychange', on);
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
-  useEffect(() => { if (!active || !hidden) return; const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, [active, hidden]);
   const update = (w: ActiveWorkout) => { setActive(w); saveActive(w); };
   const start = (sess: SessId) => {
     if (active && !window.confirm(`Discard the ${sessName(active.sess)} workout in progress and start ${sessName(sess)}?`)) return;
@@ -417,6 +420,14 @@ export default function Programs() {
     setSaved(result.ex.length ? result : null); setRated(null);
     setActive(null); window.scrollTo(0, 0);
   };
+  // Home's Start button: /programs?tab=plan&start=push. Used once, then dropped from the address so Back or a refresh never restarts it.
+  const wanted = params.get('start');
+  useEffect(() => {
+    if (!wanted) return;
+    setParams({ tab: 'plan' }, { replace: true });
+    if (!loadActive() && sessionById(wanted as SessId)) start(wanted as SessId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted]);
   const inWorkout = !!active && !hidden && tab === 'plan';
   // A workout finished today means today is done: point at the next session. Lifts logged by hand in the
   // tracker (no finished workout) keep today's session highlighted, since you may still be mid-session.
@@ -426,12 +437,13 @@ export default function Programs() {
   return (
     <main data-skin={skin('bat')} className={`min-h-screen bg-transparent text-white pb-24 ${bat ? '' : 'bg-gradient-to-b from-orange-950/30 via-transparent to-transparent'}`}>
       {bat && <SkinBackdrop kind="bat" />}
-      <div className={`max-w-2xl mx-auto px-5 ${bat ? '' : 'pt-6'}`}>
-        {bat
+      <div className={`max-w-2xl mx-auto px-5 ${bat || inWorkout ? '' : 'pt-6'}`}>
+        {/* A workout takes the whole screen: no header, tabs or tab bar until Hide or Finish. */}
+        {inWorkout ? null : bat
           ? <BatHero title="GYM" subtitle="Push · Pull · Shoulders · Legs · rest · Chest, Back & Arms · rest." />
-          : <SectionHeader icon={Dumbbell} title="Gym" subtitle="Push · Pull · Shoulders · Legs · rest · Chest, Back & Arms · rest" />}
+          : <SectionHeader icon={Dumbbell} title="Gym"  />}
 
-        <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />
+        {!inWorkout && <TabBar tabs={GROUPS} active={group.id} onChange={g => setTab(lastSub[g] ?? GROUPS.find(x => x.id === g)!.subs[0].id)} />}
         {group.subs.length > 1 && (
           <div className="flex gap-1.5 -mt-2 mb-5 overflow-x-auto scrollbar-hide" role="tablist">
             {group.subs.map(x => (
@@ -443,13 +455,6 @@ export default function Programs() {
               </button>
             ))}
           </div>
-        )}
-
-        {active && (hidden || tab !== 'plan') && (
-          <button onClick={() => { setHidden(false); setTab('plan'); }} className="w-full mb-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between text-left" data-testid="resume">
-            <span className="text-sm font-bold text-emerald-200">Workout in progress · {sessName(active.sess)}</span>
-            <span className="text-xs text-emerald-300 tabular-nums">{mmss((Date.now() - active.start) / 1000)} · Resume</span>
-          </button>
         )}
 
         {inWorkout && active && <WorkoutSession w={active} update={update} onFinish={finish} onDiscard={discard} onMinimise={() => setHidden(true)} />}
@@ -512,7 +517,17 @@ export default function Programs() {
               </div>
             )}
             <DeloadCard onChange={() => tick(x => x + 1)} />
+            <Label>{next.doneToday && !finishedToday ? 'Today' : next.rest ? (next.doneToday ? 'Done today. Rest tomorrow, then' : 'Rest day. Next workout') : finishedToday ? 'Done today. Next workout' : 'Next workout'}</Label>
+            <SessionCard key={`next-${focus}`} s={sessionById(focus)! as Session<SessId>} idx={CYCLE.indexOf(focus) + 1} isNext today={focus === next.doneToday} onStart={() => start(focus)} />
             <EatToday setTab={setTab} />
+            <CycleCard next={next} finishedToday={finishedToday} onKb={() => tick(x => x + 1)} />
+            <WeekPlan />
+
+            <Label>All workouts</Label>
+            {SESSIONS.map((s, i) => s.id !== focus && <SessionCard key={s.id} s={s} idx={i + 1} isNext={false} onStart={() => start(s.id)} />)}
+            {EXTRAS.map(s => <SessionCard key={s.id} s={s} isNext={false} onStart={() => start(s.id)} />)}
+
+            <Label>Guides</Label>
             <div className="bg-[#111] border border-white/10 rounded-2xl p-4" data-testid="the-game">
               <p className="font-black text-white">The whole game</p>
               <ol className="mt-2 space-y-2">
@@ -524,16 +539,11 @@ export default function Programs() {
                 ))}
               </ol>
             </div>
-            <CycleCard next={next} finishedToday={finishedToday} onKb={() => tick(x => x + 1)} />
-            <WeekPlan />
 
             <FoldLines testid="playbook-fold" title="Abs, fat loss, muscle and strength — the playbook" tag="The abs routine, how the recomp works, what builds muscle and strength, realistic targets" items={PLAYBOOK} />
             <FoldLines testid="reps-fold" title="Sets, reps and how to do them" tag="By goal — explosive, strength, muscle, abs, prehab — and what each tag means" items={[...SETS_BY_GOAL, ...HOW_REPS]} />
             <FoldLines testid="warmup-fold" title="Warm-up sets" tag="The ramp before a heavy lift, feeder sets, throws and sprints" items={WARMUP_SETS} />
             <FoldLines testid="before-fold" title="Before you train — pre-workout food" tag="What to eat 1-2 hours and 30 minutes before, caffeine, creatine, water" items={BEFORE_TRAINING} />
-            {SESSIONS.map((s, i) => <SessionCard key={s.id} s={s} idx={i + 1} isNext={s.id === focus} today={focus === next.doneToday} onStart={() => start(s.id)} />)}
-            {EXTRAS.map(s => <SessionCard key={s.id} s={s} isNext={false} onStart={() => start(s.id)} />)}
-
             <div className="bg-[#111] border border-white/8 rounded-2xl p-4" data-testid="progression">
               <h3 className="font-bold text-orange-300">How your weights go up</h3>
               <p className="text-[13px] text-gray-400 leading-relaxed mt-1">
@@ -620,7 +630,7 @@ export default function Programs() {
           </div>
         )}
       </div>
-      <BottomNav />
+      {!inWorkout && <BottomNav onResume={() => { setHidden(false); setTab('plan'); window.scrollTo(0, 0); }} />}
     </main>
   );
 }

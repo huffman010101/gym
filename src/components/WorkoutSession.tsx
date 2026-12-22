@@ -81,7 +81,7 @@ function Rest({ w, update, onRoundEnd, roundName, script }: { w: ActiveWorkout; 
   if (work) {
     const pct = w.restFor ? Math.max(0, Math.min(100, (left / w.restFor) * 100)) : 0;
     return (
-      <div className="fixed left-0 right-0 bottom-24 z-50 px-4 pointer-events-none" data-testid="round-timer">
+      <div className="timer-dock fixed left-0 right-0 z-50 px-3 pointer-events-none" data-testid="round-timer">
         <div className="max-w-2xl mx-auto pointer-events-auto rounded-2xl border shadow-2xl overflow-hidden bg-red-950/95 border-red-400/50 backdrop-blur">
           <div className="h-1 bg-white/5"><div className="h-full bg-red-400 motion-safe:transition-all motion-safe:duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
           <div className="flex items-center gap-2 px-3 py-2">
@@ -108,7 +108,7 @@ function Rest({ w, update, onRoundEnd, roundName, script }: { w: ActiveWorkout; 
   const pct = w.restFor ? Math.max(0, Math.min(100, (left / w.restFor) * 100)) : 0;
   const shift = (s: number) => update({ ...w, restEnd: (w.restEnd ?? Date.now()) + s * 1000, restFor: Math.max(1, (w.restFor ?? 0) + s) });
   return (
-    <div className="fixed left-0 right-0 bottom-24 z-50 px-4 pointer-events-none" data-testid="rest-timer">
+    <div className="timer-dock fixed left-0 right-0 z-50 px-3 pointer-events-none" data-testid="rest-timer">
       <div className={`max-w-2xl mx-auto pointer-events-auto rounded-2xl border shadow-2xl overflow-hidden ${done ? 'bg-emerald-950/95 border-emerald-400/50' : 'bg-[#121417]/95 border-orange-400/40'} backdrop-blur`}>
         <div className="h-1 bg-white/5"><div className="h-full bg-orange-400 motion-safe:transition-all motion-safe:duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
         <div className="flex items-center gap-2 px-3 py-2">
@@ -239,15 +239,15 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
   return (
     <div className="space-y-3 pb-28" data-testid="workout">
       <div className="sticky top-0 z-30 -mx-5 bg-[#06080b]/95 backdrop-blur border-b border-white/8">
-        <div className="px-5 py-2.5 flex items-center gap-3">
+        <div className="px-4 py-2.5 flex items-center gap-2" style={{ paddingTop: 'calc(0.625rem + env(safe-area-inset-top))' }}>
+          <button onClick={onMinimise} aria-label="Hide workout" className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-gray-300"><ChevronDown size={24} /></button>
           <div className="flex-1 min-w-0">
-            <p className="font-black text-white truncate">{sessName(w.sess)}</p>
+            <p className="font-bold text-[17px] text-white truncate">{sessName(w.sess)}</p>
             <p className="text-[11px] text-gray-500 tabular-nums">
               {mmss(elapsed)} · {doneSets}/{totalSets} sets
               {bests > 0 && <span className="ml-1.5 text-amber-300 font-semibold" data-testid="bests-count"><Trophy size={10} className="inline -mt-0.5" /> {bests} new best{bests > 1 ? 's' : ''}</span>}
             </p>
           </div>
-          <button onClick={onMinimise} className="text-[11px] text-gray-400 px-2 py-1.5">Hide</button>
           <button onClick={onFinish} className="rounded-xl px-4 py-2 text-sm font-black bg-emerald-500 text-black" data-testid="finish">Finish</button>
         </div>
         <div className="h-1 bg-white/5" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Sets done" data-testid="progress">
@@ -296,12 +296,11 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
           <div key={x.id} className={`bg-[#111] border rounded-2xl overflow-hidden ${allDone ? 'border-emerald-500/30' : 'border-white/8'} ${ss ? 'border-l-2 border-l-orange-400/60' : ''}`} data-ex={x.id}>
             <div className="px-3 pt-3 pb-1.5">
               <div className="flex items-start gap-2">
-                <p className="flex-1 min-w-0 font-bold text-[15px] text-orange-200">
+                <p className="flex-1 min-w-0 font-bold text-[17px] leading-snug text-orange-300">
                   {ss && <span className="mr-1.5 text-[10px] font-black text-black bg-orange-400 rounded px-1 py-0.5 align-middle" data-testid="ss-tag">{ss.tag}</span>}
                   {e.name}
-                  {e.heavy && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-red-300/90 bg-red-500/10 rounded px-1 py-0.5 align-middle">heavy</span>}
                 </p>
-                <button onClick={() => setHowOpen(howOpen === e.id ? null : e.id)} aria-label="How" className="text-gray-500 p-0.5"><Info size={15} /></button>
+                <button onClick={() => setHowOpen(howOpen === e.id ? null : e.id)} aria-label="How" aria-expanded={howOpen === e.id} className="text-gray-500 w-9 h-9 -mr-2 -mt-1.5 flex items-center justify-center"><Info size={18} /></button>
               </div>
               <p className="text-[11px] text-gray-500 mt-0.5">
                 {e.sets}{ss && !e.rest ? ` · then straight to ${ss.partner.name}` : e.rest ? ` · rest ${mmss(e.rest)}${ss ? `, then ${ss.partner.name}` : ''}` : ''}
@@ -332,7 +331,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                   <div className="mt-1.5 space-y-1" data-testid="ex-guide">
                     {e.heavy && (
                       <p className="text-[11px] leading-relaxed text-gray-300" data-testid="warmup-sets">
-                        <span className="font-bold text-gray-100">Warm-up sets first (not logged, ~1 min between, ~2 min before set 1): </span>
+                        <span className="font-bold text-gray-100">Warm-up sets (not logged): </span>
                         {warmupSets(e, target?.kg ?? prev[0]?.kg)}
                       </p>
                     )}
@@ -341,7 +340,8 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                         <span className="font-bold text-gray-100">Warm-up (not logged): </span>{feeder}
                       </p>
                     )}
-                    {(target || (e.log === 'kg' && e.progression === 'double')) && (
+                    {/* Same weight again: the Last time / Today boxes say it all, so the reason waits behind ⓘ. */}
+                    {(target ? !(target.dir === 'keep' || target.msg.startsWith('Same ')) || !prev.length || w.deload || target.reps === undefined || howOpen === e.id : e.log === 'kg' && e.progression === 'double') && (
                       <p className="text-[11px] leading-relaxed text-gray-300" data-testid="this-time">
                         <span className="font-bold text-gray-100">This time: </span>
                         {target ? target.msg : e.unit === 'm'
@@ -352,7 +352,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                     {f && (
                       <p className="text-[11px] leading-relaxed text-gray-400">
                         {f.label && <span className={`mr-1.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${tone}`} data-testid="mode-tag">{f.label}</span>}
-                        {f.text}{f.cue && <span className="text-gray-300">{f.text ? ' ' : ''}Form: {f.cue}</span>}
+                        {f.cue ? <span className="text-gray-300">{f.cue}</span> : f.text}
                       </p>
                     )}
                   </div>
@@ -361,6 +361,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
               {howOpen === e.id && (
                 <div className="mt-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">
                   <p className="text-xs text-gray-400 leading-relaxed">{e.how}</p>
+                  {(() => { const f = focusOf(e); return f?.cue && f.text ? <p className="text-xs text-gray-400 leading-relaxed mt-1.5">{f.label && <span className="font-semibold text-gray-200">{f.label}: </span>}{f.text}</p> : null; })()}
                   {e.log === 'kg' && e.progression === 'double' && (
                     <div className="mt-2" data-testid="step-picker">
                       <p className="text-[11px] text-gray-400">Smallest weight jump on this at your gym. Every target uses it.</p>
@@ -382,8 +383,8 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
             </div>
             <div className={`grid ${cols} gap-1.5 px-3 pb-1 text-[10px] font-black uppercase tracking-wider text-gray-600`}>
               <span>Set</span><span>Previous</span>
-              {e.log === 'kg' && <span className="text-center">{e.bw ? '+kg' : 'kg'}</span>}
-              {e.log !== 'tick' && <span className="text-center">{e.unit === 'm' ? 'm' : e.unit === 's' ? 'sec' : 'reps'}</span>}
+              {e.log === 'kg' && <span className="text-center">{e.bw ? '+ kg' : 'Kg'}</span>}
+              {e.log !== 'tick' && <span className="text-center">{e.unit === 'm' ? 'm' : e.unit === 's' ? 'Sec' : 'Reps'}</span>}
               <span />
             </div>
             {x.sets.map((s, i) => {
