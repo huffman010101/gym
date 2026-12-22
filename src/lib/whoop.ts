@@ -1,4 +1,4 @@
-import { nextSession, upcoming, localDay, SESSION_NAME, kickboxingDays, kickboxingType } from './cycle';
+import { nextSession, upcoming, localDay, SESSION_NAME, isKickboxingDay, kickboxingType } from './cycle';
 /*
  * WHOOP data, the honest way for a static app: WHOOP's API needs a registered
  * developer app, a client secret and a server-side token exchange, none of
@@ -144,9 +144,9 @@ export function todaysSession(zone: Zone | null, date = new Date()): TodaySessio
   const dow = date.getDay(); // 0 Sun
   const isToday = localDay(date) === localDay();
   const next = isToday ? nextSession(date) : null;
-  if (kickboxingDays().includes(dow)) return { title: `Kickboxing · ${kickboxingType(dow)}`, to: '/combat', detail: `${kickboxingType(dow) === 'sparring' ? 'Sparring: gum shield, headguard, shin guards, and go at the pace your partner sets. ' : ''}Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday && !next.rest ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
+  if (isKickboxingDay(date)) return { title: `Kickboxing · ${kickboxingType(dow)}`, to: '/combat', detail: `${kickboxingType(dow) === 'sparring' ? 'Sparring: gum shield, headguard, shin guards, and go at the pace your partner sets. ' : ''}Eat a proper carb meal 2-3 hours before and protein after.${next && !next.doneToday && !next.rest ? ` Lifting today too? Next: ${SESSION_NAME[next.sess]}.` : ''}` };
   if (next?.doneToday) return { title: SESSION_NAME[next.doneToday], to: '/programs?tab=plan', detail: `Logged today. Next time: ${SESSION_NAME[next.sess]}.` };
-  if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk and do the daily routine. Feeling fresh? The home bag class is optional (Gym → ★ Plan), max 2 a week.` };
+  if (next?.rest) return { title: 'Rest day', to: '/programs?tab=plan', detail: `${next.why} Walk, do the daily routine and the 8-min neck routine. Feeling fresh? The home bag class is optional (Gym → ★ Plan), max 2 a week.` };
   const ahead = next ? null : upcoming(14).find(x => x.d === localDay(date))?.s;
   if (ahead === 'rest') return { title: 'Rest day', to: '/programs?tab=posture', detail: 'Weekend rest. Walk, eat, sleep, and the daily routine.' };
   const sess = next ? next.sess : ahead && ahead !== 'kb' ? ahead : null;

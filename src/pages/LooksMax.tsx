@@ -332,7 +332,7 @@ export default function LooksMax() {
                 <GPairs items={[
                   ['Why it matters', 'A thick neck makes the head look proportionate, the jaw look wider and the shoulders flow into the face. A thin neck under a big frame at 6ft 4 reads as unfinished. It also protects you in football and combat.'],
                   ['The four movements', 'Lying neck curls (face up, plate on forehead), lying neck extensions (face down, plate on the back of the head), and side raises lying on each side. 2-3 sets of 15-25, slow, through a full but comfortable range.'],
-                  ['How often', 'Two or three times a week at the end of a session. It is already on your Push and Shoulders days. Traps get trained by the trap bar and the farmer carries.'],
+                  ['How often', 'Twice a week: the 8-minute band routine at home on your two rest days (Gym → ★ Plan → Neck routine). Traps get trained by the trap bar and the farmer carries.'],
                   ['Start absurdly light', 'Bodyweight or a towel for resistance for the first two weeks, then a 2.5kg plate. Add weight only when 25 slow reps are easy. A neck harness comes after a few months, not before.'],
                   ['Never', 'Wrestler bridges, fast jerky reps, or anything that pinches or sends pain into the arms. Stop and see a physio if that happens.'],
                   ['What to expect', 'Neck muscle responds fast: a centimetre or two in circumference over 3-4 months is common with consistent work. Measure just below the Adam’s apple once a month.'],
