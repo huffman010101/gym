@@ -165,19 +165,19 @@ weekday labels) stay calendar-week. `sessName()` takes any string. NO weekend fo
 bench and push press (wrists). Session times are estimates from sets, rests, ramp sets and ~1 min setup an exercise. **Push** (Day 1,
 ~60): warm-up → med ball shot-put (`mb_shotput`) → incline DB press (heavy 4 × 4-6, `since: STRENGTH`) → **A** lateral 4 × 12-15
 (`lateral_push`, right after the heavy lift: priority) + overhead extension (`ohtri`, before pushdowns while fresh) → high-to-low fly →
-**B** pushdown + cable crunch. **Pull** (Day 2, ~60): warm-up → explosive pull-up → weighted pull-up (heavy 4 × 3-5) → row → pulldown →
+**B** pushdown + machine crunch (`machine_crunch`, v113, his request; replaced `cablecrunch`, now LEGACY; the same id is on Day 6 so both share one progression). **Pull** (Day 2, ~60): warm-up → explosive pull-up → weighted pull-up (heavy 4 × 3-5) → row → pulldown →
 Bayesian curl (`bayesian`, v110 — replaced the incline curl `curl`, now LEGACY) → incline hammer curl (`incline_hammer`; old `hammer` is
 LEGACY). **Shoulders** (Day 3, ~60, shoulders only, his words): warm-up (`warmup_sh`) → landmine punch press 3 × 5 each side
 (`landmine_press`, allowed) → seated DB press (heavy 4 × 4-6) → **A** lateral 4 × 12-20 + rear delt → single-arm cable lateral 4 × 12-15
-(`cable_lateral`) → ab wheel 3 × 6-12 (`ab_wheel`, here so abs are never on consecutive days). **Legs** (Day 4, ~80, no leg press — `legpress` is LEGACY; cut the
-Copenhagen, then the 4th leg-extension set): warm-up → sprints 4 × 20m → trap bar (heavy, `emptyBar`) → Bulgarian split squat 4 × 6-10
+(`cable_lateral`) → ab wheel 3 × 6-12 (`ab_wheel`, here so abs are never on consecutive days). **Legs** (Day 4, ~85, no leg press — `legpress` is LEGACY; cut the
+Copenhagen, then the 4th leg-extension set): warm-up → box jump 3 × 3 (`jump`, back in v113) → sprints 4 × 20m → trap bar (heavy, `emptyBar`) → Bulgarian split squat 4 × 6-10
 (`bss`, one leg then straight into the other) → seated leg curl (`feeder`) → **A** leg extension 4 × 12-15 + calves → Nordic 3 × 3-5 →
-Copenhagen → farmer carry (moved from Chest & Back in v111). Box jump (`jump`) dropped in v107. **Chest, Back & Arms** (Day 6, ~65, no
+Copenhagen → farmer carry (moved from Chest & Back in v111). Box jump was dropped in v107 because the bag class had jumps; he rarely does that class, so it left a power gap. **Chest, Back & Arms** (Day 6, ~70, no
 heavy lift, a rest day either side): warm-up (`warmup_cb`) → scoop toss (`mb_scoop`) → machine chest press (`chestpress`) → chest-supported
 T-bar row, wide grip 3 × 8-12 (`tbar_row`, tracked, v111; `wide_row` is LEGACY → chestback) → seated cable row 2 × 10-12 (`cable_row`)
 → **A** pec deck (`pecdeck`) + straight-arm pulldown (`straight_pd`) → face pull (moved from Push in v112) → **B** preacher (`feeder`) + single-arm pushdown (the
-second arm hit of the round) → hanging leg raise. Abs 3× a round (Push crunch, Shoulders wheel, C·B·A leg raise). Ids out of the plan
-but kept in history: `jump`, `fly_low`, `incline_machine`, `warmup_upper`, `warmup_legs`, `shrug`, `curl`, `hammer`, `legpress`, `wide_row`, `neck_pull`, `neck_sh`.
+second arm hit of the round) → hanging leg raise → machine crunch. Abs 3 days a round (Push, Shoulders, C·B·A). Rest days: neck, steps, and 20-30 min easy cardio on Day 7 (v113, `RULES`). Ids out of the plan
+but kept in history: `cablecrunch`, `fly_low`, `incline_machine`, `warmup_upper`, `warmup_legs`, `shrug`, `curl`, `hammer`, `legpress`, `wide_row`, `neck_pull`, `neck_sh`.
 **Home extras** (`EXTRAS`, `isExtra()`): **`NECK_ROUTINE`** (id `neck`, v112, ~8 min of band work on both rest days: `neck_flex/_ext/_side`,
 ticks only; it replaced both gym neck slots), **`ANKLE_ROUTINE`** (id `ankle`, drills `ankle_evert/_tib/_balance/_hop`) and
 **`HOME_BAG`** (id `bag`, "Home: bag class", v102 2026-12-20: "say the specific things I do… simulate as if I went to the gym";
@@ -219,8 +219,8 @@ was hidden (the bell only sounds if it ends on screen).
   superset as one item (`itemNumbers`, `supersetOf`) and its head line reads the rests.
 - `feeder` (leg curl, preacher: 1 feeder set ~50% × 8) and `emptyBar` (trap bar: empty bar × 5 before the ramp).
 `plannedSets("2-3 × 3-5")` = 2. The tracker's `LIFTS` (`track: true`) and `LIFT_SESSION` (plus the LEGACY map for old ids) are
-derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step with the build's printout (v112, per 7-day round: biceps 16.5,
-lats 15, triceps 14.5, mid back 14.5, rear delts 13.5, chest 13, side delts 14, abs 10.5, hamstrings 10, quads 10, glutes 8, front
+derived from `SESSIONS`. Keep the Track sets-per-muscle line and `TRAINING`'s numbers in step with the build's printout (v113, per 7-day round: biceps 16.5,
+lats 15, triceps 14.5, mid back 14.5, rear delts 13.5, chest 13, side delts 14, abs 13.5, hamstrings 10, quads 10, glutes 8, front
 delts 7.5, calves 3; traps 8, forearms 7.5). Every counted exercise also needs a `WORK` entry and an RIR (`rirOf()`,
 from the mode tag; untagged farmer and leg raise carry `rir`).
 
@@ -229,7 +229,7 @@ from the mode tag; untagged farmer and leg raise carry `rir`).
 (primary 1.0 / helper 0.5; throws, jumps, sprints, landmine press, warm-ups and extras not counted), and `scripts/check-plan.mjs`
 prints them — it runs inside `npm run build` (never fails it) and as `npm run check:plan`. Legs are exempt from "≥ 2× a week"
 (his choice) but quads and hamstrings must stay ≥ 10. Weekly sets = each session's sets × its count in `SPLIT` × 7/7 (`PER_WEEK`; SPLIT is 7 days); consecutive-day pairs come from SPLIT, cyclic, skipping rest.
-Known failures in v112 (reported to him): front delts 7.5 (both heavy presses hit them hard), glutes 8 and calves 3 under 10 (legs
+Known failures in v113 (reported to him): front delts 7.5 (both heavy presses hit them hard), glutes 8 and calves 3 under 10 (legs
 once a round); rear delts on back-to-back days, Pull → Shoulders (rows, then the rear-delt fly — his choice to keep it there).
 Every other back-to-back clash is gone (v112 moved the face pull to Chest, Back & Arms).
 Checks 1 (every upper muscle 2×) and 3 (nothing over 25) pass since v107. "~10 per session" passes up to 11.
@@ -445,7 +445,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v112`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v113`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
