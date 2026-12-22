@@ -269,8 +269,8 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
         })}
       </div>
       <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
-        Five sessions in 7 days — about an hour each, Legs about 80 min — with a rest day after Legs and after Chest, Back & Arms. Legs once a round, never on or the day before kickboxing —
-        then the next session goes first and Legs comes on the first day it fits. Rest days: the 8-min neck routine at home. Bag class optional, max 2 a week.
+        Five sessions in 7 days — about an hour each, Legs about 85 min — with a rest day after Legs and after Chest, Back & Arms. Legs once a round, never on or the day before kickboxing —
+        then the next session goes first and Legs comes on the first day it fits. Rest days: the 8-min neck routine at home, plus 20-30 min easy cardio on Day 7. Bag class optional, max 2 a week.
         Kickboxing: {kb.length ? kb.map(d => `${DOW_NAMES[d]} (${kickboxingType(d)})`).join(' + ') : onKbBreak() ? 'on a break — Tuesdays (technique) from 20 January' : 'on a break'}.
       </p>
       <button onClick={() => setKbOpen(o => !o)} className="mt-2 text-[12px] font-semibold text-orange-300 flex items-center gap-1" aria-expanded={kbOpen}>
@@ -579,7 +579,7 @@ export default function Programs() {
             ]} />
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Hard sets per muscle per 7-day round (a helper muscle counts half): biceps 16.5, lats 15, triceps 14.5, mid back 14.5, rear delts 13.5, chest 13,
-              side delts 14, abs 10.5, hamstrings 10, quads 10, glutes 8, front delts 7.5 (plus both heavy presses), calves 3; traps 8 from the T-bar row, carries and the trap bar. Doing 2 sets of everything halves all of it.
+              side delts 14, abs 13.5, hamstrings 10, quads 10, glutes 8, front delts 7.5 (plus both heavy presses), calves 3; traps 8 from the T-bar row, carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
           </div>
         )}
