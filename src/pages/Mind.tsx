@@ -759,7 +759,7 @@ export default function Mind() {
           <div className="fade-up stagger space-y-3">
             <div className="flex items-center justify-between">
               <p className="font-hud text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300/80 flex items-center gap-1.5"><Unlock size={12} /> Game Plan</p>
-              <button onClick={relock} className="text-[11px] text-gray-500 hover:text-gray-300 flex items-center gap-1"><Lock size={11} /> Lock it</button>
+              <button onClick={relock} className="text-[11px] text-gray-500 hover:text-gray-300 flex items-center gap-1 py-2 -my-2"><Lock size={11} /> Lock it</button>
             </div>
             <Tldr points={[
               'Approach more — it is not close. Waiting for a look filters out exactly the ones you want.',

@@ -26,7 +26,7 @@ const K = 'gymforge_lifts';
 type Set = { kg: number; reps: number };
 type Entry = { d: string; kg: number; reps: number; sets?: Set[] };
 type Log = Record<string, Entry[]>;
-interface Lift { id: string; name: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; sets?: number; heavy?: boolean }
+interface Lift { id: string; name: string; lo: number; hi: number; step: number; unit: string; bw?: boolean; goal?: [number, number]; since?: string; moved?: boolean; sets?: number; heavy?: boolean }
 
 /** "Hemsworth standards" — rough targets for the size lifts. The heavy lifts' targets are STRENGTH_TARGETS (StrengthTargets card). */
 const GOALS: Record<string, [number, number]> = { chestpress: [120, 8], row: [40, 8] };
@@ -90,6 +90,8 @@ export function advise(l: Lift, hist: Entry[], bw: number): Advice | null {
   const W = Math.max(...all.map(s => s.kg));
   const work = all.filter(s => s.kg === W);
   const first = work[0].reps;
+  // The exercise moved later in its session: old numbers were set fresh, so hold the weight and let the reps settle.
+  if (l.moved && oldRange(l, last)) return { kg: W, reps: l.lo, dir: 'same', msg: `This now comes later in the session, so expect fewer reps than before. Start at ${fmt(W)}kg for ${l.lo}+ reps; if the first set is under ${l.lo}, take one step off.` };
   const minR = Math.min(...work.map(s => s.reps));
   const weakest = work.findIndex(s => s.reps === minR) + 1;
   const n = work.length;

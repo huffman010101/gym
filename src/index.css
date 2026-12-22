@@ -460,3 +460,9 @@ html[data-look="modern"] .home-tile {
 html[data-look="modern"] .home-tile-title { text-transform: none; letter-spacing: -0.01em !important; font-size: 17px; }
 html[data-look="modern"] .home-tile-icon { border-radius: 0.9rem; }
 html[data-look="modern"] .home-more span { text-transform: none; letter-spacing: 0 !important; font-size: 11px; }
+
+/* iPhone zooms the whole page in when you tap a text box under 16px and never zooms back out. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select, textarea { font-size: 16px !important; }
+}

@@ -236,7 +236,7 @@ export const STRIKE_PLAN: [string, string][] = [
   ['Weeks 1-2: the punch chain', 'Every class and every bag round: heel turn on the cross, lead-foot pivot on the hook, hand back to the face. Fix the wrist (fist position, wraps, 16oz gloves).'],
   ['Weeks 3-4: the kick', 'Step out, pivot, turn the hip over on every roundhouse. Teep with the knee up first. Low kick after jab-cross.'],
   ['Weeks 5-6: speed and setups', 'Relaxed 70% shadowboxing with sharp exhales, 10-second speed bursts, head-body combinations, the switch kick.'],
-  ['Saturday', 'If you do the optional Saturday conditioning, make it the heavy-bag version: 6 × 3-minute rounds, each round one theme from above.'],
+  ['Bag work', 'Any bag session: 6 × 3-minute rounds, each round one theme from above. Never the day before Legs.'],
   ['At home, 10 minutes', 'Shadowbox 3 rounds in front of a mirror on any rest day: round 1 guard only, round 2 punches, round 3 kicks. Film one round a week.'],
   ['Check it', 'Film a bag round side-on every two weeks. Look for: heel turning, head over the lead knee not past it, hands returning, standing-foot pivot on kicks.'],
 ];

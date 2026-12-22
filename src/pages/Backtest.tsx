@@ -293,14 +293,14 @@ export default function Backtest() {
                       <label className="text-xs font-semibold text-gray-300">{p.label}</label>
                       <span className="text-xs font-bold text-amber-400">{params[p.key]}</span>
                     </div>
-                    <input type="range" min={p.min} max={p.max} step={p.step} value={params[p.key]}
+                    <input type="range" aria-label={p.label} min={p.min} max={p.max} step={p.step} value={params[p.key]}
                       onChange={e => setParams({ ...params, [p.key]: Number(e.target.value) })}
                       className="w-full accent-amber-500" />
                   </div>
                 ))}
                 <div>
                   <label className="text-xs font-semibold text-gray-300 block mb-1">Starting capital (£)</label>
-                  <input type="number" value={startingCapital} min={100} step={100}
+                  <input type="number" aria-label="Starting capital" value={startingCapital} min={100} step={100}
                     onChange={e => setStartingCapital(Number(e.target.value))}
                     className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-gray-200" />
                 </div>
@@ -502,12 +502,12 @@ export default function Backtest() {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="text-[11px] font-semibold text-gray-400 block mb-1">Stop loss (% from entry)</label>
-                        <input type="number" value={slPct} min={0.2} max={10} step={0.1} onChange={e => setSlPct(Number(e.target.value))}
+                        <input type="number" aria-label="Stop loss, % from entry" value={slPct} min={0.2} max={10} step={0.1} onChange={e => setSlPct(Number(e.target.value))}
                           className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-gray-200" />
                       </div>
                       <div>
                         <label className="text-[11px] font-semibold text-gray-400 block mb-1">Take profit (% from entry)</label>
-                        <input type="number" value={tpPct} min={0.2} max={20} step={0.1} onChange={e => setTpPct(Number(e.target.value))}
+                        <input type="number" aria-label="Take profit, % from entry" value={tpPct} min={0.2} max={20} step={0.1} onChange={e => setTpPct(Number(e.target.value))}
                           className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-gray-200" />
                       </div>
                     </div>

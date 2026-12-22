@@ -253,9 +253,9 @@ export default function MealPlanner() {
               {meal && (
                 <div className="flex items-center gap-2 mt-2">
                   <span className="font-hud text-[10px] uppercase tracking-[0.2em] text-gray-500">Portion</span>
-                  <button onClick={() => setPortion(key, portionOf(key) - 0.25)} disabled={portionOf(key) <= P_MIN} className="p-1 rounded-md border border-white/10 text-gray-400 disabled:opacity-30" aria-label={`Smaller ${SLOT_LABEL[slot]}`}><Minus size={12} /></button>
+                  <button onClick={() => setPortion(key, portionOf(key) - 0.25)} disabled={portionOf(key) <= P_MIN} className="p-2 rounded-md border border-white/10 text-gray-400 disabled:opacity-30" aria-label={`Smaller ${SLOT_LABEL[slot]}`}><Minus size={12} /></button>
                   <span className={`font-orbitron text-xs w-11 text-center ${portionOf(key) === 1 ? 'text-gray-300' : 'text-emerald-300'}`} data-testid={`portion-${key}`}>×{portionOf(key)}</span>
-                  <button onClick={() => setPortion(key, portionOf(key) + 0.25)} disabled={portionOf(key) >= P_MAX} className="p-1 rounded-md border border-white/10 text-gray-400 disabled:opacity-30" aria-label={`Bigger ${SLOT_LABEL[slot]}`}><Plus size={12} /></button>
+                  <button onClick={() => setPortion(key, portionOf(key) + 0.25)} disabled={portionOf(key) >= P_MAX} className="p-2 rounded-md border border-white/10 text-gray-400 disabled:opacity-30" aria-label={`Bigger ${SLOT_LABEL[slot]}`}><Plus size={12} /></button>
                 </div>
               )}
               {swapKey === key && (
@@ -301,7 +301,7 @@ export default function MealPlanner() {
         <h3 className="font-bold text-base text-yellow-200 flex items-center gap-2"><ChefHat size={17} /> Ask the chef</h3>
         <p className="text-xs text-gray-500 mt-1 mb-3">Anything not in the book: "high-protein pasta, no dairy", "something with salmon under 20 minutes", "a curry that tastes like the takeaway". Full method, seasoning and upgrades, saved to your recipes.</p>
         <div className="flex gap-2">
-          <select value={reqSlot} onChange={e => setReqSlot(e.target.value as Slot)} className={input}>
+          <select value={reqSlot} onChange={e => setReqSlot(e.target.value as Slot)} aria-label="Which meal" className={input}>
             {(Object.keys(SLOT_LABEL) as Slot[]).map(s => <option key={s} value={s}>{SLOT_LABEL[s]}</option>)}
           </select>
           <input value={req} onChange={e => setReq(e.target.value)} onKeyDown={e => e.key === 'Enter' && cook()} placeholder="What do you fancy?" className={input + ' flex-1 min-w-0'} />
