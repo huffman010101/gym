@@ -17,6 +17,8 @@ function walk(dir) {
 }
 
 const files = walk(dist)
+  // Every phone that runs a service worker reads .woff2, so its .woff twin is never asked for.
+  .filter(f => !f.endsWith('.woff'))
   .map(f => './' + relative(dist, f).split(/[\\/]/).join('/'))
   // sw.js must not cache itself; source maps are dead weight offline.
   .filter(f => f !== './sw.js' && !f.endsWith('.map'));

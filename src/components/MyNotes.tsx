@@ -61,7 +61,7 @@ export default function MyNotes({ unlocked }: { unlocked: boolean }) {
       <div className="bg-[#111] border border-pink-500/30 rounded-2xl p-5" data-testid="notes-today">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h3 className="font-hud text-[12px] font-bold uppercase tracking-[0.22em] text-pink-300">Today's three</h3>
-          <button onClick={() => setOffset(o => o + 1)} className="text-[11px] text-gray-500 hover:text-pink-300 inline-flex items-center gap-1"><Shuffle size={12} /> Another three</button>
+          <button onClick={() => setOffset(o => o + 1)} className="text-[11px] text-gray-500 hover:text-pink-300 inline-flex items-center gap-1 py-2 -my-2"><Shuffle size={12} /> Another three</button>
         </div>
         <ol className="space-y-2.5">
           {today.map((t, i) => (

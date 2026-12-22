@@ -204,13 +204,11 @@ export default function Football() {
 
             <Block title="Your realistic week (fits the gym programme)" items={[
               ['Daily — 20 min technical (non-negotiable)', 'Wall work, touches, weak foot. This is the single biggest lever you have and it costs 20 minutes. Consistency beats duration: 20 min daily destroys 3 hours on a Sunday.'],
-              ['Mon — Gym Push + technical', 'Upper body does not interfere with football. Do your 20 min of touches before or after.'],
-              ['Tue — Gym Legs A + light touches', 'Heavy legs day. Keep football to gentle technical work only — no sprinting.'],
-              ['Wed — Football session or small-sided games', 'Your main skill day. Play, drill, or train with a team. Highest football-specific quality.'],
-              ['Thu — Gym Explosive (this IS your speed work)', 'Sprints, jumps, change of direction. Do not duplicate this with extra running elsewhere.'],
-              ['Fri — Gym Shoulders + technical, or rest', 'Light day if you have a match Saturday. Activation only.'],
-              ['Sat — MATCH (or Legs B if no match)', 'If you play, that replaces Legs B entirely. Never do both.'],
-              ['Sun — recovery', 'Walk, mobility, stretch. Genuinely easy. This is where the week gets absorbed.'],
+              ['Push, Pull, Shoulders and Chest & Back days', 'Upper body does not interfere with football. Do your 20 min of touches before or after, or put a small-sided game here if the gym session was not a brutal one.'],
+              ['Legs day — this IS your speed work', 'Box jumps, 20m sprints and the heavy trap bar are all in that session, so do not add more sprinting that day. Gentle touches only.'],
+              ['The day after Legs — always a rest day', 'Walk, mobility, easy touches. No sprinting or hard games: tight, tired hamstrings are the ones that pull.'],
+              ['Your main football session, once a week', 'Play, drill or join a team session. Best spot: a day the rotation rests or trains upper body, at least two days after Legs, so your legs are fresh.'],
+              ['If a match comes up', 'Count it as a leg day: no Legs the day before or the day after. The gym rotation is not tied to weekdays, so Legs just waits.'],
             ]} />
 
             <Fold title="The daily 20 minutes — exactly what to do" tag="The thing that separates people, done alone" items={[

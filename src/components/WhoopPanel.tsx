@@ -69,7 +69,7 @@ export default function WhoopPanel({ onChange }: { onChange?: (d: WhoopDay | nul
           <button onClick={() => fileRef.current?.click()} className="text-[10px] font-hud font-bold uppercase tracking-wider px-2 py-1 rounded-md border border-white/10 text-gray-400">
             {busy ? <Loader2 size={10} className="inline animate-spin" /> : <Upload size={10} className="inline -mt-0.5" />} Import
           </button>
-          <button onClick={() => setHelp(h => !h)} className="text-gray-600 hover:text-gray-300" aria-label="About WHOOP sync"><Info size={14} /></button>
+          <button onClick={() => setHelp(h => !h)} className="text-gray-600 hover:text-gray-300 p-2 -m-2" aria-label="About WHOOP sync"><Info size={14} /></button>
           <input ref={fileRef} type="file" accept=".csv,.zip" className="hidden" onChange={e => importFile(e.target.files?.[0])} />
         </div>
       </div>

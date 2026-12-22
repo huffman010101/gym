@@ -1,30 +1,64 @@
 import type { Meal as Recipe, Slot } from '../data/meals';
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import { getApiKey } from './anthropic';
 import type { WorkoutPlan, Meal, Macros, FoodAnalysis } from './types';
 
-export function makeClient(): Anthropic {
-  const key = getApiKey();
-  if (!key) throw new Error('No API key');
-  // dangerouslyAllowBrowser is intentional: this is a personal client-side app
-  return new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
-}
-
 /*
- * Sonnet 5 thinks by default, so the reply starts with a thinking block and
- * the answer sits in a later text block. Reading content[0] alone returned an
- * empty string and every Sonnet feature reported "incomplete". Join every
- * text block instead.
+ * Every AI call goes through ask(). Two models: SMART for judgement and writing, FAST for short, simple jobs.
+ * Both think before answering and cannot be sent the old "thinking off" setting, so speed is set with `effort`.
+ * Streaming is only so a long answer cannot hit a request timeout; the app still waits for the whole reply.
+ * If the API rejects the request itself (a model this key can't use), the same prompt is sent once to the previous
+ * model, so a model change can never take every AI feature down.
  */
-/* The pinned SDK predates the `thinking` field, so it is passed through as an
- * untyped extra body param — the SDK forwards unknown keys to the API as-is. */
-const NO_THINKING = { thinking: { type: 'disabled' } } as {};
+type Tier = 'smart' | 'fast';
+const MODELS = {
+  smart: { now: 'claude-sonnet-5-6', before: 'claude-sonnet-5' },
+  fast: { now: 'claude-haiku-5-5', before: 'claude-haiku-4-5' },
+} as const;
 
-function textOf(msg: Anthropic.Message): string {
-  return msg.content
-    .map(b => (b.type === 'text' ? b.text : ''))
-    .join('')
-    .trim();
+/** A failure already worded for the reader (see explainFailure). */
+class AiError extends Error {}
+
+async function ask(
+  tier: Tier,
+  effort: 'low' | 'medium',
+  req: { messages: Anthropic.Beta.BetaMessageParam[]; system?: string },
+): Promise<string> {
+  const key = getApiKey();
+  if (!key) throw new AiError(explainFailure(new Error('No API key')));
+  try {
+    // Loaded on first use, so opening the app doesn't wait for it.
+    const { default: Sdk } = await import('@anthropic-ai/sdk');
+    // dangerouslyAllowBrowser is intentional: this is a personal client-side app
+    const client = new Sdk({ apiKey: key, dangerouslyAllowBrowser: true, timeout: 120_000, maxRetries: 1 });
+    let msg: Anthropic.Beta.BetaMessage;
+    try {
+      msg = await client.beta.messages.stream({
+        ...req,
+        model: MODELS[tier].now,
+        max_tokens: 32000,
+        output_config: { effort },
+        // A safety refusal is retried on another model by the API itself (SMART only; FAST has no such option).
+        ...(tier === 'smart' ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
+      }).finalMessage();
+    } catch (e) {
+      if (!(e instanceof Sdk.BadRequestError || e instanceof Sdk.NotFoundError || e instanceof Sdk.PermissionDeniedError)) throw e;
+      console.warn('AI request rejected, trying the previous model:', e.message);
+      msg = await client.beta.messages.stream({
+        ...req,
+        model: MODELS[tier].before,
+        max_tokens: 32000,
+        ...(tier === 'smart' ? { thinking: { type: 'disabled' as const } } : {}),
+      }).finalMessage();
+    }
+    if (msg.stop_reason === 'refusal') throw new AiError('The AI declined that request. Reword it and try again.');
+    if (msg.stop_reason === 'max_tokens') throw new Error(INCOMPLETE);
+    // The reply can open with thinking blocks, so join the text blocks rather than reading the first one.
+    return msg.content.map(b => (b.type === 'text' ? b.text : '')).join('').trim();
+  } catch (e) {
+    if (e instanceof AiError || (e instanceof Error && e.message === INCOMPLETE)) throw e;
+    throw new AiError(explainFailure(e));
+  }
 }
 
 function parse(text: string): unknown {
@@ -67,13 +101,10 @@ export function isValidStudyPack(v: unknown): v is StudyPack {
 export async function generateWorkoutPlan(
   q: Record<string, unknown>
 ): Promise<WorkoutPlan> {
-  const client = makeClient();
   const h = q.unit === 'metric' ? `${q.heightCm} cm` : `${q.heightFt}ft ${q.heightIn}in`;
   const w = q.unit === 'metric' ? `${q.weightKg} kg` : `${q.weightLbs} lbs`;
 
-  const msg = await client.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 16000,
+  const msg = await ask('fast', 'low', {
     messages: [{
       role: 'user',
       content: `You are an elite personal trainer. Create a highly personalised workout program.
@@ -116,7 +147,7 @@ Return ONLY valid JSON, no markdown fences:
     }],
   });
 
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   return parse(text) as WorkoutPlan;
 }
 
@@ -125,7 +156,6 @@ export async function generateMeals(
   macros: Macros,
   excludedMeals: string[] = []
 ): Promise<Meal[]> {
-  const client = makeClient();
   const restrictions = (q.dietaryRestrictions as string[])?.length
     ? (q.dietaryRestrictions as string[]).join(', ')
     : 'None';
@@ -133,9 +163,7 @@ export async function generateMeals(
     ? `\nDo NOT include: ${excludedMeals.join(', ')}`
     : '';
 
-  const msg = await client.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 16000,
+  const msg = await ask('fast', 'low', {
     messages: [{
       role: 'user',
       content: `You are a sports nutritionist. Create a practical ${q.mealsPerDay}-meal daily plan.
@@ -181,7 +209,7 @@ Return ONLY valid JSON, no markdown fences:
     }],
   });
 
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   const data = parse(text) as { meals: Meal[] };
   return data.meals || [];
 }
@@ -191,13 +219,7 @@ export async function runVoiceCommand(
   currentPlan: WorkoutPlan | null,
   quizData: Record<string, unknown>
 ): Promise<{ message: string; updatedPlan: WorkoutPlan | null }> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'low', {
     messages: [{
       role: 'user',
       content: `Fitness coach assistant. The user said: "${command}"
@@ -213,7 +235,7 @@ Return ONLY valid JSON, no markdown:
 If you changed the plan, include the full updated plan object in updatedPlan. Otherwise null.`,
     }],
   });
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   return parse(text) as { message: string; updatedPlan: WorkoutPlan | null };
 }
 
@@ -222,7 +244,6 @@ export async function reviewPhoto(
   previousDataUrl: string | null,
   type: 'physique' | 'skin'
 ): Promise<string> {
-  const client = makeClient();
   const toBase64 = (url: string) => url.split(',')[1];
   const toMediaType = (url: string): 'image/jpeg' | 'image/png' | 'image/webp' =>
     url.startsWith('data:image/png') ? 'image/png' : url.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
@@ -253,28 +274,17 @@ Be specific and practical, kind but honest.`;
 
   content.push({ type: 'text', text: systemPrompt });
 
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'medium', {
     messages: [{ role: 'user', content }],
   });
-  return (textOf(msg) || 'Analysis unavailable.');
+  return (msg || 'Analysis unavailable.');
 }
 
 export async function analyzeFoodLog(
   foodText: string,
   targets: Macros
 ): Promise<FoodAnalysis> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'low', {
     messages: [{
       role: 'user',
       content: `Sports nutritionist. Analyse this food intake with precision.
@@ -296,7 +306,7 @@ Return ONLY valid JSON, no markdown:
 }`,
     }],
   });
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   return parse(text) as FoodAnalysis;
 }
 
@@ -322,19 +332,13 @@ export interface LayeringOptions {
 }
 
 export async function suggestLayering(fragrances: string, opts: LayeringOptions = {}): Promise<LayeringResult> {
-  const client = makeClient();
   const constraints = [
     opts.season && opts.season !== 'any' ? `SEASON FILTER: every combo must suit ${opts.season}.` : '',
     opts.occasion && opts.occasion !== 'any' ? `OCCASION FILTER: every combo must suit ${opts.occasion} wear.` : '',
     opts.avoid?.length ? `DO NOT repeat these previous combos — give genuinely different pairings/ratios: ${opts.avoid.join('; ')}` : '',
   ].filter(Boolean).join('\n');
 
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'low', {
     messages: [{
       role: 'user',
       content: `You are a master perfumer and fragrance layering expert. The user owns these fragrances:
@@ -364,23 +368,15 @@ Return ONLY valid JSON, no markdown fences:
 
 Give one combo per fragrance minimum (more if the collection allows great extras). If a fragrance name is unrecognisable, make a sensible assumption and note it.`,
     }],
-  }, {
-    // Bounded so a slow generation fails with a message instead of spinning
-    // forever. Long collections legitimately take 30-60s, hence 90s not 30s.
-    timeout: 90_000,
-    maxRetries: 1,
   });
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   const result = parse(text);
   if (!isValidLayering(result)) throw new Error(INCOMPLETE);
   return result;
 }
 
 export async function planAdvice(tasks: string[], notes: string): Promise<string[]> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 1000,
+  const msg = await ask('fast', 'low', {
     messages: [{
       role: 'user',
       content: `A user planning tomorrow has set these tasks:
@@ -393,32 +389,10 @@ Return ONLY a JSON array of strings, one tip per task, same order, no markdown:
 ["tip for task 1", "tip for task 2", ...]`,
     }],
   });
-  const text = (textOf(msg) || '[]');
+  const text = (msg || '[]');
   const clean = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
   const match = clean.match(/\[[\s\S]*\]/);
   return JSON.parse(match ? match[0] : clean) as string[];
-}
-
-export async function askAdvisor(question: string, phaseContext: string): Promise<string> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
-    messages: [{
-      role: 'user',
-      content: `You are the personal advisor inside GymForge — a self-improvement app covering: training & nutrition, combat sports, looksmaxing (skin, hair, style, fragrance), mindset/charisma, football, money/business/investing, university study, and sleep.
-
-${phaseContext ? `The user is currently working on: ${phaseContext}` : ''}
-
-USER'S QUESTION: "${question}"
-
-Answer as a sharp, honest, motivating coach. Be specific and actionable — concrete numbers, protocols and next steps, not platitudes. If the question touches health, keep advice sensible and flag anything that needs a professional. Keep it under 250 words. Plain text with short paragraphs or dashes (no markdown headers).`,
-    }],
-  });
-  return (textOf(msg) || 'No answer available.');
 }
 
 export interface MealUpgradeAI {
@@ -431,10 +405,7 @@ export interface MealUpgradeAI {
 
 /* Diet → Meal upgrader: a fuller veg/fruit upgrade for a meal the owner typed. */
 export async function aiMealUpgrade(meal: string, goal: string): Promise<MealUpgradeAI> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 1500,
+  const msg = await ask('fast', 'low', {
     messages: [{
       role: 'user',
       content: `You are a sports nutritionist. Someone eats this meal: "${meal}". Their goal: ${goal || 'build muscle and look healthier'}.
@@ -452,7 +423,7 @@ Return ONLY valid JSON, no markdown fences:
 Give 2-4 additions with different colours.`,
     }],
   });
-  const out = parse(textOf(msg)) as Partial<MealUpgradeAI> | null;
+  const out = parse(msg) as Partial<MealUpgradeAI> | null;
   if (!out || !Array.isArray(out.additions) || !out.additions.length) throw new Error(INCOMPLETE);
   return {
     additions: out.additions.filter(a => a && typeof a.item === 'string').map(a => ({ item: a.item, amount: a.amount ?? '', how: a.how ?? '', why: a.why ?? '' })),
@@ -464,10 +435,7 @@ Give 2-4 additions with different colours.`,
 }
 
 export async function dailyCheckIn(summary: string): Promise<string> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 300,
+  const msg = await ask('fast', 'low', {
     messages: [{
       role: 'user',
       content: `You are an accountability coach inside a self-improvement app. Here's the user's recent activity:
@@ -477,7 +445,7 @@ ${summary}
 Write a short daily check-in (max 45 words) in the voice of J.A.R.V.I.S. — a dry, composed British AI butler who addresses the user as "sir" and has actually read the numbers. Call out what's slipping, credit what's working, and name the one thing to do next. Understated wit is fine; hype, flattery and generic motivation are not. Be specific using the numbers given. Plain text, no markdown.`,
     }],
   });
-  return (textOf(msg).trim() || "Show up today. That's the whole job.");
+  return (msg.trim() || "Show up today. That's the whole job.");
 }
 
 export interface StudyPack {
@@ -495,13 +463,7 @@ export async function generateStudyPack(
   examInfo: string,
   materials: string
 ): Promise<StudyPack> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'medium', {
     messages: [{
       role: 'user',
       content: `You are an elite academic coach who has taken hundreds of students to first-class degrees. Build a complete revision pack.
@@ -535,7 +497,7 @@ Return ONLY valid JSON, no markdown fences:
 Timetable: 7-14 days, realistic 2-4h/day, built on active recall + spaced repetition + past papers (never passive rereading). If no equations apply to this course, use equationSheet for key frameworks/definitions instead.`,
     }],
   });
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   const packResult = parse(text);
   if (!isValidStudyPack(packResult)) throw new Error(INCOMPLETE);
   return packResult;
@@ -555,17 +517,11 @@ export async function generateKnowledgeCards(
   categories: string[],
   avoid: string[]
 ): Promise<GeneratedKnowledgeCard[]> {
-  const client = makeClient();
   // Only the most recent titles — the full list would eat the context window
   // once the user has generated hundreds of cards.
   const recent = avoid.slice(-120);
 
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'low', {
     messages: [{
       role: 'user',
       content: `Generate 6 genuinely interesting general-knowledge cards for a curious 19-year-old.
@@ -597,7 +553,7 @@ Return ONLY valid JSON, no markdown fences:
     }],
   });
 
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   const data = parse(text) as { cards?: GeneratedKnowledgeCard[] };
   return (data.cards || []).filter(c => c.cat && c.title && c.text && c.twist);
 }
@@ -616,15 +572,9 @@ export async function generateSubjectConcepts(
   modules: string,
   avoid: string[]
 ): Promise<SubjectConcept[]> {
-  const client = makeClient();
   const recent = avoid.slice(-80);
 
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'low', {
     messages: [{
       role: 'user',
       content: `A university student is studying: ${course}
@@ -650,7 +600,7 @@ Return ONLY valid JSON, no markdown fences:
     }],
   });
 
-  const text = (textOf(msg) || '{}');
+  const text = (msg || '{}');
   const data = parse(text) as { concepts?: SubjectConcept[] };
   return (data.concepts || []).filter(c => c.concept && c.simple && c.why && c.example);
 }
@@ -684,13 +634,7 @@ export function isValidVideoNotes(v: unknown): v is VideoNotes {
 }
 
 export async function summariseVideo(transcript: string, title?: string): Promise<VideoNotes> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'low', {
     messages: [{
       role: 'user',
       content: `Turn this video transcript into notes worth keeping.
@@ -718,7 +662,7 @@ Return ONLY valid JSON, no markdown fences:
 }`,
     }],
   });
-  const text = (textOf(msg) || '');
+  const text = (msg || '');
   const out = parse(text);
   if (!isValidVideoNotes(out)) throw new Error(INCOMPLETE);
   return out;
@@ -741,6 +685,7 @@ Return ONLY valid JSON, no markdown fences:
  * person who can fix one of them.
  */
 export function explainFailure(e: unknown): string {
+  if (e instanceof AiError) return e.message;
   const raw = e instanceof Error ? e.message : String(e);
   const m = raw.toLowerCase();
   if (m.includes('no api key')) return 'No API key saved on this device. Add one in the app settings — everything AI-powered needs it.';
@@ -815,13 +760,7 @@ export function normalisePlan(v: PersonalPlan): PersonalPlan {
 }
 
 export async function generatePersonalPlan(i: PlanInputs): Promise<PersonalPlan> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 16000,
-    // Thinking off: these are structured-output calls, and thinking roughly
-    // doubled the wait for no visible gain.
-    ...NO_THINKING,
+  const msg = await ask('smart', 'medium', {
     messages: [{
       role: 'user',
       content: `Build a personal development plan from what this person actually wrote about themselves. Be a straight-talking coach, not a motivational writer.
@@ -893,7 +832,7 @@ Return ONLY valid JSON, no markdown fences:
 }`,
     }],
   });
-  const text = (textOf(msg) || '');
+  const text = (msg || '');
   let out: unknown;
   try {
     out = parse(text);
@@ -1056,7 +995,6 @@ function intakeText(i: FaceIntake): string {
 }
 
 export async function analyseFaceDossier(photos: { label: string; dataUrl: string }[], intake: FaceIntake): Promise<FaceDossier> {
-  const client = makeClient();
   const title = intake.title?.trim() || 'sir';
   const content: unknown[] = [];
   for (const ph of photos) {
@@ -1138,14 +1076,11 @@ Return ONLY valid JSON, no markdown fences:
 }`,
   });
 
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 20000,
-    ...NO_THINKING,
+  const msg = await ask('smart', 'medium', {
     messages: [{ role: 'user', content: content as never }],
   });
   let out: unknown;
-  try { out = parse(textOf(msg)); } catch { out = null; }
+  try { out = parse(msg); } catch { out = null; }
   if (!isValidFaceDossier(out)) throw new Error(INCOMPLETE);
   return { ...normaliseDossier(out), builtAt: new Date().toISOString() };
 }
@@ -1165,7 +1100,6 @@ export interface AdvisorTurn { role: 'user' | 'assistant'; text: string; photo?:
 /* Follow-up questions after a scan: "spots on my back", "fitting tret in".
  * The dossier summary rides along as context so answers fit THEIR routine. */
 export async function askLooksAdvisor(history: AdvisorTurn[], intake: FaceIntake, dossier: FaceDossier | null): Promise<string> {
-  const client = makeClient();
   const title = intake.title?.trim() || 'sir';
   const context = dossier
     ? [
@@ -1185,10 +1119,7 @@ export async function askLooksAdvisor(history: AdvisorTurn[], intake: FaceIntake
       ? [imageBlock(h.photo), { type: 'text' as const, text: h.text }]
       : h.text,
   }));
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 4000,
-    ...NO_THINKING,
+  const msg = await ask('smart', 'medium', {
     system: `You are J.A.R.V.I.S., a composed British AI with the knowledge of a celebrity dermatologist, barber, stylist and nutritionist. You address the user as "${title}". Dry, precise, warm underneath; never sycophantic.
 
 What you know about them:
@@ -1202,7 +1133,7 @@ Answer their question specifically and practically: exact product types, actives
 Format: plain text, short paragraphs, "- " for lists. No markdown headings, no bold. Keep it under 250 words unless they ask for more.`,
     messages: messages as never,
   });
-  return textOf(msg) || 'I did not catch that, sir. Ask again?';
+  return msg || 'I did not catch that, sir. Ask again?';
 }
 
 /* ================= AI CHEF ================= */
@@ -1215,11 +1146,7 @@ export function isValidRecipe(v: unknown): v is Recipe {
 }
 
 export async function generateRecipe(request: string, slot: Slot, goal: string): Promise<Recipe> {
-  const client = makeClient();
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 4000,
-    ...NO_THINKING,
+  const msg = await ask('smart', 'low', {
     messages: [{
       role: 'user',
       content: `You are a Michelin-trained chef in the style of Gordon Ramsay — exacting, practical, obsessed with seasoning and technique — writing for a 20-year-old in the UK who is learning to cook and cares about building muscle and clear, healthy skin.
@@ -1235,7 +1162,7 @@ Return ONLY valid JSON, no markdown fences:
     }],
   });
   let out: unknown;
-  try { out = parse(textOf(msg)); } catch { out = null; }
+  try { out = parse(msg); } catch { out = null; }
   if (!isValidRecipe(out)) throw new Error(INCOMPLETE);
   const o = out as unknown as Record<string, unknown>;
   const n = (x: unknown) => (typeof x === 'number' && isFinite(x) ? Math.round(x) : 0);

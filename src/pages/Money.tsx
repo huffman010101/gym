@@ -7,6 +7,14 @@ import { BRAND_GUIDE, BRAND_STEPS } from '../data/clothingBrand';
 
 type Tab = 'skills' | 'online' | 'launch' | 'brand' | 'invest' | 'trading' | 'tax' | 'econ' | 'mindset';
 
+/** The date of the figures in "Where things stand". Past two months the label says so, because rates and inflation move. */
+const SNAPSHOT = '2026-12-22';
+const SNAPSHOT_LABEL = (() => {
+  const d = new Date(`${SNAPSHOT}T12:00:00`);
+  const label = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return Date.now() - d.getTime() > 60 * 86400000 ? `${label} · out of date, check` : label;
+})();
+
 const TABS: { id: Tab; label: string }[] = [
   { id: 'mindset', label: 'Start Here' },
   { id: 'skills', label: 'Skills' },
@@ -591,8 +599,8 @@ export default function Money() {
             <Fold title="ISAs — your most important tax shelter" tag="Use this before anything clever" items={[
               ['£20,000 per tax year', 'Across ALL ISA types combined (Cash, Stocks & Shares, Lifetime, Innovative Finance). The allowance resets every 6 April and does NOT carry over — unused allowance is gone forever.'],
               ['Everything inside is tax-free, permanently', 'No income tax on interest or dividends, no capital gains tax, and nothing to declare on a tax return. This is as good as tax planning gets for a normal person.'],
-              ['Cash ISA vs Stocks & Shares ISA', 'Cash ISA for money you need within ~5 years. Stocks & Shares ISA for long-term growth. With inflation around 2-3%, cash held for decades loses real purchasing power.'],
-              ['Lifetime ISA — the 25% bonus', 'Under 40, up to £4,000/year (inside the £20k total), government adds 25% — up to £1,000 free annually. For a FIRST home under the price cap, or age 60+. Withdraw for anything else and the penalty can leave you with less than you put in.'],
+              ['Cash ISA vs Stocks & Shares ISA', 'Cash ISA for money you need within ~5 years. Stocks & Shares ISA for long-term growth. The Autumn 2026 Budget dropped the plan to cut the Cash ISA limit to £12,000, so the full £20,000 can go in either. With inflation above 3%, cash held for decades loses real purchasing power.'],
+              ['Lifetime ISA — the 25% bonus', 'Under 40, up to £4,000/year (inside the £20k total), government adds 25% — up to £1,000 free annually. For a FIRST home under the price cap, or age 60+. Withdraw for anything else and the 25% penalty leaves you with less than you put in (it drops to 20% only if your first home costs over the £450,000 cap). It is due to close to new savers around April 2029, replaced by a First Time Buyer ISA; accounts already open carry on.'],
               ['Practical order', 'Employer pension match first → then ISA → then pension beyond the match → then a general investment account once the £20k is genuinely used up.'],
             ]} />
             <Fold title="Pensions — the biggest tax break you get" tag="Boring, and mathematically enormous" items={[
@@ -603,7 +611,7 @@ export default function Money() {
             ]} />
             <Fold title="Capital Gains, Dividends & side income" tag="What you owe when money makes money" items={[
               ['Capital Gains Tax (CGT)', 'On PROFIT when you sell investments outside an ISA. Annual exempt amount is just £3,000 (2026/27), then 18% for basic-rate and 24% for higher/additional-rate taxpayers. Inside an ISA: zero, and nothing to report.'],
-              ['Dividend allowance — £500', 'Dividends above £500/year (outside an ISA) are taxed at 8.75% basic, 33.75% higher, 39.35% additional. Again, zero inside an ISA.'],
+              ['Dividend allowance — £500', 'Dividends above £500/year (outside an ISA) are taxed at 10.75% basic, 35.75% higher, 39.35% additional (the first two went up in April 2026). Again, zero inside an ISA.'],
               ['The £1,000 trading allowance', 'You can earn up to £1,000/year of self-employed or side-hustle income with no tax and no need to register. Above that, register for Self Assessment.'],
               ['Self Assessment key dates', 'Tax year runs 6 April to 5 April. Register by 5 October after the tax year. File online and pay by 31 January. Miss it and there is an automatic £100 penalty, then more.'],
               ['Set aside 25-30% of profit', 'From day one, move it to a separate account the moment you get paid. The January bill destroys freelancers who spent gross income as if it were net.'],
@@ -631,16 +639,16 @@ export default function Money() {
             <div className="bg-gradient-to-br from-yellow-500/15 to-[#111] border border-yellow-500/30 rounded-2xl p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <h3 className="font-black text-yellow-300">Where things stand</h3>
-                <span className="text-[10px] bg-black/30 text-yellow-200/80 px-2 py-1 rounded-full font-bold flex-shrink-0">30 JUL 2026</span>
+                <span className="text-[10px] bg-black/30 text-yellow-200/80 px-2 py-1 rounded-full font-bold flex-shrink-0">{SNAPSHOT_LABEL}</span>
               </div>
               <div className="space-y-2.5">
                 {[
-                  ['UK inflation (CPI)', '2.6%', 'Above the Bank of England\'s 2% target. Expected to rise again later this year as higher energy prices feed through — the Bank projects a peak around 3.2% in Q4 2026.'],
-                  ['UK interest rate (Bank Rate)', '3.75%', 'Held on 29 July 2026 by a 6-3 vote. Three members wanted a rise to 4%, so the committee is split and leaning hawkish.'],
-                  ['US interest rate (Fed funds)', '3.50-3.75%', 'Held on 29 July 2026 by 9-3, with three dissenters wanting a hike. US economy described as expanding at a solid pace with inflation still above target.'],
-                  ['UK Prime Minister', 'Andy Burnham', 'Took office in July 2026 — the UK\'s seventh PM in recent years. New leadership means policy direction is still being set.'],
-                  ['UK Chancellor', 'John Healey', 'Appointed late July 2026. The Chancellor controls tax and spending, so this is the person whose Budget decisions hit your take-home pay.'],
-                  ['The big pressure', 'Energy prices', 'Middle East conflict is pushing energy costs up, which is the main force keeping inflation above target on both sides of the Atlantic.'],
+                  ['UK inflation (CPI)', '3.6%', 'November 2026, same as October and well above the Bank of England\'s 2% target. Fuel got cheaper; food and clothing went up. Next figure: 20 January.'],
+                  ['UK interest rate (Bank Rate)', '4%', 'Held on 17 December 2026 by 5 votes to 4 — the other four wanted 4.25%. The Bank says a rise as soon as February is possible. Next decision: 4 February.'],
+                  ['US interest rate (Fed funds)', '4.00-4.25%', 'Raised by 0.25 on 9 December 2026, all 12 members in favour — the second rise of the year, with more expected in 2027.'],
+                  ['UK Prime Minister', 'Andy Burnham', 'In office since July 2026.'],
+                  ['UK Chancellor', 'John Healey', 'In office since July 2026; gave his first Budget in autumn 2026. The Chancellor controls tax and spending, so this is the person whose Budget decisions hit your take-home pay.'],
+                  ['The big pressure', 'Rates going up', 'Inflation is above target in the UK and US, so both central banks are leaning towards rises, not cuts. Good for savers, bad for anyone borrowing.'],
                 ].map(([label, val, note]) => (
                   <div key={label} className="bg-black/25 rounded-xl px-3.5 py-2.5">
                     <div className="flex items-baseline justify-between gap-2">
@@ -661,20 +669,20 @@ export default function Money() {
             </div>
             <Fold title="Actually do this — turning economic news into decisions" tag="The 'so what do I do' layer" items={[
               ['Once a month, check three numbers', 'CPI inflation (ons.gov.uk), Bank Rate (bankofengland.co.uk), and your own savings account rate. Two minutes. If your easy-access account pays less than inflation, your cash is shrinking in real terms and you should move it — that is the single most common, most fixable money mistake.'],
-              ['When rates are HIGH (like now, 3.75%)', 'Savings pay well: move emergency cash into the best easy-access or a Cash ISA rather than a current account paying 0.1%. Do NOT lock into a long fixed-rate savings bond if rates are still being voted up. Avoid taking on new variable-rate debt. Keep investing monthly anyway — high rates depress share prices, which means you are buying cheaper.'],
+              ['When rates are HIGH (like now, 4%)', 'Savings pay well: move emergency cash into the best easy-access or a Cash ISA rather than a current account paying 0.1%. Do NOT lock into a long fixed-rate savings bond if rates are still being voted up. Avoid taking on new variable-rate debt. Keep investing monthly anyway — high rates depress share prices, which means you are buying cheaper.'],
               ['When rates start FALLING', 'Savings rates drop fast, usually before the cut is even announced. That is the moment to fix a savings rate if you have cash you will not touch for a year. Mortgage deals improve — if your fix ends within six months, start getting quotes, because most lenders let you lock a rate up to six months ahead and switch down for free if rates fall further.'],
               ['Diarise your mortgage/fix end date', 'The rate you are on today is irrelevant; the rate on the day your fix ends is what matters. Put the date in your calendar with a six-month-before reminder. Rolling onto a lender\'s standard variable rate by accident is the most expensive passive mistake in UK personal finance.'],
-              ['Use inflation in every pay conversation', 'A 3% rise with 2.6% inflation is a 0.4% real rise. Going into a review knowing the current CPI figure — and saying it out loud — reframes the conversation from "more please" to "keeping pace". Ask for above inflation and justify it with what you delivered.'],
+              ['Use inflation in every pay conversation', 'A 3% rise with 3.6% inflation is a 0.6% real pay CUT. Going into a review knowing the current CPI figure — and saying it out loud — reframes the conversation from "more please" to "keeping pace". Ask for above inflation and justify it with what you delivered.'],
               ['Watch Budget day, ignore the rest of politics', 'The one date that actually changes your finances is the Chancellor\'s Budget: ISA allowance, income tax thresholds, CGT and dividend allowances, pension rules. Read a summary the next morning and check only whether anything you use has changed. Everything else in the political cycle is noise for your money.'],
               ['What NOT to do with any of this', 'Do not sell, pause your monthly investing, or move to cash because of an inflation print, a rate decision, or a scary headline. Macro forecasting is where amateurs and professionals both lose. This information exists so you understand what you are seeing and price your savings and debt correctly — not so you can time markets.'],
               ['The 15-minute version', 'Emergency fund in the best-paying easy-access account. Everything long-term in a monthly direct debit into a global index fund inside an ISA. Mortgage end date in the calendar. Check CPI and Bank Rate monthly. That is the entire practical output of this whole section.'],
             ]} />
             <Block title="Inflation — what it actually is" items={[
-              ['The definition', 'How fast prices rise. 2.6% inflation means what cost £100 a year ago costs £102.60 now. CPI is the headline measure; CPIH also includes housing costs.'],
+              ['The definition', 'How fast prices rise. 3.6% inflation means what cost £100 a year ago costs £103.60 now. CPI is the headline measure; CPIH also includes housing costs.'],
               ['Why 2% is the target', 'Mild inflation encourages spending and investing rather than hoarding cash. Zero risks deflation (people delay purchases, the economy stalls); high inflation destroys savings and planning.'],
-              ['What it does to you', 'Cash loses purchasing power every year it sits still. At 2.6%, money in a 1% savings account is LOSING about 1.6% a year in real terms. This is the entire argument for investing rather than saving long-term.'],
+              ['What it does to you', 'Cash loses purchasing power every year it sits still. At 3.6%, money in a 1% savings account is LOSING about 2.6% a year in real terms. This is the entire argument for investing rather than saving long-term.'],
               ['What it does to markets', 'High inflation usually means higher interest rates to fight it — and higher rates push share prices and bond prices down. Persistent inflation is generally bad for stocks in the short run.'],
-              ['Real vs nominal', 'Always subtract inflation. A 5% pay rise with 2.6% inflation is a 2.4% real rise. A 7% investment return with 2.6% inflation is 4.4% of genuine gain. Nominal numbers flatter everything.'],
+              ['Real vs nominal', 'Always subtract inflation. A 5% pay rise with 3.6% inflation is a 1.4% real rise. A 7% investment return with 3.6% inflation is 3.4% of genuine gain. Nominal numbers flatter everything.'],
             ]} />
             <Block title="Interest rates — the most powerful lever there is" items={[
               ['Who sets them', 'In the UK, the Bank of England\'s Monetary Policy Committee — nine members, voting roughly eight times a year. Deliberately independent of government, so politicians cannot cut rates to win elections. The Fed\'s FOMC does the same job in the US.'],
