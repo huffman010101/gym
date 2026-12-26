@@ -355,6 +355,24 @@ power lives in Combat → Strength & Power (`/combat?tab=gym`).
 - Checked with 33 rule cases and a 50-week simulation: a heavy test set every 4th week, sets in range 12% → 77%; starting 35% too heavy,
   first 8 weeks at or above the range bottom 37% → 80%; normal training unchanged.
 
+### Videos on every move (v117, 2026-12-26)
+
+Owner: "with this home thing it wasn't easy to know how to do some of the things you were saying… a video on how to do this". `src/data/videos.ts` holds a
+`VidSet` (picked videos + a search phrase) per strike (`STRIKE_VIDEOS`, keys = `STRIKE_TECH`), per Every strike group (`MANUAL_VIDEOS`, keys = the group
+title, so renaming a group drops its video), per exercise id (`EX_VIDEOS`; a new exercise needs an entry), shins, power and ski. `components/Video.tsx`
+plays them in place on a tap (youtube-nocookie iframe; nothing loads before the tap; "needs signal" offline; Open in YouTube / Find another). They are real
+coaches, not generated video, because a generated clip can show wrong form. **Every id must come from a search result with that title; never invent one.**
+YouTube is blocked from cloud sessions, so none has been watched here: if he reports a dead or poor one, swap it. Shown in: the class card ("Learn the moves
+first" + "Watch how" per round), the ▶ How button on each workout exercise, Plan rows, Combat → Every strike folds.
+`src/data/hitHarder.ts`: `HIT_COURSE` (eight lessons in order, top of Every strike) and `SHIN_WEEKS`/`SHIN_RULES` (12-week shin plan, Combat → Toughness).
+The shin plan is gradual bag kicks only; no rolling, sticks or hard objects (the old "mild rolling" item was removed). `STRIKE_PLAN` lost its week blocks to the course.
+
+### Skiing — TEMPORARY (v117)
+
+`/ski` (Plan · Skills · Fix it · Prep): `pages/Ski.tsx`, `data/ski.ts`, `lib/ski.ts`, `SKI_VIDEOS`. The button at the bottom takes the tile off Home (`gymforge_ski` =
+'off'; search still finds it). To remove it for good: delete those three files and `SKI_VIDEOS`, the `Ski` import and route in App.tsx, the tile in Home.tsx, the two
+SearchBar entries and the `ski` goal in FocusMap. Online tests / HireVue / assessment-centre practice was built for his Base44 app, NOT here (his words); Uni keeps its short notes.
+
 ### Look, measures and the meal plan
 
 - **Look — v116 (2026-12-22, "make the whole interface very good and as if it's from strong"):** the default is now **`clean`**: black page, flat
@@ -476,7 +494,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v116`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v117`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

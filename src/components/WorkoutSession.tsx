@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Info, Plus, Minus, X, Timer, Trophy, ChevronDown, Play } from 'lucide-react';
+import { Check, Plus, Minus, X, Timer, Trophy, ChevronDown, Play } from 'lucide-react';
 import { sessionById, plannedReps, focusOf, warmupSets, feederSet, supersetOf, isExtra, stepOf, setStep, type Ex } from '../data/gymPlan';
 import { roundScript, roundLabel, currentClass, strikesIn, STRIKE_TECH, type ClassRound } from '../data/homeClass';
 import HomeClassCard, { RoundScript } from './HomeClassCard';
+import Videos from './Video';
+import { EX_VIDEOS } from '../data/videos';
 import { sessName } from '../lib/cycle';
 import { latestBodyweight } from './LiftTracker';
 import { previousSets, guide, mmss, priorBest, epley, nextSet, looksWrong, num, setsText, targetText, weightChange, type ActiveWorkout, type DoneSet, type Guide } from '../lib/workouts';
@@ -300,7 +302,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
                   {ss && <span className="mr-1.5 text-[10px] font-black text-black bg-orange-400 rounded px-1 py-0.5 align-middle" data-testid="ss-tag">{ss.tag}</span>}
                   {e.name}
                 </p>
-                <button onClick={() => setHowOpen(howOpen === e.id ? null : e.id)} aria-label="How" aria-expanded={howOpen === e.id} className="text-gray-500 w-9 h-9 -mr-2 -mt-1.5 flex items-center justify-center"><Info size={18} /></button>
+                <button onClick={() => setHowOpen(howOpen === e.id ? null : e.id)} aria-label="How" aria-expanded={howOpen === e.id} className="text-gray-300 bg-white/[0.07] rounded-lg h-8 px-2.5 -mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold flex-shrink-0"><Play size={11} fill="currentColor" /> How</button>
               </div>
               <p className="text-[11px] text-gray-500 mt-0.5">
                 {e.sets}{ss && !e.rest ? ` · then straight to ${ss.partner.name}` : e.rest ? ` · rest ${mmss(e.rest)}${ss ? `, then ${ss.partner.name}` : ''}` : ''}
@@ -360,6 +362,7 @@ export default function WorkoutSession({ w, update, onFinish, onDiscard, onMinim
               })()}
               {howOpen === e.id && (
                 <div className="mt-1.5 bg-white/[0.03] rounded-lg px-2.5 py-2">
+                  <div className="mb-2"><Videos set={EX_VIDEOS[e.id]} /></div>
                   <p className="text-xs text-gray-400 leading-relaxed">{e.how}</p>
                   {(() => { const f = focusOf(e); return f?.cue && f.text ? <p className="text-xs text-gray-400 leading-relaxed mt-1.5">{f.label && <span className="font-semibold text-gray-200">{f.label}: </span>}{f.text}</p> : null; })()}
                   {e.log === 'kg' && e.progression === 'double' && (

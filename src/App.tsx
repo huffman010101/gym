@@ -29,6 +29,7 @@ const Combat = page(() => import('./pages/Combat'));
 const Mind = page(() => import('./pages/Mind'));
 const Football = page(() => import('./pages/Football'));
 const Padel = page(() => import('./pages/Padel'));
+const Ski = page(() => import('./pages/Ski')); // temporary
 const Money = page(() => import('./pages/Money'));
 const Uni = page(() => import('./pages/Uni'));
 const Knowledge = page(() => import('./pages/Knowledge'));
@@ -120,6 +121,7 @@ export default function App() {
         <Route path="/mind" element={<Mind />} />
         <Route path="/football" element={<Football />} />
         <Route path="/padel" element={<Padel />} />
+        <Route path="/ski" element={<Ski />} />
         <Route path="/money" element={<Money />} />
         <Route path="/uni" element={<Uni />} />
         <Route path="/feed" element={<Navigate to="/" replace />} />

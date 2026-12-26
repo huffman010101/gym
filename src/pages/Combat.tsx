@@ -7,6 +7,9 @@ import { STRIKING, COMBAT_POWER, STREET_ESCAPES } from '../data/docNotes';
 import { STRIKE_FIX, STRIKE_POWER_LEAKS, STRIKE_GUARD, PUNCHES, KICKS, KNEE_QUESTION, HOOK_WRIST, SPEED, RESEARCH, STRIKE_PLAN, HIP_ROTATION, HIP_DRILLS, MOVEMENT, POWER_SPEED_DRILLS, TWO_SESSIONS, FROM_THE_GREATS, ELBOWS, DEFENCE, REACH, HIP_FLEX, STRIKER_TAKEDOWNS } from '../data/strikeManual';
 import KickboxingDays from '../components/KickboxingDays';
 import FightFocus from '../components/FightFocus';
+import Videos from '../components/Video';
+import { MANUAL_VIDEOS, SHIN_VIDEOS, type VidSet } from '../data/videos';
+import { HIT_COURSE, SHIN_WEEKS, SHIN_RULES } from '../data/hitHarder';
 
 type Tab = 'focus' | 'manual' | 'fundamentals' | 'striking' | 'hips' | 'takedowns' | 'ground' | 'chokes' | 'drills' | 'strategy' | 'gym' | 'tough';
 
@@ -88,7 +91,7 @@ function Block({ title, items }: { title: string; items: [string, string][] }) {
   );
 }
 
-function Fold({ title, tag, items }: { title: string; tag: string; items: [string, string][] }) {
+function Fold({ title, tag, items, vids }: { title: string; tag: string; items: [string, string][]; vids?: VidSet }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden">
@@ -102,6 +105,7 @@ function Fold({ title, tag, items }: { title: string; tag: string; items: [strin
       <div className={`collapse-wrap ${open ? 'open' : ''}`}>
         <div className="collapse-inner">
           <div className="collapse-content px-5 pb-5 space-y-3">
+            {open && <Videos set={vids} mirror />}
             {items.map(([t, d]) => (
               <div key={t}>
                 <p className="font-semibold text-sm text-gray-200">{t}</p>
@@ -110,6 +114,61 @@ function Fold({ title, tag, items }: { title: string; tag: string; items: [strin
             ))}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** The order to learn hard strikes in: one lesson at a time, a coach first, then the reps. */
+function HitHarder() {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="bg-[#111] border border-red-500/30 rounded-2xl p-4" data-testid="hit-harder">
+      <h3 className="font-black text-white text-lg">Hit harder: learn it in this order</h3>
+      <p className="text-[13px] text-gray-400 leading-snug mt-1 mb-3">One lesson a week. Watch it, do the reps, move on when you pass the test.</p>
+      <div className="space-y-1.5">
+        {HIT_COURSE.map((l, i) => (
+          <div key={l.title} className="rounded-xl bg-white/[0.04]">
+            <button onClick={() => setOpen(o => (o === i ? -1 : i))} aria-expanded={open === i} className="w-full flex items-center gap-3 px-3 py-3 text-left">
+              <span className="w-7 h-7 rounded-full bg-red-500/20 text-red-200 flex items-center justify-center text-[13px] font-black flex-shrink-0">{i + 1}</span>
+              <span className="flex-1 min-w-0 text-[14px] font-bold text-gray-100 leading-snug">{l.title}</span>
+              <ChevronDown size={16} className={`text-gray-500 flex-shrink-0 transition-transform ${open === i ? 'rotate-180' : ''}`} />
+            </button>
+            {open === i && (
+              <div className="px-3 pb-3 space-y-2">
+                <Videos set={l.vids} mirror={i > 0} />
+                {([['Feel', l.feel], ['Reps', l.reps], ['Pass', l.pass]] as const).map(([k, v]) => (
+                  <p key={k} className="text-[13px] text-gray-300 leading-relaxed"><span className="font-bold text-white">{k}: </span>{v}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The week-by-week shin build on his freestanding bag. */
+function ShinPlan() {
+  return (
+    <div className="bg-[#111] border border-red-500/30 rounded-2xl p-4" data-testid="shin-plan">
+      <h3 className="font-black text-white text-lg">Your 12-week shin plan</h3>
+      <p className="text-[13px] text-gray-400 leading-snug mt-1 mb-3">Two sessions a week on your bag, at least 48 hours apart. Kicks in the home class or at kickboxing count towards the number.</p>
+      <Videos set={SHIN_VIDEOS} />
+      <div className="mt-3 divide-y divide-white/[0.07]">
+        {SHIN_WEEKS.map(([w, n, how]) => (
+          <div key={w} className="py-2.5 flex gap-3">
+            <span className="w-[88px] flex-shrink-0 text-[13px] font-bold text-white">{w}</span>
+            <span className="min-w-0">
+              <span className="block text-[13px] font-semibold text-red-200">{n}</span>
+              <span className="block text-[13px] text-gray-400 leading-snug">{how}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 space-y-1.5">
+        {SHIN_RULES.map(([t, d]) => <p key={t} className="text-[13px] text-gray-400 leading-relaxed"><span className="font-semibold text-gray-100">{t}: </span>{d}</p>)}
       </div>
     </div>
   );
@@ -374,27 +433,28 @@ export default function Combat() {
               <KickboxingDays />
             </div>
             <Fold title="1-to-1 + group each week — how to grow fastest" tag="Learn in the 1-to-1, rep it in group, 15 minutes at home between" items={TWO_SESSIONS} />
+            <HitHarder />
             <Block title="Why the power is not there — most likely first" items={STRIKE_POWER_LEAKS} />
-            <Fold title="How to actually rotate your hips" tag="The engine behind every punch and kick — step by step" items={HIP_ROTATION} />
+            <Fold title="How to actually rotate your hips" tag="The engine behind every punch and kick — step by step" items={HIP_ROTATION} vids={MANUAL_VIDEOS['Hip rotation']} />
             <Fold title="Hip rotation drills — 5 minutes" tag="Do them before every session and at home" items={HIP_DRILLS} />
             <Fold title="The guard — hands high and why they drop" tag="Rear hand on the cheek, elbows on the ribs, chin down" items={STRIKE_GUARD} />
-            <Fold title="Movement — footwork that puts you in range" tag="Step-drag, in and out, angles, kicking range" items={MOVEMENT} />
+            <Fold title="Movement — footwork that puts you in range" tag="Step-drag, in and out, angles, kicking range" items={MOVEMENT} vids={MANUAL_VIDEOS.Movement} />
             <Fold title="Use your reach — the how (195cm)" tag="Your range, punching long, the long guard, the pull counter" items={REACH} />
             <SectionTitle icon={Hand} title="Punches" sub="Orthodox stance (left foot forward). Southpaw: mirror everything." />
-            {PUNCHES.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
-            <Fold title="Hook hurting your wrist? The fix" tag="It is the wrist bending at impact — eight things that stop it" items={HOOK_WRIST} />
+            {PUNCHES.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} vids={MANUAL_VIDEOS[g.title]} />)}
+            <Fold title="Hook hurting your wrist? The fix" tag="It is the wrist bending at impact — eight things that stop it" items={HOOK_WRIST} vids={MANUAL_VIDEOS.Wraps} />
             <SectionTitle icon={Zap} title="Kicks, knees and elbows" sub="The hip turns over; the leg just follows it." />
             <Fold title="Lift the knee first? The answer, kick by kick" tag="No on the roundhouse; yes on the teep, knees and head kick" items={KNEE_QUESTION} />
-            {KICKS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
-            {ELBOWS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
+            {KICKS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} vids={MANUAL_VIDEOS[g.title]} />)}
+            {ELBOWS.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} vids={MANUAL_VIDEOS[g.title]} />)}
             <SectionTitle icon={Shield} title="Defence" sub="Every attack and its answer — then how to drill it." />
-            {DEFENCE.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
+            {DEFENCE.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} vids={MANUAL_VIDEOS[g.title]} />)}
             <Fold title="Tips from the greats — Bas Rutten and co." tag="Liver shot, breathing, call-outs, Dutch combos, angles — written for a southpaw" items={FROM_THE_GREATS} />
             <SectionTitle icon={Target} title="Speed, the research, and putting it into class" />
             <Fold title="Power and speed drills" tag="Singles, speed bursts, snap rounds, kick drills" items={POWER_SPEED_DRILLS} />
             <Fold title="How to get faster" tag="Relaxed, no telegraph, snap back, read the chest" items={SPEED} />
             <Fold title="What the research says" tag="Power comes from the ground up — and relaxing makes you faster" items={RESEARCH} />
-            <Block title="Your 6-week plan to put it in" items={STRIKE_PLAN} />
+            <Block title="Putting it into class" items={STRIKE_PLAN} />
             <p className="text-[11px] text-gray-500 px-1">The gym side — throws, jumps and the heavy lifts that raise your power ceiling — is in Body → Strength &amp; Power and your Gym plan.</p>
           </div>
         )}
@@ -873,12 +933,12 @@ export default function Combat() {
             </div>
 
             <SectionTitle icon={Zap} title="Shin conditioning" />
+            <ShinPlan />
 
             <Block title="How it is actually done" items={[
               ['Kick things, progressively — that is the whole method', 'Heavy bag and Thai pads, with volume and force built up over months. This is how every legitimate Muay Thai camp does it. There is no shortcut and no secret drill; the stimulus is simply repeated moderate impact with enough recovery between sessions for the bone to remodel.'],
-              ['Start on soft, move to hard', 'Thai pads and a soft bag first. Only progress to a heavy, firm bag once light work stops being uncomfortable. Weeks 1-4: light-to-moderate kicks, maybe 50-100 per session, 2-3×/week. Then build force and volume gradually across months.'],
+              ['Start on soft, move to hard', 'Thai pads and a soft bag first. Only progress to a heavy, firm bag once light work stops being uncomfortable. The 12-week plan above has the numbers.'],
               ['Technique protects the shin more than toughness does', 'Kick with the middle-to-lower shin at an angle, turning the standing foot fully so the hip clears and the shin lands with the whole leg behind it. Kicking with the ankle, the foot, or a square hip is how shins get hurt regardless of conditioning.'],
-              ['Rolling — the mild, useful version', 'Rolling a bottle, rolling pin or hard foam along the shin for a few minutes desensitises nerve endings and helps with soreness. Moderate pressure. This is a supplement to kicking, not a replacement for it, and rolling hard enough to bruise achieves nothing except bruising.'],
               ['Rest is where the adaptation happens', 'Bone remodels during recovery, not during impact. Hard shin work needs 48+ hours between sessions. Daily hammering produces microdamage faster than it can be repaired, which is the direct route to a stress fracture.'],
               ['The timeline, honestly', 'Noticeable desensitisation in 2-3 months of consistent work. Meaningful bone adaptation over 1-2 years. Anyone promising conditioned shins in six weeks is describing bruises, not adaptation.'],
             ]} />

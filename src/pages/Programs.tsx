@@ -20,6 +20,8 @@ import { nextSession, upcoming, onKbBreak, SESSION_NAME, sessName, localDay, kic
 import KickboxingDays from '../components/KickboxingDays';
 import WeekPlan from '../components/WeekPlan';
 import HomeClassCard from '../components/HomeClassCard';
+import Videos from '../components/Video';
+import { EX_VIDEOS } from '../data/videos';
 import { currentClass, setClass, rateClass, HOME_CLASSES, type ClassRate } from '../data/homeClass';
 import StrengthTargets from '../components/StrengthTargets';
 import BodyScan from '../components/BodyScan';
@@ -65,8 +67,8 @@ function ExRow({ e, num, ss, bw }: { e: Ex; num: number; ss?: string; bw: number
   const a = suggest(e, bw);
   const chip = e.mode ? MODE_CHIP[e.mode] : null;
   return (
-    <button onClick={() => setOpen(o => !o)} className={`w-full text-left px-3.5 py-3 block transition-colors hover:bg-white/[0.02] ${e.heavy ? 'bg-red-500/[0.04]' : ''}`}>
-      <div className="flex items-center gap-3">
+    <div className={`px-3.5 py-3 ${e.heavy ? 'bg-red-500/[0.04]' : ''}`}>
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="w-full text-left flex items-center gap-3">
         <span className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-[11px] font-black tabular-nums ${ss ? 'bg-orange-500/20 text-orange-200' : e.heavy ? 'bg-red-500/20 text-red-200' : 'bg-white/[0.06] text-gray-400'}`} data-testid={ss ? 'ss-label' : undefined}>{ss ?? num}</span>
         <span className="flex-1 min-w-0">
           <span className="block text-[14px] font-semibold text-gray-100 leading-snug">{e.name}</span>
@@ -83,16 +85,17 @@ function ExRow({ e, num, ss, bw }: { e: Ex; num: number; ss?: string; bw: number
             </span>
           )}
         </span>
-      </div>
+      </button>
       {open && (
-        <div className="ml-10 mt-2.5 space-y-1.5 rounded-xl bg-black/25 px-3 py-2.5">
+        <div className="mt-2.5 space-y-1.5 rounded-xl bg-black/25 px-3 py-2.5">
+          <Videos set={EX_VIDEOS[e.id]} />
           <p className="text-xs text-gray-400 leading-relaxed"><span className="text-emerald-300/80 font-semibold">How: </span>{e.how}</p>
           {a && <p className="text-xs text-gray-400 leading-relaxed"><span className="text-orange-300/80 font-semibold">Next time: </span>{a.msg}</p>}
           {(() => { const f = focusOf(e); return f ? <p className="text-xs text-gray-400 leading-relaxed">{f.label && <span className="text-orange-300/80 font-semibold">{f.label}: </span>}{f.text}{f.cue ? `${f.text ? ' ' : ''}Form: ${f.cue}` : ''}</p> : null; })()}
           <p className="text-xs text-gray-500 leading-relaxed"><span className="text-orange-300/80 font-semibold">Why: </span>{e.why}</p>
         </div>
       )}
-    </button>
+    </div>
   );
 }
 
