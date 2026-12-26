@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState, type ReactNode } from 'react';
 import {
-  Dumbbell, Target, ChevronRight, ChevronDown, Trophy, Swords, Sparkles, Brain, GraduationCap, Flame, CircleDot, Youtube, Crosshair, Settings,
+  Dumbbell, Target, ChevronRight, ChevronDown, Trophy, Swords, Sparkles, Brain, GraduationCap, Flame, CircleDot, Youtube, Crosshair, Settings, Snowflake,
 } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import AccountabilityBot from '../components/AccountabilityBot';
@@ -14,6 +14,7 @@ import MindFocus from '../components/MindFocus';
 import DailyAffirmation from '../components/DailyAffirmation';
 import SyncPanel from '../components/SyncPanel';
 import ThemePicker from '../components/ThemePicker';
+import { skiHidden } from '../lib/ski';
 
 /*
  * Home is J.A.R.V.I.S., the Mind protocol, your daily plan, and the way into every section.
@@ -89,6 +90,17 @@ export default function Home() {
             </Link>
           ))}
         </div>
+
+        {!skiHidden() && (
+          <Link to="/ski" className="home-more hud-panel flex items-center gap-3 px-4 py-3.5 mt-3 press" data-testid="ski-tile">
+            <Snowflake size={18} className="text-sky-300 flex-shrink-0" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-[14px] font-bold text-gray-100">Skiing</span>
+              <span className="block text-[12px] text-gray-400">Technique with videos · temporary</span>
+            </span>
+            <ChevronRight size={15} className="text-gray-600" />
+          </Link>
+        )}
 
         <div className="grid grid-cols-3 gap-2 mt-3">
           {MORE.map(({ to, icon: Icon, label, color }) => (

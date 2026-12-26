@@ -558,17 +558,17 @@ export default function Uni() {
               ['Cover letters: company-specific paragraph first', 'Why THIS firm (name a deal, product, value — something real), why you, evidence. 250 words max.'],
             ]} />
             <Fold title="Online Tests & Aptitude Quizzes" tag="The filter that kills most applicants" items={[
-              ['They\'re learnable — that\'s the secret', 'Numerical, verbal, logical reasoning tests repeat formats. 10 hours of practice moves you from 50th to 90th percentile. Free practice: AssessmentDay, Practice Aptitude Tests, JobTestPrep samples.'],
+              ['They\'re learnable — that\'s the secret', 'Numerical, verbal, logical reasoning tests repeat formats. A few hours of timed practice makes a big difference, because most of the difficulty is the clock and the format. Free practice: AssessmentDay, Practice Aptitude Tests, JobTestPrep samples.'],
               ['Numerical: it\'s GCSE maths at speed', 'Percentages, ratios, graph reading. The skill is SPEED — drill until 60 seconds per question feels roomy. Keep a calculator and rough paper ready.'],
               ['Verbal: answer ONLY from the passage', 'The trap is using outside knowledge. True/False/Cannot Say — "Cannot Say" is correct more often than instinct suggests.'],
               ['Situational judgement (SJT)', 'They\'re testing values: team-first, escalate-appropriately, customer-focus, integrity ALWAYS wins. Read the company\'s values page first — the "right" answers are literally published there.'],
               ['Game-based assessments', '(Pymetrics etc.) Don\'t overthink — play honestly but alert, full attention, no distractions. They measure consistency as much as performance.'],
             ]} />
             <Fold title="HireVue & Video Interviews" tag="Talking to a camera without dying inside" items={[
-              ['The format', 'Pre-recorded questions, 30s prep, 1-3 min answers, sometimes AI-scored on content and delivery. Practise with your actual phone camera — the awkwardness fades by attempt five.'],
+              ['The format', 'Pre-recorded questions, 30s prep, 1-3 min answers, often AI-scored. HireVue says its AI reads only the transcript of what you say, not your face or tone, but a recruiter may watch it too. Practise with your actual phone camera — the awkwardness fades by attempt five.'],
               ['STAR everything', 'Situation (1 line), Task (1 line), Action (the meat — what YOU did), Result (number or outcome). 90 seconds. Prepare 6 stories that flex to any question: leadership, conflict, failure, pressure, teamwork, initiative.'],
               ['Camera = eye contact', 'Look at the LENS not the screen. Laptop at eye height, window light in front of you, plain background, dressed sharp (full effect on your own psychology too).'],
-              ['Energy 20% above natural', 'Cameras eat energy. Smile at the start and end, gesture normally, vary your tone — flat delivery scores badly with humans and algorithms alike.'],
+              ['Energy 20% above natural', 'Cameras eat energy. Smile at the start and end, gesture normally, vary your tone — flat delivery loses the human who watches it.'],
               ['Use the prep time', '30 seconds = pick your story + first sentence. A strong first sentence ("The toughest deadline I\'ve handled was…") buys composure for the rest.'],
             ]} />
             <Fold title="Live Interviews" tag="Where offers actually happen" items={[
