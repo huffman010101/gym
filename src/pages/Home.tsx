@@ -96,7 +96,7 @@ export default function Home() {
             <Snowflake size={18} className="text-sky-300 flex-shrink-0" />
             <span className="flex-1 min-w-0">
               <span className="block text-[14px] font-bold text-gray-100">Skiing</span>
-              <span className="block text-[12px] text-gray-400">Technique with videos · temporary</span>
+              <span className="block text-[12px] text-gray-400">Parallel, shins and drills · temporary</span>
             </span>
             <ChevronRight size={15} className="text-gray-600" />
           </Link>

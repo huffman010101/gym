@@ -369,7 +369,9 @@ The shin plan is gradual bag kicks only; no rolling, sticks or hard objects (the
 
 ### Skiing — TEMPORARY (v117)
 
-`/ski` (Plan · Skills · Fix it · Prep): `pages/Ski.tsx`, `data/ski.ts`, `lib/ski.ts`, `SKI_VIDEOS`. The button at the bottom takes the tile off Home (`gymforge_ski` =
+v118 (same day): he is an INTERMEDIATE: "more parallel skiing… harder to lean shins in boots… don't need a plan… general tips… suggested exercises which are
+optional". So no day plan, no first-day basics, no kit list; drills are optional. Do not add those back.
+`/ski` (Form · Shins & boots · Drills · Fix it; v117's tab ids alias in `OLD`): `pages/Ski.tsx`, `data/ski.ts`, `lib/ski.ts`, `SKI_VIDEOS`. The button at the bottom takes the tile off Home (`gymforge_ski` =
 'off'; search still finds it). To remove it for good: delete those three files and `SKI_VIDEOS`, the `Ski` import and route in App.tsx, the tile in Home.tsx, the two
 SearchBar entries and the `ski` goal in FocusMap. Online tests / HireVue / assessment-centre practice was built for his Base44 app, NOT here (his words); Uni keeps its short notes.
 
@@ -494,7 +496,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v117`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v118`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 
