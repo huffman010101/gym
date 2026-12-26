@@ -86,10 +86,10 @@ const GOALS: Goal[] = [
     { to: '/football?tab=position', label: 'Football → By Position', why: 'Your role, done properly' },
   ] },
   { id: 'ski', label: 'Skiing (temporary)', dests: [
-    { to: '/ski?tab=plan', label: 'Skiing → Plan', why: 'The four rules and a six-day week' },
-    { to: '/ski?tab=skills', label: 'Skiing → Skills', why: 'Every skill in order, each with a video' },
-    { to: '/ski?tab=fix', label: 'Skiing → Fix it', why: 'What is going wrong and what to do' },
-    { to: '/ski?tab=prep', label: 'Skiing → Prep', why: 'Kit, fitness, slope rules, insurance' },
+    { to: '/ski?tab=form', label: 'Skiing → Form', why: 'Clean parallel, carving, harder snow' },
+    { to: '/ski?tab=shins', label: 'Skiing → Shins & boots', why: 'Why you cannot flex the boots, and the fix' },
+    { to: '/ski?tab=drills', label: 'Skiing → Drills', why: 'Optional exercises, on snow and at home' },
+    { to: '/ski?tab=fix', label: 'Skiing → Fix it', why: 'What is going wrong and what to try' },
   ] },
   { id: 'padel', label: 'Padel', dests: [
     { to: '/padel?tab=plan', label: 'Padel → The Plan', why: 'Your padel week' },
