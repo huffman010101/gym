@@ -25,7 +25,7 @@ export function currentTheme(): string {
     const t = localStorage.getItem(KEY);
     if (t && THEMES.some(x => x.id === t)) return t;
   } catch { /* ignore */ }
-  return currentLook() === 'clean' ? 'cobalt' : 'arc';
+  return plain() ? 'cobalt' : 'arc';
 }
 
 export function applyTheme(id: string) {
@@ -43,8 +43,8 @@ export function setTheme(id: string) {
  */
 const SKINS_KEY = 'gymforge_skins';
 export function skinsOn(): boolean {
-  // The clean look is plain everywhere: no section art.
-  if (currentLook() === 'clean') return false;
+  // Summit and Clean have no Bat, Cave or Aura.
+  if (plain()) return false;
   try { return localStorage.getItem(SKINS_KEY) !== 'off'; } catch { return true; }
 }
 export function setSkins(on: boolean) {
@@ -56,26 +56,36 @@ export function skin(id: 'bat' | 'cave' | 'aura'): string | undefined {
 }
 
 /*
- * Look: 'clean' (the default since v116 — flat black and grey, one accent,
- * the phone's own font, no section art), 'modern' (glass cards, the Bat, Cave
+ * Look: 'summit' (the default since v119 — the mountain on Home, extra-wide
+ * titles, charcoal cards, muscle figures, a tinted picture per section),
+ * 'clean' (flat black and grey, no art), 'modern' (glass cards, the Bat, Cave
  * and Aura skins, a floating dock) or 'hud' (the original J.A.R.V.I.S. grid).
- * Set as html[data-look]; the styling lives in index.css. The key is new on
- * purpose, so a choice made before 'clean' existed does not hide it.
+ * Summit is built on Clean: it sets html[data-look="clean"] plus
+ * html[data-summit], so it inherits every clean rule and index.css only adds
+ * what differs. The key is new on purpose, so an older choice does not hide it.
  */
-const LOOK_KEY = 'gymforge_look2';
-export type Look = 'clean' | 'modern' | 'hud';
+const LOOK_KEY = 'gymforge_look3';
+export type Look = 'summit' | 'clean' | 'modern' | 'hud';
 export function currentLook(): Look {
-  try { const l = localStorage.getItem(LOOK_KEY); return l === 'hud' || l === 'modern' ? l : 'clean'; } catch { return 'clean'; }
+  try { const l = localStorage.getItem(LOOK_KEY); return l === 'hud' || l === 'modern' || l === 'clean' ? l : 'summit'; } catch { return 'summit'; }
+}
+/** Summit or Clean: the two that share one simple layout (sentence case, full-width tab bar, no skins, no boot screen). */
+export const plain = () => { const l = currentLook(); return l === 'summit' || l === 'clean'; };
+export const summit = () => currentLook() === 'summit';
+function applyLook(l: Look) {
+  const d = document.documentElement.dataset;
+  d.look = l === 'summit' ? 'clean' : l;
+  if (l === 'summit') d.summit = ''; else delete d.summit;
 }
 export function setLook(l: Look) {
   try { localStorage.setItem(LOOK_KEY, l); } catch { /* quota */ }
-  document.documentElement.dataset.look = l;
+  applyLook(l);
   applyTheme(currentTheme()); // the default colour depends on the look
 }
 
 /** Apply the saved theme and look now, and again whenever sync pulls another device's choice. */
 export function startTheme() {
-  const apply = () => { applyTheme(currentTheme()); document.documentElement.dataset.look = currentLook(); };
+  const apply = () => { applyTheme(currentTheme()); applyLook(currentLook()); };
   apply();
   window.addEventListener('gymforge-synced', apply);
 }

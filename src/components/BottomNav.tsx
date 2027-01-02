@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, House, Dumbbell, Swords, Sparkles, Brain, ChevronUp } from 'lucide-react';
-import { currentLook } from '../lib/themes';
+import { plain } from '../lib/themes';
 import { loadActive, mmss } from '../lib/workouts';
 import { sessName } from '../lib/cycle';
 
@@ -44,7 +44,7 @@ function WorkoutBar({ onResume }: { onResume?: () => void }) {
 
 export default function BottomNav({ onResume }: { onResume?: () => void }) {
   const { pathname } = useLocation();
-  const clean = currentLook() === 'clean';
+  const clean = plain();
   return (
     <nav className="app-dock fixed bottom-0 left-0 right-0 z-50 bg-[#04060a]/92 backdrop-blur border-t border-cyan-400/15 overflow-hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>

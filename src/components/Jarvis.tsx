@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Volume2, VolumeX, Pencil, Check, Sunrise, Moon, Dumbbell, Fingerprint, ChevronRight, Shield, Lock, Hourglass } from 'lucide-react';
+import { Volume2, VolumeX, Pencil, Check, Sunrise, Moon, Dumbbell, Fingerprint, ChevronRight, Shield, Lock, Hourglass, Play } from 'lucide-react';
 import LockIn, { lockedInToday, lockinLog } from './LockIn';
 import WhoopPanel from './WhoopPanel';
 import { loadWhoop, latest, zoneOf, todayKey as whoopToday, todaysSession } from '../lib/whoop';
-import { currentLook } from '../lib/themes';
+import { plain, summit } from '../lib/themes';
+import { SummitHero } from './Summit';
 import { loadActive } from '../lib/workouts';
 import { nextSession, sessName } from '../lib/cycle';
 import { sessionById, plannedSets } from '../data/gymPlan';
@@ -90,7 +91,7 @@ const BOOT_LINES = [
 export function JarvisBoot() {
   const [phase, setPhase] = useState<'off' | 'on' | 'out'>(() => {
     try {
-      if (currentLook() === 'clean') return 'off'; // opens straight into the app
+      if (plain()) return 'off'; // opens straight into the app
       if (sessionStorage.getItem(BOOT_KEY)) return 'off';
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'off';
     } catch { return 'off'; }
@@ -233,7 +234,7 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
 /* ---------- HUD ---------- */
 
 /** Clean look, top of Home: today's lift with one Start button (or Resume, or what to do on a day off). */
-function NextWorkout({ session, recovery }: { session: { title: string; to: string; detail: string }; recovery: boolean }) {
+function NextWorkout({ session, recovery, glass }: { session: { title: string; to: string; detail: string }; recovery: boolean; /** Summit: one row on the mountain */ glass?: boolean }) {
   const active = loadActive();
   const next = nextSession();
   const lift = !next.rest && !next.doneToday && session.to.startsWith('/programs') ? sessionById(next.sess) : undefined;
@@ -241,6 +242,22 @@ function NextWorkout({ session, recovery }: { session: { title: string; to: stri
   const title = active ? `${sessName(active.sess)} workout` : lift ? lift.name : session.title;
   const line = active ? 'In progress. Your sets are saved.'
     : lift ? `${work.length} exercises · ${work.reduce((t, e) => t + plannedSets(e), 0)} sets` : session.detail;
+  const to = active ? '/programs?tab=plan' : lift ? `/programs?tab=plan&start=${lift.id}` : session.to;
+  if (glass) return (
+    <div className="smt-glass" data-testid="next-workout">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] text-gray-300">{active ? 'Workout running' : lift ? 'Up next' : 'Today'}</p>
+          <p className="smt-wide text-[17px] leading-tight text-white mt-0.5">{title}</p>
+          {(active || lift) && <p className="text-[12px] text-gray-300 mt-0.5 tabular-nums">{active ? 'Your sets are saved' : line}</p>}
+        </div>
+        <Link to={to} className="flex-shrink-0 rounded-full bg-orange-400 text-black text-[15px] font-bold px-5 py-3 inline-flex items-center gap-1.5">
+          {active ? 'Resume' : lift ? <><Play size={14} fill="currentColor" /> Start</> : 'Open'}
+        </Link>
+      </div>
+      {!active && (!lift || recovery) && <p className="text-[13px] text-gray-200 leading-relaxed mt-2">{session.detail}</p>}
+    </div>
+  );
   return (
     <div className="bg-[#111] rounded-2xl p-4 mb-3" data-testid="next-workout">
       <p className="text-[13px] text-gray-500">{active ? 'Workout running' : lift ? 'Next workout' : 'Today'}</p>
@@ -248,7 +265,7 @@ function NextWorkout({ session, recovery }: { session: { title: string; to: stri
       <p className="text-[13px] text-gray-400 leading-relaxed mt-1">{line}</p>
       {lift && !active && <p className="text-[13px] text-gray-500 leading-relaxed mt-1 line-clamp-2">{work.map(e => e.name.replace(/ \(.*\)$/, '')).join(', ')}</p>}
       {lift && !active && recovery && <p className="text-[13px] text-gray-300 leading-relaxed mt-1.5">{session.detail}</p>}
-      <Link to={active ? '/programs?tab=plan' : lift ? `/programs?tab=plan&start=${lift.id}` : session.to}
+      <Link to={to}
         className={`mt-3 w-full rounded-xl py-3 text-[16px] font-bold flex items-center justify-center ${active || lift ? 'bg-orange-400 text-black' : 'bg-white/10 text-white'}`}>
         {active ? 'Resume workout' : lift ? 'Start workout' : session.to.startsWith('/combat') ? 'Open Combat' : 'Open Gym'}
       </Link>
@@ -257,7 +274,7 @@ function NextWorkout({ session, recovery }: { session: { title: string; to: stri
 }
 
 export default function JarvisHud() {
-  const clean = currentLook() === 'clean';
+  const clean = plain(), hero = summit();
   const [now, setNow] = useState(() => new Date());
   const [title, setTitle] = useState(() => {
     try { return localStorage.getItem(TITLE_KEY) || 'sir'; } catch { return 'sir'; }
@@ -371,8 +388,10 @@ export default function JarvisHud() {
           );
 
   return (
-    <section className="px-5 pt-5 pb-4 max-w-4xl mx-auto">
-      {clean && (
+    <>
+    {hero && <SummitHero now={now}>{greet}<NextWorkout session={session} recovery={!!zone} glass /></SummitHero>}
+    <section className={`px-5 pb-4 max-w-4xl mx-auto ${hero ? 'pt-3' : 'pt-5'}`}>
+      {clean && !hero && (
         <>
           <p className="text-[13px] text-gray-500">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <div className="mb-4 mt-0.5">{greet}</div>
@@ -495,5 +514,6 @@ export default function JarvisHud() {
 
       {lockOpen && <LockIn onClose={() => setLockOpen(false)} onDone={() => setLockedMins(lockedInToday())} />}
     </section>
+    </>
   );
 }
