@@ -26,7 +26,7 @@ const GOALS: Goal[] = [
   { id: 'speed', label: 'Faster & explosive', dests: [
     { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Legs', why: 'Jumps, sprints, trap bar' },
     { to: '/football?tab=speed', label: 'Football → Speed', why: 'Acceleration and change of direction' },
-    { to: '/combat?tab=manual', label: 'Combat → Every strike', why: 'Every punch and kick for power and speed, the guard, hook wrist pain' },
+    { to: '/combat?tab=manual', label: 'Combat → Every strike', why: 'Every punch, kick, elbow and block in 3D, with the muscles and a coach' },
     { to: '/combat?tab=gym', label: 'Combat → Strength & Power', why: 'Rotational power for fighting' },
   ] },
   { id: 'ankle', label: 'Fix my ankle', dests: [
@@ -72,9 +72,9 @@ const GOALS: Goal[] = [
   { id: 'fight', label: 'Fighting', dests: [
     { to: '/programs?tab=plan', label: 'Gym → ★ Plan → Home: bag class', why: '~55-min coached Muay Thai class at home (4 rotating classes, southpaw combos round by round) with a round timer — warm-up, jumps, swings, shadow, bag, bands, neck, cool-down' },
     { to: '/combat?tab=focus', label: 'Combat → ★ This Session', why: 'One thing to work on in every kickboxing class' },
-    { to: '/combat?tab=fundamentals', label: 'Combat → Fundamentals', why: 'Stance, base, clinch' },
-    { to: '/combat?tab=manual', label: 'Combat → Every strike', why: 'Hit harder: eight lessons in order, and a video for every punch and kick' },
-    { to: '/combat?tab=striking', label: 'Combat → Striking', why: 'Punch power, kicks, defence, footwork, home sessions' },
+    { to: '/combat?tab=fundamentals', label: 'Combat → Stance & range', why: 'Your stance, beating a right-hander, reach, footwork' },
+    { to: '/combat?tab=manual', label: 'Combat → Every strike', why: 'Every strike on a card: tap to see it in 3D, step by step' },
+    { to: '/combat?tab=striking', label: 'Combat → Hit harder', why: 'Eight lessons in order, turning your hips, power and speed drills' },
     { to: '/combat?tab=drills', label: 'Combat → Drills', why: 'What to practise alone' },
     { to: '/combat?tab=strategy', label: 'Combat → Strategy', why: 'Opponent types and the street' },
     { to: '/combat?tab=tough', label: 'Combat → Toughness', why: '12-week shin plan with videos, body, pain tolerance' },

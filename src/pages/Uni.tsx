@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
+import Deck, { Topic, type TopicProps } from '../components/Deck';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, GraduationCap, Brain, Sun, Briefcase, Moon, Loader2, AlertCircle, ChevronDown, Sparkles, Clock, Upload, FileText, X, Lightbulb, BookOpen } from 'lucide-react';
+import { ChevronRight, GraduationCap, Loader2, AlertCircle, ChevronDown, Sparkles, Clock, Upload, FileText, X, Lightbulb, BookOpen } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import BookNotes from '../components/BookNotes';
@@ -20,48 +21,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'career', label: 'Career' },
 ];
 
-function Block({ title, items, accent = 'text-sky-300' }: { title: string; items: [string, string][]; accent?: string }) {
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl p-5">
-      <h3 className={`font-bold mb-3 ${accent}`}>{title}</h3>
-      <div className="space-y-3">
-        {items.map(([t, d]) => (
-          <div key={t}>
-            <p className="font-semibold text-sm text-gray-200">{t}</p>
-            <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+type FoldProps = { title: string; tag?: string; items: [string, string][]; accent?: string };
+function Fold(p: FoldProps) { return <Topic {...Fold.asTopic(p)} wide />; }
+Fold.asTopic = ({ title, tag, items }: FoldProps): TopicProps => ({ title, tag, items });
+const Block = Fold;
 
-function Fold({ title, tag, items }: { title: string; tag: string; items: [string, string][] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden press">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-        <div>
-          <p className="font-bold text-gray-100">{title}</p>
-          <p className="text-xs text-sky-400/70 mt-0.5">{tag}</p>
-        </div>
-        <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5 space-y-3">
-            {items.map(([t, d]) => (
-              <div key={t}>
-                <p className="font-semibold text-sm text-gray-200">{t}</p>
-                <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Uni() {
   const [params] = useSearchParams();
@@ -425,7 +389,7 @@ export default function Uni() {
 
         {/* ===== GET SMARTER ===== */}
         {tab === 'smarter' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Test yourself instead of re-reading. Retrieval practice roughly doubles what you keep.", "Space it out: the same topic on day 1, 3, 7 and 21 beats one long session.", "Sleep is when revision gets saved. Never trade it for an all-nighter."]} />
             <Fold title="How to remember almost anything" tag="The techniques that actually beat forgetting" items={[
               ['The forgetting curve is the problem', 'Without review you lose roughly half of new material within a day or two and most of it within a week. Everything below exists to interrupt that curve. Studying without reviewing is filling a bucket with a hole in it.'],
@@ -480,16 +444,7 @@ export default function Uni() {
               ['Past papers are the syllabus', 'Examiners repeat patterns. 5 past papers under timed conditions teach you what actually gets asked — the single highest-ROI revision activity.'],
               ['Structure the block, not the hours', 'One 90-minute revision block = one topic, and it ends with recall or a past-paper question, not with rereading. "Studied for 4 hours" measures nothing; "closed the book and could reproduce it" measures everything.'],
             ]} />
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3">
-              <p className="text-gray-400 text-xs leading-relaxed mb-2">
-                Focus itself &mdash; deep work blocks, phone in another room, the 5-minute rule, environment design,
-                attention training &mdash; is the Mind section's subject, not restated here. Learn the system there and
-                point it at the revision above.
-              </p>
-              <Link to="/mind?tab=discipline" className="inline-block text-[11px] font-bold bg-sky-500/10 border border-sky-500/25 text-sky-200 px-3 py-1.5 rounded-full">
-                Mind &rarr; Focus &amp; Discipline
-              </Link>
-            </div>
+            <Link to="/mind?tab=discipline" className="deck-next"><span><span className="block text-[15px] font-semibold text-white">Focus is in Mind → Discipline</span><span className="block text-[13px] text-gray-400 mt-0.5">Deep work, phone in another room, the five-minute rule.</span></span><ChevronRight size={20} className="text-cyan-300 flex-shrink-0" /></Link>
             <Block title="Raw Brainpower — what actually moves it" items={[
               ['Exercise is cognition fuel', 'Cardio + lifting increase BDNF (brain fertiliser), memory and processing speed. The gym section is literally making you smarter.'],
               ['Sleep consolidates memory', 'Learning happens awake; remembering is built asleep. All-nighters DELETE the material you crammed. (Sleep Lab tab.)'],
@@ -505,12 +460,12 @@ export default function Uni() {
               ['Naps: 20 minutes or 90', 'Twenty before 3pm for alertness, ninety for an extra round of memory. Never 45 — you wake groggy.'],
               ['Desk for work, bed for sleep', 'Revising in bed makes falling asleep harder when you need it most. The full night routine is in Mind → Morning & Night.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== BOOK NOTES ===== */}
         {tab === 'brain' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <OneThing points={[
               'Five minutes here sharpens reaction, working memory and focus — and the scores show you your sleep and phone habits better than any app.',
               'Honest: practising these makes you better at these. Real gains in how smart you are come from sleep, training, reading hard things and deep work.',
@@ -529,7 +484,7 @@ export default function Uni() {
               ['Combat', 'Partner pad work where the holder flashes pads randomly, slip-the-tennis-ball drills, and light reaction sparring. Reaction in fights is mostly reading cues early, which only comes from rounds.'],
               ['Padel', 'Fast volley exchanges at the net and a split step on every opponent contact.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {tab === 'books' && (
@@ -542,7 +497,7 @@ export default function Uni() {
 
         {/* ===== CAREER ===== */}
         {tab === 'career' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Start in first year: spring weeks and insight days are how internships and graduate offers actually begin.", "A one-page CV with numbers (\"grew X by 30%\") beats two pages of duties.", "Practise online tests and video interviews before the real ones — both are learnable."]} />
             <Block title="The Headstart Strategy — get ahead of everyone" items={[
               ['The timeline nobody tells you', 'Spring weeks (Year 1) → summer internships (Year 2, applications open SEPTEMBER of Year 2, close by December) → grad offers from converting internships. Most students find out a year too late. You now know.'],
@@ -578,7 +533,7 @@ export default function Uni() {
               ['Have real questions', '"What separates the people who excel here from the ones who just do fine?" — signals ambition and gives you intel. Never "no questions, I think you covered it".'],
               ['Follow up same day', '3-line thank-you email referencing one specific moment from the conversation. Almost nobody does it; it\'s remembered.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
       </div>

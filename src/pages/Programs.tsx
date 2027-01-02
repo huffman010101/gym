@@ -1,4 +1,5 @@
 import { useState, useEffect, type ReactNode } from 'react';
+import Deck, { Topic, type TopicProps } from '../components/Deck';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, Dumbbell, RotateCw, Play, Trophy, Flame, Check } from 'lucide-react';
 import { dailyTarget, targetMacros, eatenToday, eatNow, dayFraction } from '../lib/intake';
@@ -317,40 +318,11 @@ function DeloadCard({ onChange }: { onChange: () => void }) {
   );
 }
 
-function FoldLines({ title, tag, items, testid = 'training-fold' }: { title: string; tag: string; items: [string, string][]; testid?: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden" data-testid={testid}>
-      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
-        <span className="min-w-0">
-          <span className="block font-bold text-orange-300">{title}</span>
-          <span className="block text-[11px] text-gray-500 mt-0.5">{tag}</span>
-        </span>
-        <ChevronDown size={16} className={`text-gray-500 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <div className="px-4 pb-4 space-y-2">
-          {items.map(([t, d]) => (
-            <p key={t} className="text-[13px] text-gray-400 leading-relaxed"><span className="font-semibold text-gray-200">{t}. </span>{d}</p>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+type FoldProps = { title: string; tag?: string; items: [string, string][]; testid?: string };
+function FoldLines(p: FoldProps) { return <Topic {...FoldLines.asTopic(p)} wide />; }
+FoldLines.asTopic = ({ title, tag, items }: FoldProps): TopicProps => ({ title, tag, items });
+const Lines = FoldLines;
 
-function Lines({ title, items }: { title: string; items: [string, string][] }) {
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl p-4">
-      <h3 className="font-bold text-orange-300 mb-2">{title}</h3>
-      <div className="space-y-2">
-        {items.map(([t, d]) => (
-          <p key={t} className="text-[13px] text-gray-400 leading-relaxed"><span className="font-semibold text-gray-200">{t}{/[?!.]$/.test(t) ? ' ' : '. '}</span>{d}</p>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 const ROUTINE: [string, string, boolean, string][] = [
   ['Chin tucks', '2 × 10, 5s holds', true, 'Lying on your back, slide the back of your head along the floor into a double chin. Then seated, then against a wall. Fixes the forward head.'],
@@ -468,7 +440,7 @@ export default function Programs() {
 
         {/* ===== THE PLAN ===== */}
         {tab === 'plan' && !inWorkout && (
-          <div className="fade-up space-y-3" data-testid="gym-plan">
+          <div className="fade-up space-y-3" data-testid="gym-plan"><Deck>
             {saved && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4" data-testid="summary">
                 <p className="font-black text-emerald-200">Workout saved — {sessName(saved.sess)}</p>
@@ -577,12 +549,12 @@ export default function Programs() {
             <p className="text-[11px] text-gray-500 px-1 leading-relaxed">
               Kickboxing is your conditioning — set your class days in the cycle card. Technique for every punch and kick: Combat → Striking.
             </p>
-          </div>
+          </Deck></div>
         )}
 
         {/* ===== TRACK ===== */}
         {tab === 'bulk' && (
-          <div className="fade-up space-y-3">
+          <Deck>
             <OneThing points={[
               'Log every working set — the tracker tells you next session\'s weight and keeps the cycle in order.',
               'Weigh in every morning and log your waist weekly. Weight flat to −0.25kg a week, waist down, lifts holding = the recomp is working.',
@@ -604,7 +576,7 @@ export default function Programs() {
               Hard sets per muscle per 7-day round (a helper muscle counts half): biceps 16.5, triceps 16, lats 15, mid back 14.5, rear delts 13.5, chest 13,
               side delts 14, abs 13.5, hamstrings 10, quads 10, glutes 8, front delts 9 (all from pressing), calves 3; traps 8 from the T-bar row, carries and the trap bar. Doing 2 sets of everything halves all of it.
             </p>
-          </div>
+          </Deck>
         )}
         {tab === 'history' && <div className="fade-up"><WorkoutHistory /></div>}
         {tab === 'physique' && <div className="fade-up"><BodyScan /><Physique embedded /></div>}

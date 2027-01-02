@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Deck, { Points, Topic, type TopicProps } from '../components/Deck';
 import { Link, useSearchParams } from 'react-router-dom';
 import BottomNav from '../components/BottomNav';
 import { OneThing, SectionHeader, TabBar } from '../components/Hud';
@@ -13,9 +14,9 @@ import { AuraHero, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
 import { HORMONE_TLDR, MORNING_WHAT, MORNING_FIX, HORMONE_LEVERS, HORMONE_MYTHS, HORMONE_DANGER, BONE, BLOOD_TEST, HORMONE_DAILY } from '../data/hormones';
 import {
-  ArrowLeft, ChevronDown, ChevronUp, Check, Sparkles, Scissors, Smile, User,
-  BarChart2, Camera, Loader2, AlertCircle, Droplets, Wind, Sun, Moon,
-  Activity, Eye, ChevronRight, Utensils,
+  Check, Sparkles, Smile, 
+  Camera, Loader2, AlertCircle, Droplets, Wind, 
+  Activity, ChevronRight, Utensils,
 } from 'lucide-react';
 
 type LooksTab = 'plan' | 'scan' | 'look' | 'skin' | 'diet' | 'techniques' | 'hormones' | 'fragrance';
@@ -54,38 +55,11 @@ function GStep({ n, title, desc, products }: { n: string; title: string; desc: s
   );
 }
 
-function GFold({ title, tag, children, defaultOpen = false }: { title: string; tag?: string; children: React.ReactNode; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden press">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-        <div>
-          <p className="font-bold text-gray-100">{title}</p>
-          {tag && <p className="text-xs text-purple-400/70 mt-0.5">{tag}</p>}
-        </div>
-        <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5 space-y-3">{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+type FoldProps = { title: string; tag?: string; children: React.ReactNode; defaultOpen?: boolean };
+function GFold(p: FoldProps) { return <Topic {...GFold.asTopic(p)} wide />; }
+GFold.asTopic = ({ title, tag, children }: FoldProps): TopicProps => ({ title, tag, children });
 
-function GPairs({ items }: { items: [string, string][] }) {
-  return (
-    <div className="space-y-3">
-      {items.map(([t, d]) => (
-        <div key={t}>
-          <p className="font-semibold text-sm text-gray-200">{t}</p>
-          <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
+function GPairs({ items }: { items: [string, string][] }) { return <Points items={items} />; }
 
 function GCallout({ title, text, tone = 'amber' }: { title: string; text: string; tone?: 'amber' | 'red' | 'emerald' }) {
   const tones = {
@@ -120,32 +94,8 @@ function Tldr({ points }: { points: string[] }) {
   return <OneThing points={points} />;
 }
 
-function ExpandableCard({ title, content, badge, accent = 'text-gray-400' }: ExpandCard) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/10 rounded-xl overflow-hidden">
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-white/5 transition-colors"
-      >
-        <div className="flex items-center gap-2">
-          {badge && <span className="text-[10px] bg-orange-500/20 text-orange-400 px-1.5 py-0.5 rounded font-bold border border-orange-500/30">{badge}</span>}
-          <span className="font-semibold text-sm">{title}</span>
-        </div>
-        {open ? <ChevronUp size={15} className="text-gray-400 flex-shrink-0" /> : <ChevronDown size={15} className="text-gray-400 flex-shrink-0" />}
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-4 pb-3 space-y-1.5 border-t border-white/5">
-            {content.map((line, i) => (
-              <p key={i} className={`${accent} text-sm leading-relaxed`}>{line}</p>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+function ExpandableCard(p: ExpandCard) { return <Topic {...ExpandableCard.asTopic(p)} wide />; }
+ExpandableCard.asTopic = ({ title, content }: ExpandCard): TopicProps => ({ title, children: <div className="space-y-2.5">{content.map((l, i) => <p key={i} className="deck-point text-[15px] text-gray-200 leading-relaxed">{l}</p>)}</div> });
 
 export default function LooksMax() {
   const [params] = useSearchParams();
@@ -259,7 +209,7 @@ export default function LooksMax() {
 
         {/* ===== ★ BLUEPRINT — everything, ranked ===== */}
         {tab === 'plan' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <Tldr points={[
               'Get to 10-14% body fat, get a haircut picked for your face, and keep your skin clear. That is 80% of looking your best.',
               'Then the details: brows, stubble, white teeth, clothes that fit at 6ft 4, posture.',
@@ -292,7 +242,7 @@ export default function LooksMax() {
             <GFold title="Ignore these" tag="Gimmicks that waste time or cause harm">
               <ul className="space-y-1.5">{LOOKS_IGNORE.map(t => <li key={t} className="text-sm text-gray-400 flex gap-2"><span className="text-red-400">✕</span>{t}</li>)}</ul>
             </GFold>
-          </div>
+          </Deck>
         )}
 
         {/* ===== J.A.R.V.I.S. SCAN ===== */}
@@ -318,7 +268,7 @@ export default function LooksMax() {
             ]} />
 
             {/* ---------- FACE ---------- */}
-            <section id="look-face" className="scroll-mt-16 space-y-3">
+            <section id="look-face" className="scroll-mt-16 space-y-3"><Deck>
               <h2 className="font-orbitron text-lg uppercase tracking-[0.12em] text-cyan-200 pt-2">Face</h2>
               <GFold title="Jawline" tag="Leanness first, then the muscle and the shadow" defaultOpen>
                 <GPairs items={[
@@ -415,10 +365,10 @@ export default function LooksMax() {
                 <GCallout tone="red" title="See a doctor" text="Asymmetry that appears suddenly, such as one side drooping or a smile that will not lift, needs urgent help: call 999. Jaw clicking, locking or pain goes to a dentist." />
               </GFold>
               <GCallout tone="red" title="Ignore" text="Bone smashing, nose exercises, 'hunter eye' tricks, eyelid taping and DIY fillers. They range from useless to injurious." />
-            </section>
+            </Deck></section>
 
             {/* ---------- HAIR ---------- */}
-            <section id="look-hair" className="scroll-mt-16 space-y-3">
+            <section id="look-hair" className="scroll-mt-16 space-y-3"><Deck>
               <h2 className="font-orbitron text-lg uppercase tracking-[0.12em] text-cyan-200 pt-4">Hair</h2>
               <BarberCard />
               <GFold title="Cutting your own hair with scissors" tag="Trims between barber visits — the honest way to do it at home">
@@ -463,10 +413,10 @@ export default function LooksMax() {
                   ['Dandruff', 'Ketoconazole or zinc pyrithione shampoo, left on for 3 minutes.'],
                 ]} />
               </GFold>
-            </section>
+            </Deck></section>
 
             {/* ---------- GROOMING ---------- */}
-            <section id="look-grooming" className="scroll-mt-16 space-y-3">
+            <section id="look-grooming" className="scroll-mt-16 space-y-3"><Deck>
               <h2 className="font-orbitron text-lg uppercase tracking-[0.12em] text-cyan-200 pt-4">Grooming</h2>
               <GFold title="Brows" defaultOpen>
                 <GPairs items={[
@@ -489,10 +439,10 @@ export default function LooksMax() {
                   ['The easy fails', 'Dry lips, flakes on your shoulders, dirty trainers, greyed white T-shirts.'],
                 ]} />
               </GFold>
-            </section>
+            </Deck></section>
 
             {/* ---------- STYLE ---------- */}
-            <section id="look-style" className="scroll-mt-16 space-y-3">
+            <section id="look-style" className="scroll-mt-16 space-y-3"><Deck>
               <h2 className="font-orbitron text-lg uppercase tracking-[0.12em] text-cyan-200 pt-4">Style</h2>
               <GFold title="Fit — at 6ft 4" tag="Fit beats brand, every time" defaultOpen>
                 <GPairs items={[
@@ -525,7 +475,7 @@ export default function LooksMax() {
                   ['Avoid', 'Mirror selfies, gym-mirror flexing, heavy filters, anything that looks like trying.'],
                 ]} />
               </GFold>
-            </section>
+            </Deck></section>
           </>
         )}
 
@@ -534,18 +484,13 @@ export default function LooksMax() {
 
         {/* ===== METHODS / TECHNIQUES TAB ===== */}
         {tab === 'skin' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <Tldr points={[
               'SPF 50 every morning, whatever the weather. Without it, nothing else on this page works.',
               'Morning: cleanse, niacinamide, moisturise, SPF. Night: cleanse, one active, moisturise. That is the whole routine.',
               'One new active at a time, and give it 8 weeks. Tretinoin is the strongest thing you can use — ramp it slowly.',
               'Not clearing after 8 weeks, or painful cysts? See a GP. Prescriptions exist for exactly this.',
             ]} />
-            <div className="card-premium p-5">
-              <h2 className="font-black text-lg mb-1"><span className="text-purple-400">01</span> Skin & Acne Protocol</h2>
-              <p className="text-gray-400 text-sm leading-relaxed">For active acne on cheeks and jaw (bacterial + hormonal), post-inflammatory marks, congested pores, blackheads, milia and uneven texture. The underlying tone is strong — clearing breakouts and fading marks creates a dramatic difference fast.</p>
-            </div>
-            <GCallout tone="amber" title="The SPF Rule" text="SPF 50 every single morning without exception — indoors, cloudy days, all of it. UV penetrates glass. Without SPF, every dark mark gets re-damaged daily and never fully fades. Retinol also sharply increases sun sensitivity. This single step decides whether everything else works." />
             <GFold title="Morning Routine" tag="6 steps, in order" defaultOpen>
               <GStep n="01" title="Cleanse" desc="Lukewarm water — never hot (strips the barrier). Circular motions for a full 60 seconds. Pat dry, never rub." products={['CeraVe Foaming Cleanser', 'La Roche-Posay Toleriane']} />
               <GStep n="02" title="Niacinamide 10%" desc="Most versatile morning ingredient. Shrinks pores, controls oil, fades dark spots, calms redness, strengthens the barrier. Wait 60 seconds before next step." products={['The Ordinary 10% Niacinamide + Zinc']} />
@@ -599,25 +544,17 @@ export default function LooksMax() {
               ]} />
             </GFold>
             <GCallout tone="red" title="If skin doesn't clear in 8 weeks" text="See a dermatologist. Topical antibiotics (clindamycin), prescription azelaic acid, or oral antibiotics clear what topicals cannot. Low-dose Accutane is the permanent solution for persistent hormonal/bacterial acne. Don't manage it for years when effective solutions exist." />
-          </div>
+          </Deck>
         )}
 
         {/* ===== DIET TAB ===== */}
         {tab === 'diet' && (
-          <div className="fade-up stagger space-y-3">
-            <div className="bg-gradient-to-br from-emerald-950/40 to-transparent border border-emerald-500/20 rounded-2xl p-4">
-              <h2 className="font-bold text-base text-emerald-300 mb-1">Diet — size, skin and the glow</h2>
-              <Tldr points={[
-                'Gaining: eat 300-500 kcal over maintenance, 1.6-2.2g protein per kg, four or five meals. Aim for 0.25-0.5kg a week — faster is mostly fat.',
-                'Skin: fewer sugar spikes, oily fish twice a week, colourful fruit and veg daily, water. If you break out, test dairy and whey first.',
-                'Build every meal the same way: a big protein, a carb, a colour, a fat. The planner below does it for you — swap any meal, tap it for the full recipe.',
-              ]} />
-              <p className="text-gray-500 text-xs mt-2">
-                Your exact calories: <Link to="/programs?tab=ai" className="text-emerald-300 hover:underline">AI Plan</Link> · track it in the <Link to="/programs?tab=food" className="text-emerald-300 hover:underline">Food Log</Link>.
-                Numbers below are honest estimates, not lab values.
-              </p>
-            </div>
-
+          <Deck>
+            <Tldr points={[
+              'Your calories and protein for today are on Gym → Plan. The gaining rules here are for when you bulk.',
+              'Skin: fewer sugar spikes, oily fish twice a week, colourful fruit and veg daily, water. If you break out, test dairy and whey first.',
+              'Build every meal the same way: a big protein, a carb, a colour, a fat. The planner below does it for you.',
+            ]} />
             <GFold title="Gaining weight — the rules" tag="Why most skinny guys stay skinny" defaultOpen>
               <GPairs items={[
                 ['Eat more than feels normal, consistently', 'Most people who "eat loads" are eating a lot twice a week. Weigh yourself 3 mornings a week; if the weekly average has not moved in two weeks, add 250 kcal a day.'],
@@ -685,27 +622,17 @@ export default function LooksMax() {
               'SKIP: fat burners (caffeine in a costume), test boosters (do nothing your sleep wouldn\'t), BCAAs (pointless if protein is adequate), greens powders (expensive urine — eat vegetables).',
               'Order of importance so you never forget: sleep > diet > training > creatine + D3 + omega-3 > everything else is optional.',
             ]} />
-          </div>
+          </Deck>
         )}
 
         {tab === 'techniques' && (
-          <>
-            <div className="bg-gradient-to-br from-purple-950/40 to-pink-950/20 border border-purple-500/20 rounded-2xl p-4">
+          <Deck>
             <Tldr points={[
               'Body fat is the single biggest face changer — 10-14% is where a jawline appears. Nothing else here competes with it.',
               'Sleep 8h, SPF every day, and creatine + D3 + omega-3. That is the whole supplement argument.',
               'Debloat for events: cut late salt and alcohol, sleep with your head raised, cold water on the face in the morning.',
               'Tan with SPF, not without it — and a little colour from sport outdoors beats any bed.',
             ]} />
-              <div className="flex items-center gap-2 mb-1">
-                <Sparkles size={15} className="text-purple-400" />
-                <h2 className="font-bold text-base text-purple-300">Body & Habits</h2>
-              </div>
-              <p className="text-gray-400 text-xs leading-relaxed">
-                Body fat, debloating, diet, supplements, sun and the habits that quietly change how you look. Face-specific methods are in the Face tab; posture is in Gym → Daily routine.
-                The big three that dwarf everything else: <span className="text-purple-300 font-semibold">low body fat, good sleep, good posture</span>.
-              </p>
-            </div>
 
             <ExpandableCard badge="S-TIER" title="Body Fat % — the #1 face changer" accent="text-gray-400" content={[
               'Nothing reveals cheekbones, jawline and hollow cheeks like dropping from ~20% to 12-15% body fat. Most “bad bone structure” is a fat layer.',
@@ -753,22 +680,22 @@ export default function LooksMax() {
               '7. THEN face structure — and even here, warmth of expression (smile, eye crinkle) moves attractiveness ratings more than bone measurements do.',
               'The takeaway: the stuff men obsess over ranks LAST, and the stuff that ranks first is all controllable this month. Fix the top 5 before spending one more minute mirror-measuring your jaw.',
             ]} />
-          </>
+          </Deck>
         )}
 
 
         {/* ===== HORMONES & BONE ===== */}
         {tab === 'hormones' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <Tldr points={HORMONE_TLDR} />
             <div className="bg-[#111] border border-cyan-400/30 rounded-2xl p-4">
               <p className="font-hud text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300 mb-2">The daily hormone stack</p>
               {HORMONE_DAILY.map(d => <p key={d} className="text-sm text-gray-300 leading-relaxed flex gap-2"><Check size={14} className="text-cyan-300 flex-shrink-0 mt-1" />{d}</p>)}
             </div>
-            <GFold title="Morning wood — what it tells you" tag="A free daily health check" defaultOpen>
+            <GFold title="What morning wood tells you" tag="A free daily health check" defaultOpen>
               <GPairs items={MORNING_WHAT} />
             </GFold>
-            <GFold title="Morning wood — the protocol" tag="Ranked, biggest lever first">
+            <GFold title="Getting it back" tag="Ranked, biggest lever first">
               <GPairs items={MORNING_FIX} />
             </GFold>
             <GFold title="Maximising hormones naturally" tag="What actually moves testosterone at 19">
@@ -785,25 +712,17 @@ export default function LooksMax() {
             <GFold title="When to get checked" tag="Free on the NHS">
               <GPairs items={BLOOD_TEST} />
             </GFold>
-          </div>
+          </Deck>
         )}
 
         {/* ===== FRAGRANCE TAB ===== */}
         {tab === 'fragrance' && (
-          <>
+          <Deck>
             <Tldr points={[
               'Own two: one fresh scent for the day, one warm scent for nights out. That covers 90% of life.',
               'Two to four sprays on skin — neck and chest. Never rub your wrists together.',
               'Buy decants first. Only buy the full bottle of something you have finished and missed.',
             ]} />
-            <div className="bg-gradient-to-br from-indigo-950/40 to-purple-950/20 border border-indigo-500/20 rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Wind size={15} className="text-indigo-400" />
-                <h2 className="font-bold text-base text-indigo-300">Fragrance Masterclass</h2>
-              </div>
-              <p className="text-gray-400 text-xs leading-relaxed">Scent is the most underrated looksmax tool. The right fragrance is remembered long after you've left the room.</p>
-            </div>
-
             {/* AI Layering Lab */}
             <div className="card-premium p-4">
               <div className="flex items-center gap-2 mb-1">
@@ -882,8 +801,7 @@ export default function LooksMax() {
             </div>
 
             {/* Layering rules */}
-            <div className="bg-[#111] border border-white/10 rounded-2xl p-4">
-              <h2 className="font-bold text-base mb-3">Layering Rules</h2>
+            <GFold title="Layering two scents" tag="Share a note, heavy first, one loud voice">
               <div className="space-y-2">
                 {[
                   ['Share a bridge note', 'Two fragrances layer well when they share a note (vanilla, iris, bergamot…). No bridge = two songs playing at once.'],
@@ -898,12 +816,10 @@ export default function LooksMax() {
                   </div>
                 ))}
               </div>
-            </div>
+            </GFold>
 
             {/* Most complimented */}
-            <div className="bg-[#111] border border-white/10 rounded-2xl p-4">
-              <h2 className="font-bold text-base mb-1">Most Complimented Men's Fragrances</h2>
-              <p className="text-gray-600 text-xs mb-3">The compliment-magnet tier, based on years of community consensus. Test before you buy.</p>
+            <GFold title="Most complimented" tag="Eight bottles people ask about">
               <div className="space-y-2">
                 {[
                   ['Jean Paul Gaultier Le Male Le Parfum', 'Vanilla-iris-lavender. Possibly the highest compliment rate in the game. Date-night nuke.'],
@@ -924,11 +840,10 @@ export default function LooksMax() {
                   </div>
                 ))}
               </div>
-            </div>
+            </GFold>
 
             {/* Concentrations */}
-            <div className="bg-[#111] border border-white/10 rounded-2xl p-4">
-              <h2 className="font-bold text-base mb-3">Concentration Guide</h2>
+            <GFold title="Parfum, EDP, EDT" tag="How strong, and how many hours">
               <div className="space-y-2">
                 {[
                   { conc: 'Parfum / Extrait', pct: '20-40%', hours: '12-24h', note: 'Longest lasting. Usually 1-2 sprays max. Best for evenings, dates, formal occasions. Worth the price.' },
@@ -948,11 +863,10 @@ export default function LooksMax() {
                   </div>
                 ))}
               </div>
-            </div>
+            </GFold>
 
             {/* Season / Occasion Guide */}
-            <div className="bg-[#111] border border-white/10 rounded-2xl p-4">
-              <h2 className="font-bold text-base mb-3">Season & Occasion Guide</h2>
+            <GFold title="What to wear when" tag="By season and by occasion">
               <div className="space-y-2">
                 {[
                   { season: 'Spring', icon: '🌿', note: 'Light florals, citrus, fresh woods. Moderate projection. Dior Sauvage EDT, Gucci Guilty, Issey Miyake.' },
@@ -979,11 +893,10 @@ export default function LooksMax() {
                   </div>
                 ))}
               </div>
-            </div>
+            </GFold>
 
             {/* Application Technique */}
-            <div className="bg-[#111] border border-white/10 rounded-2xl p-4">
-              <h2 className="font-bold text-base mb-3">Application Technique</h2>
+            <GFold title="How to put it on" tag="Eight steps, and why you never rub">
               <div className="space-y-2">
                 {[
                   { n: '1', t: 'Shower first', d: 'Clean, hydrated skin holds fragrance the longest. Apply within 5 minutes of showering while skin is still slightly warm.' },
@@ -1004,12 +917,10 @@ export default function LooksMax() {
                   </div>
                 ))}
               </div>
-            </div>
+            </GFold>
 
             {/* 5 Bottle Wardrobe */}
-            <div className="bg-[#111] border border-indigo-500/20 rounded-2xl p-4">
-              <h2 className="font-bold text-base mb-1 text-indigo-300">The 5-Bottle Wardrobe</h2>
-              <p className="text-gray-500 text-xs mb-3">Build this over time. These 5 archetypes cover every situation.</p>
+            <GFold title="The five-bottle wardrobe" tag="Build it over time">
               <div className="space-y-2.5">
                 {[
                   { slot: 'Fresh Daily', desc: 'Aquatic or citrus EDT for everyday, office, casual. Inoffensive to everyone.', eg: 'Acqua di Giò, Bleu de Chanel EDT' },
@@ -1025,12 +936,9 @@ export default function LooksMax() {
                   </div>
                 ))}
               </div>
-            </div>
+            </GFold>
 
             {/* Testing & Buying Guide */}
-            <div className="bg-[#111] border border-white/10 rounded-2xl p-4">
-              <h2 className="font-bold text-base mb-3">Testing & Buying Guide</h2>
-              <div className="space-y-2">
                 <ExpandableCard title="How to Test Properly" content={[
                   'Never buy on first spray — your nose is overwhelmed after 3-4 sniffs. Come back.',
                   'Spray on wrist, walk around for 30 minutes before judging.',
@@ -1052,9 +960,7 @@ export default function LooksMax() {
                   'Avoid shaking bottles — introduces oxygen and accelerates oxidation.',
                   'Once opened, most fragrances last 3-5 years if stored correctly.',
                 ]} />
-              </div>
-            </div>
-          </>
+          </Deck>
         )}
 
       </div>

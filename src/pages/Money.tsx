@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
+import Deck, { Topic, type TopicProps } from '../components/Deck';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Banknote, TrendingUp, Laptop, Rocket, AlertTriangle, ChevronDown, Brain } from 'lucide-react';
+import { Banknote, AlertTriangle, ChevronDown } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
-import { BRAND_GUIDE, BRAND_STEPS } from '../data/clothingBrand';
+import { BRAND_GUIDE } from '../data/clothingBrand';
 
 type Tab = 'skills' | 'online' | 'launch' | 'brand' | 'invest' | 'trading' | 'tax' | 'econ' | 'mindset';
 
@@ -32,48 +33,11 @@ function Tldr({ points }: { points: string[] }) {
   return <OneThing points={points} />;
 }
 
-function Block({ title, items, accent = 'text-yellow-300' }: { title: string; items: [string, string][]; accent?: string }) {
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl p-5">
-      <h3 className={`font-bold mb-3 ${accent}`}>{title}</h3>
-      <div className="space-y-3">
-        {items.map(([t, d]) => (
-          <div key={t}>
-            <p className="font-semibold text-sm text-gray-200">{t}</p>
-            <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+type FoldProps = { title: string; tag?: string; items: [string, string][]; accent?: string };
+function Fold(p: FoldProps) { return <Topic {...Fold.asTopic(p)} wide />; }
+Fold.asTopic = ({ title, tag, items }: FoldProps): TopicProps => ({ title, tag, items });
+const Block = Fold;
 
-function Fold({ title, tag, items }: { title: string; tag: string; items: [string, string][] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-        <div>
-          <p className="font-bold text-gray-100">{title}</p>
-          <p className="text-xs text-yellow-400/70 mt-0.5">{tag}</p>
-        </div>
-        <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5 space-y-3">
-            {items.map(([t, d]) => (
-              <div key={t}>
-                <p className="font-semibold text-sm text-gray-200">{t}</p>
-                <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Money() {
   const [params] = useSearchParams();
@@ -98,16 +62,14 @@ export default function Money() {
 
         {/* ===== SKILLS ===== */}
         {tab === 'skills' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["The best first skills pay quickly and compound: sales, copywriting, video editing, coding with AI.", "Pick one. Switching skills every month is how people stay broke."]} />
-            <div className="card-premium p-5">
-              <h3 className="font-bold mb-2 flex items-center gap-2"><Rocket size={16} className="text-yellow-400" /> The Formula</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Pick ONE skill below → 2 focused hours a day for 90 days (all free to learn on YouTube) → do 3-5 free/cheap jobs
-                for proof → charge properly → raise prices every 3 clients. Every path below is this same loop.
-                The killer is switching skills every two weeks — pick one lane and stay in it for a quarter.
-              </p>
-            </div>
+            <Block title="The loop behind every skill" tag="Learn, prove, charge, raise" items={[
+              ['1. Learn', 'Two focused hours a day for 90 days. It is all free on YouTube.'],
+              ['2. Prove it', '3-5 free or cheap jobs.'],
+              ['3. Charge properly', 'Raise your price every three clients.'],
+              ['What kills it', 'Switching every two weeks. Pick one and stay for a quarter.'],
+            ]} />
             <Fold title="Video Editing" tag="Fastest to first money — weeks not months" items={[
               ['Why it prints', 'Every creator, business, and podcast needs shorts/reels edited. Demand massively outstrips editors who understand pacing and hooks.'],
               ['Learn', 'CapCut (free) → DaVinci Resolve (free, pro-grade). Study why viral clips retain: cuts every 1-3s, captions, sound design, the first-second hook.'],
@@ -138,12 +100,12 @@ export default function Money() {
               ['The stack', 'Trade skill + social media (before/after content) + basic sales = own business within 2-3 years, not employee wages.'],
               ['Fits your life', 'Personal training certification is a natural one given the gym knowledge you\'re already building.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== ONLINE INCOME ===== */}
         {tab === 'online' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Freelancing is the reliable start: one skill, one platform, ten portfolio pieces, then outreach.", "Charge more as soon as you have proof. Your first rate is always too low."]} />
             <Block title="Freelancing (the reliable one)" items={[
               ['The platforms are the start, not the end', 'Fiverr/Upwork for first reviews, then move clients off-platform. Real money is in direct outreach: 20 personalised DMs/emails a day to businesses in one niche.'],
@@ -176,20 +138,13 @@ export default function Money() {
                 Free YouTube + doing the work beats every £997 course. If it needs you to recruit others to earn — it's an MLM, run.
               </p>
             </div>
-          </div>
+          </Deck>
         )}
 
         {/* ===== LAUNCH ===== */}
         {tab === 'launch' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Validate before you build: get five people to pay or pre-order before spending on stock.", "Start as a sole trader, keep every receipt, open a separate bank account."]} />
-            <div className="card-premium p-5">
-              <h3 className="font-bold mb-2 flex items-center gap-2"><Rocket size={16} className="text-yellow-400" /> From Zero to First Business — the full guide</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Everything below is the actual sequence: pick → validate → plan → register → sell → grow. Most first businesses
-                die from step-skipping (building for months before checking anyone will pay) — follow the order.
-              </p>
-            </div>
             <Fold title="Step 1 — Pick the Right First Business" tag="Boring beats brilliant for business #1" items={[
               ['The first-business filter', 'Low startup cost (under £500), sells a service not a product (services need no inventory or manufacturing), you can deliver it with skills from the Skills tab, customers are reachable by you directly.'],
               ['Best first businesses at uni', 'Freelance service (editing/design/web) → agency · fitness coaching · tutoring your strong subjects (£25-40/h!) · reselling/flipping · content-based (slow but compounds) · events/promotions at uni.'],
@@ -238,29 +193,18 @@ export default function Money() {
               ['Build leverage while waiting', 'A strong Instagram (Style tab\'s presence guide) with clean fitness/style content gets you scouted AND gives brands a reason to book you directly. Many working "models" now are physique + audience, no agency.'],
               ['Treat it as a side quest', 'Modelling income is lumpy and career length is short. It stacks beautifully on top of the degree + skill + business path — it should never replace them.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== INVESTING ===== */}
         {/* ============ CLOTHING BRAND — idea to first drop ============ */}
         {tab === 'brand' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <OneThing points={[
               'Audience first, one hero product, samples always. The logo is the badge; the brand is who it is for and what it stands for.',
               'A clothing logo must work in one colour, tiny, and embroidered on a cap. Sketch 50, vectorise 3, test 1.',
               'No tech pack, no product: exact measurements, fabric GSM, Pantone colours and logo placement in centimetres.',
             ]} />
-            <div className="bg-[#111] border border-yellow-500/25 rounded-2xl p-4">
-              <p className="font-hud text-[11px] font-bold uppercase tracking-[0.2em] text-yellow-300 mb-2.5">The six steps</p>
-              <div className="grid grid-cols-2 gap-2">
-                {BRAND_STEPS.map(([t, d]) => (
-                  <div key={t} className="rounded-xl bg-black/30 px-3 py-2">
-                    <p className="text-xs font-bold text-yellow-100">{t}</p>
-                    <p className="text-[11px] text-gray-500 leading-snug">{d}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
             <Fold title="The honest start" tag="Audience first, one product, hats are the smart first move" items={[
               ['The honest reality first', 'Clothing is a brutal, crowded market with real upfront cost and real inventory risk. What actually sells is not "nice designs" — it is a BRAND people want to belong to. Gymshark started as a teenager screen-printing in a garage with an audience built first. The audience is the moat; the clothes are the product.'],
               ['Build the audience BEFORE the stock', 'This is the single biggest lever and where most people get it backwards. Document your training, your physique journey, your football — build 5-10k engaged followers who care what you wear. Then your first drop sells out to people who already trust you, instead of you begging strangers on ads.'],
@@ -302,20 +246,12 @@ export default function Money() {
               ['They quit after drop one', 'The first drop rarely sells out. Brands are built over years of consistent posting, iterating on product, and slowly growing a following. Treat drop one as tuition, not a verdict.'],
               ['Your unfair advantage', 'You genuinely train — gym, football, Muay Thai, padel. You can test product in real conditions and speak credibly to people who do the same. That authenticity is exactly what the huge faceless brands cannot manufacture.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {tab === 'invest' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Emergency fund first, then a Stocks & Shares ISA with a global index fund, automated monthly.", "Low fees and time in the market beat picking stocks. Do not touch it when it drops."]} />
-            <div className="card-premium p-5">
-              <h3 className="font-bold mb-2 flex items-center gap-2"><TrendingUp size={16} className="text-yellow-400" /> Being Smart With Money — the whole thing in order</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Investing is the easy part — it is about six decisions total, then decades of leaving it alone.
-                What separates people is doing them in the right ORDER. Work down this page top to bottom; do not skip
-                to picking funds before the steps above it are done.
-              </p>
-            </div>
             <Block title="Step 0 — Do these BEFORE you invest a penny" items={[
               ['1. Kill high-interest debt first', 'Credit cards, overdrafts, buy-now-pay-later at 20-40% APR. Paying that off is a GUARANTEED 20-40% return — no investment on earth reliably beats that. Student loans are different (see Tax tab), don\'t rush those.'],
               ['2. Build a 3-month emergency fund', 'In an easy-access savings account, not invested. This is what stops you selling investments at the worst possible moment when your laptop dies or you lose income. Boring, and the reason most portfolios survive.'],
@@ -366,12 +302,12 @@ export default function Money() {
               ['Milestones that matter', '£1k emergency buffer → 3-month emergency fund → first £10k invested (the hardest) → £100k (compounding takes over from here — Charlie Munger\'s famous line) → your freedom number.'],
               ['Freedom is bought monthly', 'Every £100 invested ≈ £4-5/year of permanent passive income. Reframe purchases in those terms and impulse spending gets very honest very fast.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== TRADING ===== */}
         {tab === 'trading' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <Tldr points={[
               'The boring path — a global index fund inside an ISA, monthly, left alone — beats most active traders. That is the default.',
               'If you still trade: one setup, 1-2% risk per trade, and 100 journalled trades before you judge whether you have an edge.',
@@ -393,16 +329,6 @@ export default function Money() {
                 mostly monetising hope. Trading is a real skill with a brutal filter — treat it like the stats say, not like TikTok says.
                 Nothing here is financial advice; it's the map of the territory.
               </p>
-            </div>
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3">
-              <p className="text-gray-400 text-xs leading-relaxed mb-2">
-                Before any of this: the boring, evidence-backed path &mdash; index funds in a Stocks &amp; Shares ISA,
-                automated monthly, left alone for decades &mdash; beats most active traders over any long period. That
-                is the default, and it lives in its own tab rather than being restated here.
-              </p>
-              <Link to="/money?tab=invest" className="inline-block text-[11px] font-bold bg-yellow-500/10 border border-yellow-500/25 text-yellow-200 px-3 py-1.5 rounded-full">
-                Money &rarr; Investing
-              </Link>
             </div>
             <Block title="If You Still Want to Learn Active Trading" items={[
               ['Paper trade for 6 months minimum', 'Demo account, real strategy, full journal of every trade and why. If you can\'t beat the market on paper, you\'ll just lose real money faster.'],
@@ -442,18 +368,7 @@ export default function Money() {
               ['Volume indicators', 'On-balance volume and similar tools track whether volume is flowing into or out of an asset — divergences (price rising while volume-based indicators fall) can warn of a weakening move before price confirms it.'],
               ['The honest limitation', 'No indicator predicts the future — they all describe what already happened, with varying lag. Their real value is removing emotional guesswork and giving you consistent, repeatable rules to backtest and follow.'],
             ]} />
-            <div className="bg-gradient-to-br from-amber-500/12 to-[#111] border border-amber-500/25 rounded-2xl p-5">
-              <h3 className="font-black text-amber-300 mb-1">Intermediate — price action and "smart money" concepts</h3>
-              <p className="text-gray-500 text-xs leading-relaxed">
-                This is the language you will hear in every NAS100 / ICT / SMC video: market structure, liquidity,
-                FVGs, order blocks, CHoCH, CISD. Below is what each one actually means, how to mark it on a chart,
-                how it fails, and the honest verdict on the whole framework. Read them in order — each builds on the
-                one above. Then drill them on real-looking charts in the Quiz.
-              </p>
-              <Link to="/backtest?mode=quiz" className="inline-block mt-3 text-[11px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-200 px-3 py-1.5 rounded-full">
-                Drill these &rarr; Backtest Lab &middot; Quiz
-              </Link>
-            </div>
+            <div className="pt-3"><h3 className="text-[17px] font-semibold text-white">Price action and “smart money”</h3><p className="text-[14px] text-gray-400 leading-snug mt-1">The language in every NAS100 and ICT video, in order, with the honest verdict at the end. <Link to="/backtest?mode=quiz" className="text-cyan-300 font-semibold">Practise on charts</Link></p></div>
             <Fold title="1. Market structure — the base layer everything sits on" tag="Learn this before any of the fancy terms" items={[
               ['What structure actually is', 'Price does not move in a line, it moves in swings. An uptrend is a stack of higher highs and higher lows; a downtrend is lower highs and lower lows. Everything below — BOS, CHoCH, order blocks — is just describing what happens at those swing points. If you cannot mark swing highs and lows accurately, nothing else will work.'],
               ['How to mark it', 'On your chart, dot every obvious swing high and swing low. Join them. You now have structure. Use a higher timeframe than you trade on to decide the direction, and your trading timeframe to find the entry — a 5-minute chart in isolation will have you fighting a daily downtrend.'],
@@ -532,21 +447,14 @@ export default function Money() {
               ['Leverage pushed at beginners', '100x leverage means a 1% move wipes you. Brokers push it because your loss is often their gain.'],
               ['"Guaranteed returns"', 'The two words that always mean scam. Real markets guarantee nothing.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== TAX ===== */}
         {tab === 'tax' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Open a Stocks & Shares ISA — everything inside is tax-free.", "Side income over £1,000 a year means a self assessment. Keep records from day one."]} />
-            <div className="card-premium p-5">
-              <h3 className="font-bold mb-2 flex items-center gap-2"><Banknote size={16} className="text-yellow-400" /> Tax — the thing nobody teaches you</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                UK figures for the <span className="text-yellow-300 font-semibold">2026/27 tax year</span>. Most thresholds are frozen
-                until April 2031, so these hold for a while — but always confirm on gov.uk before acting.
-                This is general information, not personal tax advice.
-              </p>
-            </div>
+            <p className="text-[13px] text-gray-400 leading-relaxed px-1">UK figures for the <span className="text-white font-semibold">2026/27 tax year</span>. Most thresholds are frozen until April 2031. General information, not personal advice: check gov.uk before acting.</p>
             <Fold title="Actually do this — opening a Stocks & Shares ISA" tag="Start to finish, about 20 minutes" items={[
               ['1. Check you are eligible', 'You must be 18+ and a UK resident. You get one £20,000 allowance per tax year across ALL your ISAs combined — it resets every 6 April and does not roll over, so an unused year is gone.'],
               ['2. Pick a platform', 'For a beginner investing small monthly amounts, the main considerations are platform fee and fund choice. Trading 212 and InvestEngine charge no platform fee on their basic offerings. Vanguard is the classic low-cost option but only sells its own funds. Hargreaves Lansdown has the best interface and the highest fees. Any of them is fine — the fee difference on £100/month is pennies, so do not spend three weeks comparing.'],
@@ -629,12 +537,12 @@ export default function Money() {
                 owing HMRC six figures years later. If it sounds clever and it is not an ISA or a pension, it probably is not legal.
               </p>
             </div>
-          </div>
+          </Deck>
         )}
 
         {/* ===== ECONOMICS ===== */}
         {tab === 'econ' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Interest rates move everything: mortgages, savings, and what stocks are worth.", "Turn news into one question: does this change what I should do with my money this year? Usually the answer is no."]} />
             <div className="bg-gradient-to-br from-yellow-500/15 to-[#111] border border-yellow-500/30 rounded-2xl p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
@@ -721,12 +629,12 @@ export default function Money() {
               ['Watch direction and trend, not single prints', 'One month of data is noise. Three to six months is a trend. Central banks think in trends; so should you.'],
               ['Know which numbers touch YOUR life', 'Inflation (your purchasing power and pay rises), Bank Rate (your mortgage and savings), and Budget announcements (your take-home and ISA/CGT rules). Most of the rest is spectator sport.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== MINDSET ===== */}
         {tab === 'mindset' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Money follows skill. Pick one skill that pays and put an hour a day into it for 90 days.", "Spend less than you earn, automate saving the day you get paid, and never carry card debt.", "Earn your first £1 online — it proves the whole thing works."]} />
             <Block title="Money Rules to Live By" items={[
               ['Earn more > save more (at the start)', 'You can\'t frugal your way from £200/month. Early on, 90% of energy goes into raising income; saving optimises what earning creates.'],
@@ -735,30 +643,20 @@ export default function Money() {
               ['Avoid consumer debt like injury', 'Credit-card and BNPL interest is compounding working AGAINST you. If you can\'t buy it twice in cash, you can\'t afford it once.'],
               ['Skills compound like money', 'Every skill multiplies the others — editing × sales × an audience is a career; each alone is a gig. Stack deliberately.'],
             ]} />
-            <div className="bg-[#111] border border-white/8 rounded-2xl p-5">
-              <h3 className="font-bold mb-3 flex items-center gap-2"><Brain size={16} className="text-yellow-400" /> Wealth Psychology</h3>
-              <div className="space-y-3">
-                {[
-                  ['Long games only', 'Every real fortune is 5-10 years of compounding that looked like nothing for the first 2. The people who made it are the ones who didn\'t quit in the flat part of the curve.'],
-                  ['Proximity is currency', 'Income gravitates to the average of your circle. Find the gym-rat equivalent of money: people building things. Online communities count.'],
-                  ['Sell solutions, not time', 'Wages price your hours; businesses price the problem solved. The shift from "what do I get paid?" to "what problem can I own?" is the whole game.'],
-                  ['Boredom tolerance = edge', 'The money is in doing the unsexy thing (outreach, reps, posting, journaling trades) daily for months. Everyone knows what to do; almost nobody does it long enough.'],
-                  ['Never let money idle as identity', 'The point is options and freedom, not the scoreboard. Broke with discipline beats rich with panic — and usually becomes rich anyway.'],
-                ].map(([t, d]) => (
-                  <div key={t}>
-                    <p className="font-semibold text-sm text-gray-200">{t}</p>
-                    <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <Block title="Wealth psychology" tag="Five ideas that outlast any method" items={[
+              ['Long games only', 'Every real fortune is 5-10 years of compounding that looked like nothing for the first two.'],
+              ['Proximity is currency', 'Income drifts to the average of your circle. Find people building things. Online counts.'],
+              ['Sell solutions, not time', 'Wages price your hours, businesses price the problem. Ask "what problem can I own?"'],
+              ['Boring is the edge', 'Outreach, reps, posting, journalling, daily for months. Everyone knows it, almost nobody does it.'],
+              ['Money is not who you are', 'The point is options and freedom, not the scoreboard.'],
+            ]} />
             <Block title="The 90-Day Money Sprint" accent="text-yellow-300" items={[
               ['Days 1-30: skill', '2h/day learning + doing your chosen skill. Output daily, consume max 30 min of tutorials — making beats watching.'],
               ['Days 31-60: proof', 'Build 3-5 portfolio pieces. Free or cheap work for real people in exchange for testimonials and results you can screenshot.'],
               ['Days 61-90: outreach', '20 targeted DMs/emails a day, every day. Track responses in a sheet. First paying client usually lands between message 100-300 — most people quit at 30.'],
               ['Then: raise and repeat', 'Every 3 clients, raise prices 25-50%. Reinvest the first £500 into better tools, not a celebration purchase.'],
             ]} />
-          </div>
+          </Deck>
         )}
       </div>
       <BottomNav />

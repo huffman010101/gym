@@ -6,15 +6,6 @@
 
 export interface BrandGroup { title: string; tag: string; items: [string, string][] }
 
-export const BRAND_STEPS: [string, string][] = [
-  ['1 · Brand', 'Who it is for, what it stands for, the name — checked and available.'],
-  ['2 · Logo', 'Sketch, vectorise, test small and embroidered, lock the files.'],
-  ['3 · Product', 'One hero piece: reference garment, flats, tech pack.'],
-  ['4 · Samples', 'Prototype → fit → pre-production. Never skip.'],
-  ['5 · Audience', 'Build the waitlist while the samples are being made.'],
-  ['6 · Drop', 'Small run or pre-order, real photos, launch day, reinvest.'],
-];
-
 export const BRAND_GUIDE: BrandGroup[] = [
   {
     title: 'Step 1 — The brand before the clothes', tag: 'Who it is for and what it stands for', items: [

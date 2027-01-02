@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, CircleDot } from 'lucide-react';
+import Deck, { Topic, type TopicProps } from '../components/Deck';
+import { useSearchParams } from 'react-router-dom';
+import { CircleDot } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { PADEL_TECH, PADEL_STRATEGY } from '../data/docNotes';
@@ -14,48 +15,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'walls', label: 'Wall Play' },
 ];
 
-function Block({ title, items, accent = 'text-sky-300' }: { title: string; items: [string, string][]; accent?: string }) {
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl p-5">
-      <h3 className={`font-bold mb-3 ${accent}`}>{title}</h3>
-      <div className="space-y-3">
-        {items.map(([t, d]) => (
-          <div key={t}>
-            <p className="font-semibold text-sm text-gray-200">{t}</p>
-            <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+type FoldProps = { title: string; tag?: string; items: [string, string][]; accent?: string };
+function Fold(p: FoldProps) { return <Topic {...Fold.asTopic(p)} wide />; }
+Fold.asTopic = ({ title, tag, items }: FoldProps): TopicProps => ({ title, tag, items });
+const Block = Fold;
 
-function Fold({ title, tag, items }: { title: string; tag: string; items: [string, string][] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-        <div>
-          <p className="font-bold text-gray-100">{title}</p>
-          <p className="text-xs text-sky-400/70 mt-0.5">{tag}</p>
-        </div>
-        <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5 space-y-3">
-            {items.map(([t, d]) => (
-              <div key={t}>
-                <p className="font-semibold text-sm text-gray-200">{t}</p>
-                <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Padel() {
   const [params] = useSearchParams();
@@ -80,25 +44,13 @@ export default function Padel() {
 
         {/* ===== THE PLAN ===== */}
         {tab === 'plan' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Padel is won at the net. Everything you practise should help you get there and stay there.", "Two hours of drills a week beats five hours of just playing.", "Master the bandeja before anything flashy."]} />
-            <div className="card-premium p-5">
-              <h3 className="font-bold mb-2">The one thing that separates levels</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Amateurs play. Good players drill. That is genuinely most of the gap. Competitive players spend the
-                majority of their court time on repetition of specific shots; the average club player spends
-                essentially none and wonders why they have been the same standard for two years.
-              </p>
-            </div>
+            <Block title="Why drills beat matches" tag="Good players drill. That is most of the gap" items={[
+              ['Matches show, drills fix', 'The ball comes once, you hit it the way you already hit it, and the point moves on. A match tells you which shot to go and repeat.'],
+              ['What better players do', 'Most of their court time is one shot, over and over. The average club player does none, and stays the same for two years.'],
+            ]} />
 
-            <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl px-4 py-3.5">
-              <p className="text-xs text-amber-200/85 leading-relaxed">
-                <span className="font-bold">Matches do not teach technique, they reveal it.</span> You cannot fix a
-                bandeja in a match — the ball comes once, you hit it however you already hit it, and the point moves
-                on. Repetition changes the shot; matches tell you which shot to go and repeat. You need both, in that
-                order.
-              </p>
-            </div>
 
             <Block title="Your padel week" items={[
               ['1-2 drilling sessions', 'Structured repetition of specific shots with a partner or coach. This is the session that actually raises your level, and it is the one most people never book.'],
@@ -149,12 +101,12 @@ export default function Padel() {
               ['Reactive agility', 'A partner calling a direction, or a ball dropped for you to chase. Pre-planned cone drills never train the decision, which is the half padel actually demands.'],
               ['Do not run a separate padel programme', 'One gym plan covers all of it. These are the four things to bias toward within it, not a second routine.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== TECHNIQUE ===== */}
         {tab === 'technique' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Continental grip for almost everything, compact swings, contact out in front.", "The bandeja keeps you at the net — it is your most important shot.", "Lob to get back to the net; smash only what you can finish."]} />
             <Block title="Grip & Ready Position" items={[
               ['Continental grip, always', 'Hold it like shaking hands with the racket edge-on — same grip for forehand, backhand, and volleys. Switching grips mid-point is what beginners waste years on; padel rewards one grip mastered deeply.'],
@@ -212,12 +164,12 @@ export default function Padel() {
               ['Vibora — the spin smash', 'A sliced, angled smash hit across your body that skids sideways off the wall or ground, much harder to read and return than a flat remate. Learn remate first, then add vibora as your point-ending variety.'],
             ]} />
             {PADEL_TECH.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
-          </div>
+          </Deck>
         )}
 
         {/* ===== STRATEGY ===== */}
         {tab === 'strategy' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Two of you at the net win most points. Move as a pair, like connected by a rope.", "Aim down the middle and at feet. Most points are lost, not won."]} />
             <Block title="Court Position — the whole game in one rule" items={[
               ['Get to the net, stay at the net', 'Padel is won and lost at the net. The team at the net controls the point; the team stuck at the back is defending. Every rally, your first job is advancing forward safely.'],
@@ -230,12 +182,12 @@ export default function Padel() {
               ['Serve to set up your net game', 'Serve, then advance immediately behind it. The serve-and-advance pattern is how you get to the net position that wins padel points.'],
             ]} />
             {PADEL_STRATEGY.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
-          </div>
+          </Deck>
         )}
 
         {/* ===== WALL PLAY ===== */}
         {tab === 'walls' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Let it come off the glass — the wall gives you time, not trouble.", "Turn side-on early, move back with the ball, hit after the rebound drops."]} />
             <Block title="Reading the Glass" items={[
               ['The wall is your friend, not your enemy', 'Balls off the back glass are still very playable — the bounce is predictable once you\'ve read enough of them. Panic at the wall loses more points than the wall itself does.'],
@@ -252,7 +204,7 @@ export default function Padel() {
               ['The wall extends the court, don\'t fear it', 'Once comfortable, you can deliberately send balls into the back glass to buy an extra half-second to recover position — it\'s a tool, not just a defensive accident.'],
               ['Vibora off the side wall', 'An angled smash that clips the side glass on the way down becomes almost unreturnable — the reason it\'s the shot advanced players lean on to finish points.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
       </div>

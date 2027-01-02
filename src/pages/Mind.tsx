@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
+import Deck, { Points, Topic, type TopicProps } from '../components/Deck';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Brain, Flame, MessageCircle, Lock, Unlock, Sparkles, Mic2, Eye, ChevronDown, Heart, BookOpen, ListChecks, Compass, Moon } from 'lucide-react';
+import { Brain, Flame, MessageCircle, Lock, Unlock, Sparkles, Mic2, Eye, ChevronDown, Heart, ListChecks, Compass, Moon } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { CaveHero, AlfredCard, Stations, SkinBackdrop, skinsOn } from '../components/Skins';
 import { skin } from '../lib/themes';
-import { Monitor, Archive, FlaskConical, Users, Shield, Dumbbell, Clock, KeyRound } from 'lucide-react';
+import { GraduationCap, Banknote, ChevronRight, Monitor, Archive, FlaskConical, Users, Shield, Dumbbell, Clock, KeyRound } from 'lucide-react';
 import KnowYourself from '../components/KnowYourself';
 import MyNotes from '../components/MyNotes';
 import NinetyHard from '../components/NinetyHard';
@@ -51,55 +52,11 @@ function Tldr({ points }: { points: string[] }) {
   return <OneThing points={points} />;
 }
 
-function GStep({ n, title, desc, products }: { n: string; title: string; desc: string; products?: string[] }) {
-  return (
-    <div className="flex items-start gap-3">
-      <div className="w-8 h-8 rounded-lg bg-pink-500/10 border border-pink-500/25 flex items-center justify-center flex-shrink-0 text-pink-400 font-black text-[11px] mt-0.5">{n}</div>
-      <div className="flex-1">
-        <p className="font-semibold text-sm text-gray-200">{title}</p>
-        <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
-        {products && (
-          <div className="flex flex-wrap gap-1.5 mt-1.5">
-            {products.map(p => <span key={p} className="text-[10px] bg-white/5 border border-white/10 text-gray-400 px-2 py-0.5 rounded-full">{p}</span>)}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+type FoldProps = { title: string; tag?: string; children: React.ReactNode; defaultOpen?: boolean };
+function GFold(p: FoldProps) { return <Topic {...GFold.asTopic(p)} wide />; }
+GFold.asTopic = ({ title, tag, children }: FoldProps): TopicProps => ({ title, tag, children });
 
-function GFold({ title, tag, children, defaultOpen = false }: { title: string; tag?: string; children: React.ReactNode; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden press">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-        <div>
-          <p className="font-bold text-gray-100">{title}</p>
-          {tag && <p className="text-xs text-pink-400/70 mt-0.5">{tag}</p>}
-        </div>
-        <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5 space-y-3">{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GPairs({ items }: { items: [string, string][] }) {
-  return (
-    <div className="space-y-3">
-      {items.map(([t, d]) => (
-        <div key={t}>
-          <p className="font-semibold text-sm text-gray-200">{t}</p>
-          <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
+function GPairs({ items }: { items: [string, string][] }) { return <Points items={items} />; }
 
 function GCallout({ title, text, tone = 'amber' }: { title: string; text: string; tone?: 'amber' | 'red' | 'emerald' }) {
   const tones = {
@@ -115,9 +72,8 @@ function GCallout({ title, text, tone = 'amber' }: { title: string; text: string
 }
 
 // Groups of notes from the owner's doc, each as a collapsed fold.
-function NoteFolds({ groups }: { groups: NoteGroup[] }) {
-  return <>{groups.map(g => <GFold key={g.title} title={g.title} tag={g.tag}><GPairs items={g.items} /></GFold>)}</>;
-}
+function NoteFolds(p: { groups: NoteGroup[] }) { return <Deck>{NoteFolds.asTopic(p).map(t => <Topic key={t.title} {...t} />)}</Deck>; }
+NoteFolds.asTopic = ({ groups }: { groups: NoteGroup[] }): TopicProps[] => groups.map(({ title, tag, items }) => ({ title, tag, items }));
 
 function GLists({ left, right, leftTitle, rightTitle }: { left: string[]; right: string[]; leftTitle: string; rightTitle: string }) {
   return (
@@ -134,56 +90,30 @@ function GLists({ left, right, leftTitle, rightTitle }: { left: string[]; right:
   );
 }
 
-// Collapsed by default so a tab reads as a list of headlines, not a wall.
-function Card({ title, items, icon: Icon }: { title: string; items: [string, string][]; icon: typeof Brain }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left">
-        <div className="flex items-center gap-2 min-w-0">
-          <Icon size={16} className="text-pink-400 flex-shrink-0" />
-          <h3 className="font-bold">{title}</h3>
-        </div>
-        <span className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-[10px] text-gray-600">{items.length}</span>
-          <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-        </span>
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5 space-y-3">
-            {items.map(([t, d]) => (
-              <div key={t}>
-                <p className="font-semibold text-sm text-gray-200">{t}</p>
-                <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+type CardProps = { title: string; items: [string, string][]; icon: typeof Brain };
+function Card(p: CardProps) { return <Topic {...p} wide />; }
+Card.asTopic = (p: CardProps): TopicProps => p;
 
-function Collapsible({ title, tag, children }: { title: string; tag?: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden press">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-        <div>
-          <p className="font-bold text-gray-100">{title}</p>
-          {tag && <p className="text-xs text-pink-400/70 mt-0.5">{tag}</p>}
-        </div>
-        <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5">{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+
+const PILLARS: [string, string, string, string, string][] = [
+  ['Body', 'Trains every session in the plan, eats enough to grow, sleeps eight hours.', 'Every lift up, waist down, a visibly different frame.', '/programs', 'Gym'],
+  ['Looks', 'A fresh cut every 3-4 weeks, skin routine twice a day, clothes that fit at 6ft 4.', 'Clear skin, a haircut picked for your face, a wardrobe of ten pieces that all work.', '/looksmax', 'Looks'],
+  ['Social life', 'Talks to everyone, listens properly, hosts things, knows people in several circles.', '50 new people met, two societies or teams, one thing hosted a month.', '/mind?tab=social', 'People'],
+  ['Women', 'Goes out to have fun, starts conversations easily, shows interest without needing it back.', '100 conversations started, a handful of dates. Count attempts, not results.', '/mind?tab=secret', 'Game Plan'],
+  ['Uni', 'Turns up, does the work in focused blocks, is known by the lecturers.', 'A first or a high 2:1 pace, no all-nighters, nothing handed in late.', '/uni', 'Uni & Brain'],
+  ['Career and money', 'Has a direction, builds a skill people pay for, applies early.', 'CV done, 20 applications or one internship, one skill visibly better.', '/money', 'Money'],
+];
+const PILLAR_ICON = [Dumbbell, Sparkles, Users, Heart, GraduationCap, Banknote];
+const HIS_RULES: [string, string, string][] = [
+  ['Keep your word to yourself', 'Confidence is evidence. Every kept promise is proof you can rely on yourself; every broken one teaches the opposite.', 'Make one small promise before noon and keep it.'],
+  ['Slow down', 'Rushed speech, fast walking and instant reactions read as nervous. Calm reads as someone who is not worried about the outcome.', 'Speak 20% slower in every conversation today.'],
+  ['Be warm first', 'Smile, eye contact, say hello before they do. Warmth plus composure is what people mean by charisma.', 'Be the first to greet three people today.'],
+  ['Listen like it is the only thing happening', 'People remember how you made them feel, and nothing makes them feel better than being properly heard.', 'In one conversation, ask three follow-up questions before you talk about yourself.'],
+  ['Hold your frame', 'Do not over-explain, do not change your opinion just to be agreeable, stay amused rather than wounded when teased.', 'When someone teases you, agree and exaggerate it instead of defending yourself.'],
+  ['Do one scared thing a day', 'Nerves shrink with repetitions, never with more thinking. The discomfort is the training.', 'One approach, one honest opinion, or one ask you would normally avoid.'],
+  ['Want it, do not need it', 'Neediness leaks through your body before your words. Having your own life full is what makes you unpressed.', 'Tonight, count what you did rather than how it went.'],
+  ['Look after the vessel', 'Posture, grooming, training and sleep change how people read you before you speak — and how you feel walking in.', 'Three posture checks today: chin level, shoulders down and back.'],
+];
 
 export default function Mind() {
   const [params] = useSearchParams();
@@ -244,7 +174,7 @@ export default function Mind() {
 
         {/* ============ START HERE — the whole section on one screen ============ */}
         {tab === 'him' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <Tldr points={[
               'The guy people are in awe of is not chasing anything. He has a full life — training, mates, uni, a plan — and people want in on it.',
               'Confident is keeping promises to yourself. Charismatic is making people feel heard. Both are habits, not personality.',
@@ -254,62 +184,20 @@ export default function Mind() {
 
             <NinetyHard />
 
-            <div className="bg-[#111] border border-pink-500/25 rounded-2xl p-5">
-              <h3 className="font-bold text-pink-200 mb-1">Who he is — six pillars</h3>
-              <p className="text-gray-500 text-xs leading-relaxed mb-4">Each one has a standard, a 90-day target and the place in this app where it gets done. Weak in one, and the others carry less weight.</p>
-              <div className="space-y-3">
-                {([
-                  ['Body', 'Trains four times a week, eats enough to grow, sleeps eight hours.', '+4-5kg lean, every lift up, a visibly different frame.', '/programs', 'Gym'],
-                  ['Looks', 'A fresh cut every 3-4 weeks, skin routine twice a day, clothes that fit at 6ft 4.', 'Clear skin, a haircut picked for your face, a wardrobe of ten pieces that all work.', '/looksmax', 'Looks'],
-                  ['Social life', 'Talks to everyone, listens properly, hosts things, knows people in several circles.', '50 new people met, two societies or teams, one thing hosted a month.', '/mind?tab=social', 'People'],
-                  ['Women', 'Goes out to have fun, starts conversations easily, shows interest without needing it back.', '100 conversations started, a handful of dates. Count attempts, not results.', '/mind?tab=secret', 'Game Plan'],
-                  ['Uni', 'Turns up, does the work in focused blocks, is known by the lecturers.', 'A first or a high 2:1 pace, no all-nighters, nothing handed in late.', '/uni', 'Uni & Brain'],
-                  ['Career and money', 'Has a direction, builds a skill people pay for, applies early.', 'CV done, 20 applications or one internship, one skill visibly better.', '/money', 'Money'],
-                ] as [string, string, string, string, string][]).map(([name, standard, target, to, label], i) => (
-                  <div key={name} className="flex gap-3">
-                    <span className="font-orbitron text-pink-300/80 text-sm w-5 flex-shrink-0 mt-0.5">{i + 1}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold text-sm text-gray-100">{name}</p>
-                        <Link to={to} className="text-[10px] font-hud font-bold uppercase tracking-wider text-pink-300 hover:underline flex-shrink-0">{label} →</Link>
-                      </div>
-                      <p className="text-gray-400 text-xs leading-relaxed mt-0.5">{standard}</p>
-                      <p className="text-xs text-pink-200/90 mt-1"><span className="font-hud font-bold uppercase tracking-wider text-[10px] text-pink-400 mr-1.5">90 days</span>{target}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-[#111] border border-pink-500/25 rounded-2xl p-5">
-              <h3 className="font-bold text-pink-200 mb-1">The eight rules</h3>
-              <p className="text-gray-500 text-xs leading-relaxed mb-4">
-                You will never be perfect at all of them. Pick the one that is your biggest gap, run its rep every day for a
-                month, then add the next.
-              </p>
-              <div className="space-y-4">
-                {[
-                  ['Keep your word to yourself', 'Confidence is evidence. Every kept promise is proof you can rely on yourself; every broken one teaches the opposite.', 'Make one small promise before noon and keep it.'],
-                  ['Slow down', 'Rushed speech, fast walking and instant reactions read as nervous. Calm reads as someone who is not worried about the outcome.', 'Speak 20% slower in every conversation today.'],
-                  ['Be warm first', 'Smile, eye contact, say hello before they do. Warmth plus composure is what people mean by charisma.', 'Be the first to greet three people today.'],
-                  ['Listen like it is the only thing happening', 'People remember how you made them feel, and nothing makes them feel better than being properly heard.', 'In one conversation, ask three follow-up questions before you talk about yourself.'],
-                  ['Hold your frame', 'Do not over-explain, do not change your opinion just to be agreeable, stay amused rather than wounded when teased.', 'When someone teases you, agree and exaggerate it instead of defending yourself.'],
-                  ['Do one scared thing a day', 'Nerves shrink with repetitions, never with more thinking. The discomfort is the training.', 'One approach, one honest opinion, or one ask you would normally avoid.'],
-                  ['Want it, do not need it', 'Neediness leaks through your body before your words. Having your own life full is what makes you unpressed.', 'Tonight, count what you did rather than how it went.'],
-                  ['Look after the vessel', 'Posture, grooming, training and sleep change how people read you before you speak — and how you feel walking in.', 'Three posture checks today: chin level, shoulders down and back.'],
-                ].map(([rule, why, rep], i) => (
-                  <div key={rule} className="flex gap-3">
-                    <span className="font-orbitron text-pink-300/80 text-sm w-5 flex-shrink-0 mt-0.5">{i + 1}</span>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-sm text-gray-100">{rule}</p>
-                      <p className="text-gray-500 text-xs leading-relaxed mt-0.5">{why}</p>
-                      <p className="text-xs text-pink-200/90 mt-1"><span className="font-hud font-bold uppercase tracking-wider text-[10px] text-pink-400 mr-1.5">Today's rep</span>{rep}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+            <div className="pt-2"><h3 className="text-[19px] font-semibold text-white">Who he is</h3><p className="text-[14px] text-gray-400 mt-1">Six parts of a life, each with a 90-day target.</p></div>
+            {PILLARS.map(([name, standard, target, to, label], i) => (
+              <Topic key={name} title={name} tag={standard} icon={PILLAR_ICON[i]}>
+                <div className="deck-point"><p className="text-[12px] text-cyan-200 font-semibold">In 90 days</p><p className="text-[17px] text-white leading-snug mt-1">{target}</p></div>
+                <Link to={to} className="deck-next"><span className="text-[15px] font-semibold text-white">Work on it in {label}</span><ChevronRight size={20} className="text-cyan-300" /></Link>
+              </Topic>
+            ))}
+            <div className="pt-4"><h3 className="text-[19px] font-semibold text-white">Eight rules</h3><p className="text-[14px] text-gray-400 mt-1">Pick your biggest gap, do its rep every day for a month, then add the next.</p></div>
+            {HIS_RULES.map(([rule, why, rep]) => (
+              <Topic key={rule} title={rule} tag={`Today: ${rep[0].toLowerCase()}${rep.slice(1)}`}>
+                <div className="deck-point"><p className="text-[12px] text-cyan-200 font-semibold">Today’s rep</p><p className="text-[17px] text-white leading-snug mt-1">{rep}</p></div>
+                <p className="text-[15px] text-gray-300 leading-relaxed px-1">{why}</p>
+              </Topic>
+            ))}
 
             <Card icon={Flame} title="In the moment — quick fixes" items={[
               ['Nervous before approaching', 'Breathe out longer than you breathe in, three times. Then go within three seconds — waiting only feeds the nerves.'],
@@ -352,7 +240,7 @@ export default function Mind() {
               <GCallout title="The honest bit" text="Nobody is admired by everyone, and chasing that is just approval-seeking with extra steps. Aim to be respected by the people you respect. Keep the standards, do the reps, and the reputation comes after — usually later than you want, then faster than you expect." />
             </GFold>
 
-          </div>
+          </Deck>
         )}
 
         {tab === 'notes' && (
@@ -380,7 +268,7 @@ export default function Mind() {
 
         {/* ============ PEOPLE & CHARISMA — listening first, then everything social ============ */}
         {tab === 'social' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <Tldr points={[
               'Listen to understand, not to reply. Make people feel heard and they will want to be around you.',
               'Slow down everything — speech, walk, reactions. Warm first: smile, eye contact, say hello before they do.',
@@ -523,12 +411,12 @@ export default function Mind() {
               <Link to="/mind?tab=secret" className="block text-xs text-pink-300 hover:underline">Open the Game Plan — the warm-up, momentum rules, what to say and texting →</Link>
             </GFold>
 
-          </div>
+          </Deck>
         )}
 
         {/* ============ CONFIDENCE ============ */}
         {tab === 'confidence' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <Tldr points={[
               'Confidence is evidence, not a feeling. Keep small promises to yourself and it builds on its own.',
               'Do one scared thing a day. Nerves shrink with reps, never with more thinking.',
@@ -556,7 +444,7 @@ export default function Mind() {
               ]} />
             </GFold>
 
-            <GFold title="Earn it under the bar — push to failure, beat the logbook" tag="The confidence builder you already do four times a week" defaultOpen>
+            <GFold title="Earn it under the bar — push to failure, beat the logbook" tag="You already do this every session" defaultOpen>
               <GCallout title="Why it works" text="Confidence is evidence. Every set you finish when you wanted to quit, and every week the weight goes up, is proof you can do hard things. That proof carries over: the lad who stays under the bar for the last ugly rep is the same lad who walks over and says hello." />
               <GPairs items={[
                 ['The last set goes to failure', 'On the last set of every isolation and machine exercise, keep going until a clean rep will not move — not when it burns, when it stops. On big barbell lifts stop one rep short unless you have a spotter or safety pins.'],
@@ -602,12 +490,12 @@ export default function Mind() {
               ['Gratitude with teeth', 'Three specific things each night. It is what stops you needing the next win to feel okay.'],
               ['Guard the inputs', 'Doomscrolling, gossip, blackpill content — your mind eats what you feed it.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ============ DISCIPLINE ============ */}
         {tab === 'discipline' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <Tldr points={[
               'Your phone wins because it pays instantly. Put it in another room while you work and the fight is over.',
               'Effort before reward, always: the scroll comes after the work, never before it.',
@@ -655,7 +543,7 @@ export default function Mind() {
               ['Build more than you consume', 'Every day, make something: a rep, a page, a skill, a pound earned.'],
             ]} />
             <NoteFolds groups={DISCIPLINE_NOTES} />
-          </div>
+          </Deck>
         )}
 
         {/* ============ MORNING & NIGHT ============ */}
@@ -675,7 +563,7 @@ export default function Mind() {
               ))}
             </div>
             {routineView === 'morning' ? (
-              <>
+              <Deck>
                 <Card icon={ListChecks} title="The first hour — in order" items={[
                   ['1. Wake at the same time', 'Every day, within 30 minutes, weekends included. It is the anchor for everything else.'],
                   ['2. Water and daylight', '500ml of water, then 5-10 minutes outside. Daylight sets your body clock and wakes you faster than coffee.'],
@@ -696,9 +584,9 @@ export default function Mind() {
                   ['True or being made true', 'Only say what you are acting on. A line with no evidence behind it gets rejected by your own brain.'],
                   ['Then prove one', 'Pick one line and do something today that makes it true. That is what turns words into identity.'],
                 ]} />
-              </>
+              </Deck>
             ) : (
-              <>
+              <Deck>
                 <Link to="/" className="flex items-center justify-between rounded-2xl border border-yellow-400/30 bg-yellow-400/[0.06] px-4 py-3">
                   <div>
                     <p className="font-semibold text-sm text-yellow-100">Plan tomorrow</p>
@@ -719,7 +607,7 @@ export default function Mind() {
                   ['Cannot sleep?', 'After 20 minutes, get up, read somewhere dim, come back when sleepy. Lying there frustrated trains your brain that bed means awake.'],
                   ['Your WHOOP', 'Log it each morning on the command screen. Low recovery two days running usually means sleep, alcohol or stress.'],
                 ]} />
-              </>
+              </Deck>
             )}
           </div>
         )}
@@ -756,7 +644,7 @@ export default function Mind() {
         )}
 
         {tab === 'secret' && unlocked && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <div className="flex items-center justify-between">
               <p className="font-hud text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300/80 flex items-center gap-1.5"><Unlock size={12} /> Game Plan</p>
               <button onClick={relock} className="text-[11px] text-gray-500 hover:text-gray-300 flex items-center gap-1 py-2 -my-2"><Lock size={11} /> Lock it</button>
@@ -879,7 +767,7 @@ export default function Mind() {
             ]} />
             <NoteFolds groups={[GAME_NOTES[7]]} />
             <GCallout tone="emerald" title="The honest part" text="Kisses per night is a bad scoreboard, and clubs are the hardest venue there is. This is a skill, not a verdict on you — and being genuinely liked beats being briefly wanted." />
-          </div>
+          </Deck>
         )}
       </div>
       <BottomNav />
