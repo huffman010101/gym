@@ -15,6 +15,8 @@ import DailyAffirmation from '../components/DailyAffirmation';
 import SyncPanel from '../components/SyncPanel';
 import ThemePicker from '../components/ThemePicker';
 import { skiHidden } from '../lib/ski';
+import { summit } from '../lib/themes';
+import { YearStrip, artFor } from '../components/Summit';
 
 /*
  * Home is J.A.R.V.I.S., the Mind protocol, your daily plan, and the way into every section.
@@ -52,6 +54,8 @@ export default function Home() {
     try { return !!localStorage.getItem('gymforge_focus'); } catch { return false; }
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const smt = summit();
+  const pic = (to: string) => smt ? { ['--art' as string]: `url(${artFor(to)})` } : undefined;
 
   return (
     <main className="min-h-screen bg-transparent text-white pb-24">
@@ -67,6 +71,7 @@ export default function Home() {
       <section className="px-5 pb-5 max-w-4xl mx-auto">
         <DailyPlan />
       </section>
+      {smt && <section className="px-5 pb-5 max-w-4xl mx-auto"><YearStrip /></section>}
       <section className="px-5 pb-5 max-w-4xl mx-auto">
         <AccountabilityBot />
       </section>
@@ -77,7 +82,7 @@ export default function Home() {
         <div className="mb-3"><SearchBar /></div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {SECTIONS.map(({ to, icon: Icon, label, desc, color, border, bg }) => (
-            <Link key={to} to={to}
+            <Link key={to} to={to} style={pic(to)}
               className={`home-tile hud-frame bg-gradient-to-br ${bg} to-[#0b1017] border border-white/8 ${border} rounded-2xl p-4 transition-all hover:-translate-y-0.5 group press`}>
               <div className="flex items-center justify-between mb-3">
                 <div className={`home-tile-icon w-9 h-9 ${bg} rounded-xl flex items-center justify-center`}>
@@ -92,7 +97,7 @@ export default function Home() {
         </div>
 
         {!skiHidden() && (
-          <Link to="/ski" className="home-more hud-panel flex items-center gap-3 px-4 py-3.5 mt-3 press" data-testid="ski-tile">
+          <Link to="/ski" style={pic('/ski')} className={`home-more hud-panel flex items-center gap-3 px-4 py-3.5 mt-3 press ${smt ? 'smt-pic' : ''}`} data-testid="ski-tile">
             <Snowflake size={18} className="text-sky-300 flex-shrink-0" />
             <span className="flex-1 min-w-0">
               <span className="block text-[14px] font-bold text-gray-100">Skiing</span>

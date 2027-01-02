@@ -377,13 +377,21 @@ SearchBar entries and the `ski` goal in FocusMap. Online tests / HireVue / asses
 
 ### Look, measures and the meal plan
 
-- **Look — v116 (2026-12-22, "make the whole interface very good and as if it's from strong"):** the default is now **`clean`**: black page, flat
+- **Look — v119 Summit (2027-01-02, he sent a video of a dashboard and said "I like this design"):** the default is now **`summit`**, key `gymforge_look3`.
+  Home opens on a mountain with the day name standing behind the peak (`SummitHero`, `DAY_EM` = measured width per day), greeting and a glass "Up next" row with Start;
+  extra-wide heavy titles (Archivo, loaded in main.tsx as 'Archivo Wide'); charcoal cards with a thin edge; underlined tabs; a tinted picture per section on its header and
+  Home tile (`ART` in `Summit.tsx`; a new route needs an entry); `YearStrip` on Home (a square lights from logged workouts or lock-ins, never a checklist). Gym: `Rotation.tsx` shows Day 1-7 as
+  cards with the trained muscles lit, then a front-and-back figure with sets per muscle for the day, the round, or the last 7 days really done.
+  `Body.tsx` = flat SVG shapes (`data/bodyMap.ts`, generated, MIT notice must stay) under one shading picture, so lit muscles follow the accent; **no blend modes** (iPhone Safari).
+  Summit is built ON clean: it sets `data-look="clean"` + `data-summit`, so it inherits all clean rules; in code use `plain()` (summit or clean) and `summit()`, never `currentLook() === 'clean'`.
+  All pictures are original Blender renders in `src/assets/summit` (webp, precached); no stock photos, no copied branding (how to remake or add one: `scripts/art/README.md`). Put Home tile art in the `--art` variable, as the card rules use !important.
+- **Clean look — v116 (2026-12-22, "make the whole interface very good and as if it's from strong"), still selectable; its layout rules below also apply to Summit:** black page, flat
   `#1c1c1e` cards, one accent, the phone's own font, sentence case, no art, glow or gradients (`html[data-look="clean"]` block at the end of
-  index.css; own look, no copied branding). Key `gymforge_look2` (the old `gymforge_look` is ignored on purpose). In clean the second palette = the
+  index.css; own look, no copied branding). In clean the second palette = the
   first for every theme, the default theme is `cobalt` (Clean Blue), `skinsOn()` is false (no Bat/Cave/Aura, no Alfred or stations), `SectionHeader` is a
   large title (back link only off the tab bar), a short `TabBar` is a segmented control (`data-seg`), the boot screen is skipped, and Home opens
   with the greeting + `NextWorkout` (one-tap Start via `/programs?tab=plan&start=<id>`, used once then removed from the address). Labels are written in sentence case
-  in the source: `uppercase` only applies in the other looks. ThemePicker: Clean / Skins (= `modern`) / Classic (= `hud`).
+  in the source: `uppercase` only applies in the other looks. ThemePicker: Summit / Clean / Skins (= `modern`) / Classic (= `hud`).
 - **Workout is full screen in every look:** while one is open Programs renders no header, tabs or `BottomNav`. ⌄ hides it; `WorkoutBar` (in BottomNav, reads
   `gymforge_workout_active`) then shows time, sets and rest on every page, tap to resume. "This time" is behind ⓘ when the weight is simply unchanged.
 - **`modern` look:** (was the default: Space Grotesk + Inter via `@fontsource`, frosted cards, pill
@@ -496,7 +504,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v118`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v119`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

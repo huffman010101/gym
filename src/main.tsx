@@ -13,10 +13,13 @@ import '@fontsource/space-grotesk/latin-500.css';
 import '@fontsource/space-grotesk/latin-600.css';
 import '@fontsource/space-grotesk/latin-700.css';
 import './index.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import { startSync } from './lib/sync';
 import { startTheme } from './lib/themes';
 
 startTheme();
+// The extra-wide title face (Summit look). Added here because the package's own CSS also pulls in alphabets the app never uses.
+document.fonts?.add(new FontFace('Archivo Wide', `url(${archivo}) format('woff2')`, { weight: '100 900', stretch: '62% 125%', display: 'swap' }));
 startSync();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

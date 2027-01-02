@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, Palette, Check } from 'lucide-react';
-import { THEMES, currentTheme, setTheme, skinsOn, setSkins, currentLook, setLook, type Theme, type Look } from '../lib/themes';
+import { THEMES, currentTheme, setTheme, skinsOn, setSkins, currentLook, setLook, plain, type Theme, type Look } from '../lib/themes';
 
 /*
  * One slim row on Home that opens the colour schemes. Tapping a card
@@ -43,8 +43,8 @@ export default function ThemePicker() {
       </button>
       {open && (
         <div className="px-3 pb-3">
-          <div className="grid grid-cols-3 gap-2 mb-3" role="radiogroup" aria-label="Style">
-            {([['clean', 'Clean', 'Flat, simple, fast to read'], ['modern', 'Skins', 'Bat gym, the Cave, Aura'], ['hud', 'Classic', 'The J.A.R.V.I.S. grid']] as [Look, string, string][]).map(([id, name, line]) => (
+          <div className="grid grid-cols-2 gap-2 mb-3" role="radiogroup" aria-label="Style">
+            {([['summit', 'Summit', 'The mountain, muscle figures, big titles'], ['clean', 'Clean', 'Flat, simple, fast to read'], ['modern', 'Skins', 'Bat gym, the Cave, Aura'], ['hud', 'Classic', 'The J.A.R.V.I.S. grid']] as [Look, string, string][]).map(([id, name, line]) => (
               <button key={id} role="radio" aria-checked={look === id} onClick={() => { setLook(id); setLookState(id); setActive(currentTheme()); setSkinsState(skinsOn()); }}
                 className={`text-left rounded-xl border px-3 py-2.5 ${look === id ? 'border-cyan-300/60 bg-cyan-400/10' : 'border-white/8 bg-black/30'}`}>
                 <span className="block text-[13px] font-bold text-gray-100">{name}</span>
@@ -66,7 +66,7 @@ export default function ThemePicker() {
               </button>
             ))}
           </div>
-          {look !== 'clean' && <button onClick={() => { setSkins(!skins); setSkinsState(!skins); }}
+          {!plain() && <button onClick={() => { setSkins(!skins); setSkinsState(!skins); }}
             className="mt-2 w-full flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-black/30 px-3 py-2.5 text-left">
             <span>
               <span className="block text-[13px] font-semibold text-gray-200">Section skins</span>

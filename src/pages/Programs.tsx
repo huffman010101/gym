@@ -14,7 +14,10 @@ import Physique from './Physique';
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { BatHero, SkinBackdrop, skinsOn } from '../components/Skins';
-import { skin } from '../lib/themes';
+import { skin, summit } from '../lib/themes';
+import Rotation from '../components/Rotation';
+import Body, { VIEW } from '../components/Body';
+import { sessionSets } from '../lib/planCheck';
 import { SESSIONS, EXTRAS, isExtra, RULES, TRAINING, BEFORE_TRAINING, THE_GAME, PROGRESSION_EXAMPLE, SETS_BY_GOAL, HOW_REPS, WARMUP_SETS, ADJUSTING_FOOD, PLAYBOOK, focusOf, plannedSets, sessionById, supersetOf, itemNumbers, ALL_EXERCISES, type Ex, type Session, type SessId } from '../data/gymPlan';
 import { nextSession, upcoming, onKbBreak, SESSION_NAME, sessName, localDay, kickboxingDays, kickboxingType, DOW_NAMES, SPLIT, CYCLE, type Next, type Sess } from '../lib/cycle';
 import KickboxingDays from '../components/KickboxingDays';
@@ -112,6 +115,7 @@ function SessionCard({ s, idx, isNext, today, onStart }: { s: Session<SessId>; i
   const work = s.exercises.filter(e => e.progression !== 'none');
   const sets = work.reduce((t, e) => t + plannedSets(e), 0);
   const heavy = s.exercises.find(e => e.heavy);
+  const fig = summit() && !extra ? VIEW[s.id as Sess] : null;
   // Rows grouped so a superset sits in one bracket: [head exercise, partner?].
   const groups: Ex[][] = [];
   for (const e of s.exercises) {
@@ -124,10 +128,10 @@ function SessionCard({ s, idx, isNext, today, onStart }: { s: Session<SessId>; i
       ? 'bg-gradient-to-br from-orange-500/[0.16] via-[#15161d]/90 to-[#111218]/90 border-orange-400/45 shadow-[0_14px_36px_-16px_rgb(var(--g-500)/0.45)]'
       : 'bg-[#16171f]/75 border-white/[0.07] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]'}`} data-session={s.id}>
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left">
-        <span className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 text-2xl font-black font-hud ${isNext ? 'bg-orange-400 text-black' : extra ? 'bg-amber-500/15 text-amber-200' : 'bg-white/[0.06] text-gray-300'}`}>{extra ? '+' : idx}</span>
+        {fig ? <span className={`smt-thumb ${isNext ? 'w-[92px] h-[92px]' : 'w-14 h-14'}`}><Body side={fig.side} crop={fig.crop} sets={sessionSets(s.id as Sess)} /></span> : <span className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 text-2xl font-black font-hud ${isNext ? 'bg-orange-400 text-black' : extra ? 'bg-amber-500/15 text-amber-200' : 'bg-white/[0.06] text-gray-300'}`}>{extra ? '+' : idx}</span>}
         <span className="min-w-0 flex-1">
           <span className="flex items-center flex-wrap gap-x-2 gap-y-1">
-            <span className="font-black text-[17px] text-white leading-tight">{s.name}</span>
+            <span className="session-name font-black text-[17px] text-white leading-tight">{s.name}</span>
             {extra && <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-500/15 rounded-full px-2 py-0.5">Optional · home</span>}
             {isNext && <span className="text-[10px] font-black uppercase tracking-wider text-black bg-orange-300 rounded-full px-2 py-0.5">{today ? 'Today' : 'Next'}</span>}
           </span>
@@ -240,7 +244,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
         <p className="font-black text-orange-300 flex items-center gap-2"><RotateCw size={15} /> Your rotation</p>
         <p className="text-[11px] text-gray-500 tabular-nums">{next.doneSlots.length} of {SPLIT.filter(x => x !== 'rest').length} done this round</p>
       </div>
-      <ol className="grid grid-cols-7 gap-1 mt-3" aria-label="Day 1 Push, Day 2 Pull, Day 3 Shoulders, Day 4 Legs, Day 5 rest, Day 6 Chest, Back and Arms, Day 7 rest">
+      {summit() ? <Rotation next={next} onSlot={onSlot} finishedToday={finishedToday} /> : <ol className="grid grid-cols-7 gap-1 mt-3" aria-label="Day 1 Push, Day 2 Pull, Day 3 Shoulders, Day 4 Legs, Day 5 rest, Day 6 Chest, Back and Arms, Day 7 rest">
         {SPLIT.map((c, i) => {
           const done = next.doneSlots.includes(i);
           const on = i === onSlot;
@@ -253,7 +257,7 @@ function CycleCard({ next, finishedToday, onKb }: { next: Next; finishedToday: b
             </li>
           );
         })}
-      </ol>
+      </ol>}
       <p className="text-[11px] text-gray-500 mt-1.5">Not tied to weekdays: each day you train moves you one step on. Missed a day? Nothing is skipped — the rotation waits. A rest day is skipped if you already had a day off.{next.owedLegs ? ' Legs comes on the first day it fits.' : ''}</p>
 
       <div className="mt-3 rounded-xl bg-black/25 px-3 py-2.5" data-testid="next-up">

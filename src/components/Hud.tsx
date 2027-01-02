@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { currentLook } from '../lib/themes';
+import { plain, summit } from '../lib/themes';
+import { artFor } from './Summit';
 import { DOCK_PATHS } from './BottomNav';
 
 /*
@@ -14,8 +15,9 @@ import { DOCK_PATHS } from './BottomNav';
 export function SectionHeader({ icon: Icon, title, subtitle, back }: { icon: LucideIcon; title: string; subtitle?: string; back?: { to: string; label: string } }) {
   const { pathname } = useLocation();
   // Clean look: a plain large title. Pages on the tab bar need no back link.
-  if (currentLook() === 'clean') return (
-    <div className="mb-4 section-header">
+  const art = summit() ? artFor(pathname) : undefined;
+  if (plain()) return (
+    <div className={`mb-4 section-header ${art ? 'smt-banner' : ''}`} style={art ? { backgroundImage: `linear-gradient(0deg, rgb(8 9 12 / 0.92), rgb(8 9 12 / 0.6) 40%, rgb(8 9 12 / 0) 85%), url(${art})` } : undefined}>
       {(back || !DOCK_PATHS.includes(pathname)) && (
         <Link to={back?.to ?? '/'} className="inline-flex items-center gap-0.5 text-[15px] text-cyan-400 -ml-1.5 py-1 mb-1">
           <ChevronLeft size={20} /> {back?.label ?? 'Home'}
