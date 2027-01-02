@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Zap, Target, Users, Activity, ChevronDown, Trophy } from 'lucide-react';
+import Deck, { Topic, type TopicProps } from '../components/Deck';
+import { useSearchParams } from 'react-router-dom';
+import { Trophy } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import { SectionHeader, TabBar, OneThing } from '../components/Hud';
 import { FOOTBALL_DEFENDING, FOOTBALL_SPEED_NOTES } from '../data/docNotes';
@@ -19,48 +20,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: 'Home Drills' },
 ];
 
-function Block({ title, items, accent = 'text-emerald-300' }: { title: string; items: [string, string][]; accent?: string }) {
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl p-5">
-      <h3 className={`font-bold mb-3 ${accent}`}>{title}</h3>
-      <div className="space-y-3">
-        {items.map(([t, d]) => (
-          <div key={t}>
-            <p className="font-semibold text-sm text-gray-200">{t}</p>
-            <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+type FoldProps = { title: string; tag?: string; items: [string, string][]; accent?: string };
+function Fold(p: FoldProps) { return <Topic {...Fold.asTopic(p)} wide />; }
+Fold.asTopic = ({ title, tag, items }: FoldProps): TopicProps => ({ title, tag, items });
+const Block = Fold;
 
-function Fold({ title, tag, items }: { title: string; tag: string; items: [string, string][] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-        <div>
-          <p className="font-bold text-gray-100">{title}</p>
-          <p className="text-xs text-emerald-400/70 mt-0.5">{tag}</p>
-        </div>
-        <ChevronDown size={18} className={`text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`collapse-wrap ${open ? 'open' : ''}`}>
-        <div className="collapse-inner">
-          <div className="collapse-content px-5 pb-5 space-y-3">
-            {items.map(([t, d]) => (
-              <div key={t}>
-                <p className="font-semibold text-sm text-gray-200">{t}</p>
-                <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Football() {
   const [params] = useSearchParams();
@@ -85,17 +49,8 @@ export default function Football() {
 
         {/* ===== HOME DRILLS ===== */}
         {tab === 'home' && (
-          <div className="fade-up stagger space-y-4">
-            <OneThing points={["A wall, a ball and ten minutes a day is enough to change your first touch in a month."]} />
-            <div className="card-premium p-5">
-              <h3 className="font-bold mb-2">What you can genuinely build alone</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Being honest about the ceiling: decision-making, positioning and reading the game only improve in real
-                matches. But <span className="text-emerald-300 font-semibold">touch, control, both feet, ball mastery
-                and striking technique</span> are all pure repetition — and repetition is exactly what you can do alone
-                in a garden, a garage or against any wall. That is a huge share of what separates players.
-              </p>
-            </div>
+          <Deck>
+            <OneThing points={["A wall, a ball and ten minutes a day is enough to change your first touch in a month.", "Touch, both feet and striking are repetition, so you can build them alone. Reading the game only comes from matches."]} />
 
             <Block title="You need almost nothing" items={[
               ['A ball and a wall', 'A wall is the best training partner available — it returns every pass instantly, never gets tired, and forces a first touch every single time. A garage door, a garden fence, a park wall.'],
@@ -146,51 +101,23 @@ export default function Football() {
               ['Wall-sit into sprint', 'Wall sit 30 seconds, then immediately sprint 20m. Trains producing power with tired legs, which is the last 15 minutes of every match.'],
             ]} />
 
-            <div className="bg-[#111] border border-emerald-500/25 rounded-2xl p-5">
-              <h3 className="font-bold text-emerald-300 mb-3">The 30-minute home session</h3>
-              <div className="space-y-2">
-                {[
-                  ['0-5 min — Ball mastery', 'Toe taps, rolls, V-pulls. Wakes the feet up.'],
-                  ['5-10 min — Juggling', 'Both feet, targets not time.'],
-                  ['10-20 min — Wall work', 'One-touch, two-touch, turns. Half of it weak foot.'],
-                  ['20-27 min — Cones or finishing', 'Alternate days: dribbling one day, striking the next.'],
-                  ['27-30 min — Sprints or jumps', 'Short, sharp, full recovery between reps.'],
-                  ['Frequency', '4-5× a week is realistic and enough. Every day for two weeks then nothing for a month is worth far less than 20 minutes most days for a year.'],
-                ].map(([t, d]) => (
-                  <div key={t}>
-                    <p className="font-semibold text-sm text-gray-200">{t}</p>
-                    <p className="text-gray-500 text-sm leading-relaxed">{d}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+            <Block title="The 30-minute home session" tag="Everything above, in order" items={[
+              ['0-5 min: ball mastery', 'Toe taps, rolls, V-pulls. Wakes the feet up.'],
+              ['5-10: juggling', 'Both feet. Hit a number, not a time.'],
+              ['10-20: wall work', 'One touch, two touch, turns. Half of it weak foot.'],
+              ['20-27: cones or finishing', 'Dribbling one day, striking the next.'],
+              ['27-30: sprints or jumps', 'Short, sharp, full rest between.'],
+              ['How often', '4-5 times a week. Most days for a year beats every day for a fortnight.'],
+            ]} />
+          </Deck>
         )}
 
 
         {/* ===== THE PLAN ===== */}
         {tab === 'plan' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Twenty minutes with a ball on your own every day beats one long session a week.", "Practise at game speed with a purpose: weak foot, first touch, scanning. Mindless kickabouts do not improve you.", "Watch your position in pro games and copy one habit a week."]} />
-            <div className="card-premium p-5">
-              <h3 className="font-bold mb-2">How to actually get good — the structure</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                You already have the technique content in the other tabs. This is the missing piece: how to organise
-                it so you improve every week instead of just playing and hoping. The gap between a good amateur and a
-                professional is far less about hours and far more about whether those hours are structured, specific
-                and fed back on.
-              </p>
-            </div>
 
-            <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl px-4 py-3.5">
-              <p className="text-xs text-amber-200/85 leading-relaxed">
-                <span className="font-bold">One honest thing first.</span> Pros train twice a day with physios,
-                nutritionists, analysts and no job. You cannot copy the volume and you should not try — that is how
-                you get injured. What you CAN copy exactly is the structure: deliberate practice on specific
-                weaknesses, video feedback, periodised load, and daily technical touches. That is the part that
-                actually transfers, and almost no amateur does it.
-              </p>
-            </div>
 
             <Block title="The professional week — what they actually do" items={[
               ['MD+1 (day after a match) — recovery', 'Light movement only: pool, bike, mobility, walking. Nothing that adds load. Amateurs skip this and stay tired all week.'],
@@ -250,12 +177,12 @@ export default function Football() {
               ['What actually gets you seen', 'Playing at the highest level that will have you, being physically outstanding for that level, and being coachable. Scouts notice players who dominate their current standard, not players who are theoretically good.'],
               ['The version of this that always pays', 'Getting genuinely good at football makes you fitter, more confident and better socially, whether or not it becomes a career. Train like it matters, keep the degree and the income skills running, and you cannot lose either way.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== SPEED ===== */}
         {tab === 'speed' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Speed is mostly the first five metres: lean, drive the knees, push the ground back.", "Deceleration is the skill in changing direction — low hips, short steps.", "The sprints and jumps on Gym leg day are what make you quicker."]} />
             <Block title="Sprint Mechanics — free speed" items={[
               ['Acceleration posture (0-10m)', 'Lean forward 45° from the ankles, drive the ground BACK behind you with big punching steps. Chest over knee. Standing up too early kills acceleration.'],
@@ -303,12 +230,12 @@ export default function Football() {
               ['Sprint off the ball', 'Speed shows up in runs in behind, recovery runs, pressing. Anticipation (see Skills tab: scanning) makes you "play faster" than your 40m time.'],
             ]} />
             <Block title="Running form" items={FOOTBALL_SPEED_NOTES} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== SHOOTING ===== */}
         {tab === 'shooting' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Hit through the middle of the ball with your laces, ankle locked, body over it.", "Low and across the keeper beats power. Practise finishing, not just shooting."]} />
             <Block title="Striking Technique — the fundamentals" items={[
               ['Plant foot decides everything', 'Beside the ball (not behind it), pointing at your target, knee slightly bent. Plant foot too far away = slice; too close = scuff. This is 70% of bad shots.'],
@@ -329,12 +256,12 @@ export default function Football() {
               ['Game-realistic', 'Always shoot after movement: a touch out of your feet, a turn, a sprint onto a pass. Standing still shots don\'t transfer.'],
               ['Fatigue finishing', 'End sessions with 5 finishes after a 30m sprint. Matches are decided by finishing while gassed — train it.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== EVERY METRIC ===== */}
         {tab === 'skills' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <OneThing points={["First touch and scanning separate levels more than any skill move.", "Check your shoulder before the ball arrives, every time. Know your next pass before you receive.", "Train the weak foot 10 minutes a day — it doubles your options."]} />
             <Fold title="First Touch" tag="The metric that decides your level" items={[
               ['Wall work — 100 touches/day', 'Pass against a wall: control with inside, outside, sole, thigh, chest. Alternate feet. First touch OUT of your feet into space, never dead under you.'],
@@ -391,12 +318,12 @@ export default function Football() {
               ['Timing over height', 'Jump off one foot with a run-up, arms up for leverage (not pushing). Late jump beats early jump — watch the flight, then go.'],
               ['Use your frame', 'Shield with your body side-on, arm feeling the defender, low centre of gravity. The gym section builds this — squats and trap-bar deads translate directly.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== BY POSITION ===== */}
         {tab === 'position' && (
-          <div className="fade-up stagger space-y-3">
+          <Deck>
             <OneThing points={["Pick your position's three non-negotiables and judge every game on them."]} />
             <Fold title="Striker (ST)" tag="Goals are movement + composure" items={[
               ['Master the blind-side run', 'Start your run when the passer\'s head goes down, curve it to stay onside, attack the space BEHIND the centre-back\'s shoulder.'],
@@ -429,20 +356,13 @@ export default function Football() {
               ['First pass out', 'Modern CBs launch attacks: break the first press line with a pass or a 10m carry. Composure on the ball doubles your value.'],
             ]} />
             {FOOTBALL_DEFENDING.map(g => <Fold key={g.title} title={g.title} tag={g.tag} items={g.items} />)}
-          </div>
+          </Deck>
         )}
 
         {/* ===== PHYSICALITY ===== */}
         {tab === 'physical' && (
-          <div className="fade-up stagger space-y-4">
-            <OneThing points={["Win the duel before the ball arrives: get your body in first, arm out, low centre of gravity.", "Strength from the gym only transfers if you use it early and on purpose in games."]} />
-            <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-xl px-4 py-3">
-              <p className="text-xs text-emerald-200/85 leading-relaxed">
-                Haaland and Khusanov don't dominate because they lift the most — they dominate because of
-                <span className="text-emerald-300 font-bold"> mass × strength × timing × technique</span>, in that order of neglect.
-                Most players only train the second one. This tab covers all four.
-              </p>
-            </div>
+          <Deck>
+            <OneThing points={["Duels are won by mass × strength × timing × technique. Most players only train the second.", "Win the duel before the ball arrives: get your body in first, arm out, low centre of gravity.", "Strength from the gym only transfers if you use it early and on purpose in games."]} />
             <Block title="The honest truth about bullying people" items={[
               ['Bodyweight is the floor you can\'t skip', 'Physics doesn\'t negotiate. A strong 65kg player still gets moved by an average 85kg one. If you\'re light, gaining well-built mass is the single biggest upgrade available to you — bigger than any technique on this page.'],
               ['Haaland\'s real advantage is mass that MOVES', '195cm and ~88-90kg, but sprinting near-elite speed. That combination — heavy AND fast — is what makes him unplayable. Getting big and slow is a downgrade; getting big while keeping your speed work in is the goal.'],
@@ -450,22 +370,10 @@ export default function Football() {
               ['Whoever initiates contact wins', 'The player who braces and delivers contact from a set base beats the player receiving it, almost every time — regardless of who\'s stronger on paper. Being passive in a duel is how strong players still get bodied.'],
               ['Strength you can\'t use is decoration', 'A big squat doesn\'t transfer automatically. You have to practise contact: shoulder-to-shoulder drills, shielding under pressure, jostling in training. Gym builds the engine; duels teach you to drive it.'],
             ]} />
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 space-y-2">
-              <p className="text-gray-400 text-xs leading-relaxed">
-                Adding the mass itself is an eating-and-recovery problem, and the numbers live in one place rather
-                than being restated here. The one football-specific rule on top of them: gain slowly (roughly
-                0.25-0.5kg a week) and never drop sprint and jump work while you do it &mdash; mass that costs you
-                speed is a downgrade in duels, not an upgrade.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Link to="/programs?tab=posture" className="inline-block text-[11px] font-bold bg-emerald-500/10 border border-emerald-500/25 text-emerald-200 px-3 py-1.5 rounded-full">
-                  Gym &rarr; Daily routine
-                </Link>
-                <Link to="/programs?tab=plan" className="text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">
-                  Gym &rarr; ★ Plan
-                </Link>
-              </div>
-            </div>
+            <Block title="Heavier without getting slower" tag="The one football rule on top of your gym plan" items={[
+              ['Slowly', '0.25-0.5kg a week at most, and only when you are bulking. Your food target is in Gym → Plan.'],
+              ['Keep sprinting', 'Never drop the sprints and jumps while you gain. Weight that costs you speed makes you worse in duels.'],
+            ]} />
             <Block title="How to actually use your body in a duel" items={[
               ['Get side-on and low', 'Never square-on and upright — that\'s a body waiting to be moved. Turn sideways, bend the knees, wide base, weight low. A low centre of gravity is worth 10kg of bodyweight.'],
               ['The arm bar', 'Forearm across their chest (not a push — a frame), feeling exactly where they are. Legal, and it lets you control their distance while keeping your eyes on the ball.'],
@@ -491,12 +399,12 @@ export default function Football() {
               ['Recovery pace covers mistakes', 'Strength without pace gets exposed by any quick forward. Keep the sprint work in the Speed tab going — being big AND fast is what makes Khusanov work.'],
               ['Be relentless, not reckless', 'Constant physical presence across 90 minutes wears strikers down mentally. Late in games they stop wanting the ball. That\'s the real win.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== SET PIECES ===== */}
         {tab === 'setpieces' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Corners and free kicks win tight games. Pick one delivery and master it.", "Penalties: pick your side before you walk up and never change your mind."]} />
             <Block title="Corners" items={[
               ['Inswinger vs outswinger', 'Inswinger (curling toward goal, kicked with the foot on the same side as the corner flag) is more dangerous because it moves toward goal even if flicked — most professional corners are inswingers for this reason.'],
@@ -524,22 +432,13 @@ export default function Football() {
               ['Long throws as a corner-like weapon', 'Near the opposition box, a well-drilled long throw functions like a short corner — practice targeting the same near-post flick zones.'],
               ['Support angles', 'The receiver should show for the ball at an angle, not standing square — a throw to a player facing the thrower square-on has nowhere good to go with the first touch.'],
             ]} />
-          </div>
+          </Deck>
         )}
 
         {/* ===== GYM ===== */}
         {tab === 'warmup' && (
-          <div className="fade-up stagger space-y-4">
+          <Deck>
             <OneThing points={["Dynamic before, static after. Holding stretches before a game makes you slower.", "Twenty minutes: jog, mobilise, activate, then three build-up sprints.", "Ankle: taped or braced while it is still settling, and the hop-and-stick drill before kick-off."]} />
-            <div className="bg-gradient-to-br from-emerald-500/15 to-[#111] border border-emerald-500/30 rounded-2xl p-5">
-              <h3 className="font-black text-emerald-300 mb-2">Dynamic before, static after</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Long static stretches — sitting and holding a hamstring for 45 seconds — measurably reduce power and
-                sprint speed for a while afterwards. Before a match you want movement through range, not held
-                positions. Save the static stretching for after the final whistle, when it is pleasant and harmless.
-                The routine below takes about 20 minutes and finishes you 10 minutes before kick-off.
-              </p>
-            </div>
 
             <Block title="The 20 minutes, in order" items={[
               ['1. Raise — 5 min', 'Easy jog, then side shuffles, then backwards jogging, then a few open-the-gate and close-the-gate steps. You want light sweat and a warm body, nothing more. Going straight into stretching on cold muscles is the actual mistake people make.'],
@@ -581,16 +480,7 @@ export default function Football() {
               ['The honest bit about injury prevention', 'Warm-ups reduce injuries because of the strength and balance work in them — Nordics, Copenhagens, single-leg work — not because of the stretching. That is why the activation phase above is the part not to skip, and why the gym programme matters more than any pre-match routine.'],
             ]} />
 
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3">
-              <p className="text-gray-400 text-xs leading-relaxed mb-2">
-                Your lifting programme is not here — there is one gym plan for everything you do, and it lives in the
-                Gym section. This tab is only match-day preparation.
-              </p>
-              <Link to="/programs?tab=plan" className="inline-block text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-200 px-3 py-1.5 rounded-full">
-                Gym &rarr; ★ Plan
-              </Link>
-            </div>
-          </div>
+          </Deck>
         )}
       </div>
       <BottomNav />

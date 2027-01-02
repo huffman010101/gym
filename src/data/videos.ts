@@ -1,6 +1,6 @@
 /*
  * Real coaches showing the move, one tap from where the app teaches it (v117).
- * Every id here came out of a YouTube search with this title (2026-12-26). YouTube cannot be opened from a cloud
+ * Every id here came out of a YouTube search with this title (2026-12-26, more on 2027-01-02). YouTube cannot be opened from a cloud
  * session, so none has been watched there: the player always offers "Open in YouTube" and "Find another", and a dead
  * one is replaced here. Never invent an id. `sp` = the title says it is for a southpaw; `by` only when the listing
  * named the coach.
@@ -13,7 +13,7 @@ const S = (find: string, ...v: Vid[]): VidSet => ({ find, v });
 
 export const MIRROR_NOTE = 'Most coaches film right-handed. You\'re southpaw: mirror it (their right hand is your left).';
 
-/** Keyed like STRIKE_TECH in homeClass.ts. */
+/** One set per strike, keyed by its id in strikes.ts. */
 export const STRIKE_VIDEOS: Record<string, VidSet> = {
   jab: S('southpaw jab technique boxing', { id: 'G7YMlzwiwtA', t: 'Southpaw technique: the basic jab', by: 'ExpertBoxing', sp: true }, { id: 'YaIyqSyhgh0', t: '4 tips for KO power in your jab', by: 'Tony Jeffries' }),
   cross: S('southpaw straight left cross technique', { id: 'dAqZOpksfSY', t: 'How to throw a cross as a southpaw', by: 'NOTJUSTBOXING', sp: true }, { id: 'hzxPtUkEbdw', t: 'Southpaw left cross technique', by: 'ExpertBoxing', sp: true }),
@@ -21,7 +21,7 @@ export const STRIKE_VIDEOS: Record<string, VidSet> = {
   lhook: S('rear hook boxing technique southpaw', { id: 'AcxR_KsOqbc', t: 'Throw a better rear hook: how and when' }, { id: '9YXFNoEGCck', t: 'Hooks to the head, southpaw and orthodox', by: 'John Pullman', sp: true }),
   rupper: S('lead uppercut boxing technique', { id: 'zl2bZwxM_ws', t: 'How to throw the lead uppercut', by: 'Tony Jeffries' }, { id: 'KcagWYVfvBg', t: 'Proper rear and lead uppercut' }),
   lupper: S('rear uppercut boxing technique', { id: 'KcagWYVfvBg', t: 'Proper rear and lead uppercut' }, { id: 'eBxn21FtqPg', t: 'The correct way to throw an uppercut', by: 'Tony Jeffries' }),
-  body: S('boxing body shots technique southpaw liver shot', { id: 'PIvTJheRF5g', t: 'Stop throwing bad body punches', by: 'Tony Jeffries' }, { id: '1Otu016yntg', t: 'How a southpaw can score a liver punch KO', sp: true }),
+  body: S('southpaw liver shot left hook to the body', { id: 'AaVljLKERzM', t: 'The liver shot from the southpaw stance', by: 'Tom Yankello', sp: true }, { id: 'kwQEbxx9Mgg', t: 'Set up a liver shot as a southpaw', by: 'Chris Leben', sp: true }, { id: 'PIvTJheRF5g', t: 'Stop throwing bad body punches', by: 'Tony Jeffries' }),
   lkick: S('muay thai roundhouse kick tutorial hip pivot', { id: '9jUjAllGiAE', t: 'Muay Thai basics: the roundhouse kick' }, { id: 'Iq-1U8M5GUs', t: 'Hip-turning drill for round kicks' }, { id: '9cRzcdolXjU', t: '3 roundhouse mistakes to avoid' }),
   lowkick: S('muay thai low kick technique tutorial', { id: 'h9nllzgXWlc', t: 'How to throw a Muay Thai leg kick correctly', by: 'fightTIPS' }),
   highkick: S('muay thai head kick tutorial', { id: 'DburVUQjjis', t: 'How to throw a Muay Thai head kick' }, { id: 'IbVjc1Kl0lI', t: 'How to get higher kicks' }),
@@ -30,41 +30,30 @@ export const STRIKE_VIDEOS: Record<string, VidSet> = {
   knee: S('muay thai knee technique heavy bag', { id: 'usRDlZKFHls', t: 'Basic knees on the bag' }, { id: 'ho1MJIL_DrM', t: 'How to perform a Muay Thai knee' }),
   elbow: S('muay thai elbow technique heavy bag', { id: 'wBWYM5iNLH0', t: '3 elbow strikes on the heavy bag' }),
   check: S('how to check a kick muay thai', { id: 'ux_37AZky4w', t: 'How to check a kick the right way' }, { id: 'y_cLlZr6h2Y', t: 'Checking kicks: defend and respond', by: 'Jalill Barnes' }),
-  slip: S('how to slip punches boxing', { id: '-cfSa-gBxtc', t: 'How to slip punches' }, { id: '0VA1Qs9gn0Q', t: 'Boxing head movement basics' }),
+  slip: S('how to slip punches boxing', { id: '48p40PhyM5s', t: 'How to slip punches, with partner drills' }, { id: 'D6dQNqUB2Aw', t: 'Slip punches: for beginners' }),
   roll: S('how to roll under a hook boxing', { id: 'VPHjqqLKrEo', t: 'How to roll under a hook' }),
   parry: S('how to parry punches boxing', { id: 'pEYXU8d3EJw', t: 'How to parry in boxing' }, { id: 's4mNa-5MdmY', t: 'Why you have trouble parrying the jab and cross' }),
-  pullback: S('boxing lean back pull counter', { id: '7Pli4dauWSE', t: 'Boxing lean back: you\'ve been doing it wrong', by: 'Tony Jeffries' }),
+  pullback: S('boxing lean back pull counter', { id: '7Pli4dauWSE', t: 'Boxing lean back: you\'ve been doing it wrong', by: 'Tony Jeffries' }, { id: '4oDlPa6retA', t: 'How to lean back and counter' }),
+  straightbody: S('jab cross to the body technique boxing', { id: 'PIvTJheRF5g', t: 'Stop throwing bad body punches', by: 'Tony Jeffries' }),
+  shovel: S('shovel hook boxing technique', { id: 'B9DdE6DGEgM', t: 'How to throw a shovel hook' }),
+  overhand: S('overhand left southpaw technique', { id: 'qFk_KgIzZOk', t: 'How to throw an overhand left', by: 'Owen King' }, { id: 'w4Q_G3UwBZE', t: 'Throw and land the overhand', by: 'Tony Jeffries' }),
+  checkhook: S('check hook boxing tutorial', { id: '6qOeZv_bRYM', t: 'How to throw a boxing check hook' }),
+  backfist: S('spinning backfist tutorial', { id: 'Z9h4PrzaUdk', t: 'Spinning backfist, step by step' }),
+  superman: S('superman punch tutorial muay thai', { id: 'tFzC5KRMw6Y', t: 'The superman punch' }),
+  calf: S('calf kick technique tutorial', { id: 'SorktixpbqI', t: 'Calf kick without breaking your shin' }, { id: '_pM8k-UqcO8', t: 'How to do a calf kick in Muay Thai' }),
+  leadlow: S('lead leg inside low kick muay thai', { id: 'Oa0kUWRRULI', t: '3 leg-punishing low kick styles', by: 'Sean Fagan and Paul Banasiak' }),
+  sidekick: S('side kick kickboxing tutorial', { id: 'CnhBXjGnh4E', t: 'Lead-leg side kick, step by step' }, { id: 'qchpf3drLfU', t: 'Side kick + drills for height, speed and power' }),
+  spinback: S('spinning back kick tutorial kickboxing', { id: 'd4j-5FeLLbk', t: 'How to do a spinning back kick', by: 'Rob Zab, Valour Strike' }),
+  question: S('question mark kick tutorial', { id: 'YY_YpTQ1vmw', t: 'Developing a good question mark kick' }),
+  axe: S('axe kick tutorial', { id: 'HKxHjo_BU2o', t: 'How to do an axe kick' }),
+  flyknee: S('flying knee tutorial muay thai', { id: 'GcI-sIv7d1Q', t: 'The flying knee' }),
+  upelbow: S('muay thai uppercut elbow tutorial', { id: 'yXOP6optkik', t: 'Muay Thai uppercut elbow' }, { id: 'bENQuSyUnDY', t: 'The upward elbow (sok ngad)' }),
+  cover: S('how to block hooks boxing', { id: 'UBU9y58cIEY', t: 'Defend from hooks' }, { id: 'VFCVtQPTnqo', t: 'How to block punches' }),
+  catch: S('catch body kick counter muay thai', { id: '_R5Z1c3i2cw', t: 'Catch the body kick and counter' }),
 };
 
-/** Combat → Every strike, keyed by the group's title there. */
+/** Things Combat teaches that are not one strike. */
 export const MANUAL_VIDEOS: Record<string, VidSet> = {
-  'Jab': STRIKE_VIDEOS.jab,
-  'Cross': STRIKE_VIDEOS.cross,
-  'Lead hook': STRIKE_VIDEOS.rhook,
-  'Rear hook': STRIKE_VIDEOS.lhook,
-  'Body hook (liver)': STRIKE_VIDEOS.body,
-  'Uppercuts': S('boxing uppercut technique lead and rear', { id: 'KcagWYVfvBg', t: 'Proper rear and lead uppercut' }, { id: 'eBxn21FtqPg', t: 'The correct way to throw an uppercut', by: 'Tony Jeffries' }),
-  'Overhand': S('overhand left southpaw technique', { id: 'qFk_KgIzZOk', t: 'How to throw an overhand left', by: 'Owen King' }, { id: 'w4Q_G3UwBZE', t: 'Throw and land the overhand', by: 'Tony Jeffries' }),
-  'Straight punches to the body': S('jab cross to the body technique boxing', { id: 'PIvTJheRF5g', t: 'Stop throwing bad body punches', by: 'Tony Jeffries' }),
-  'Shovel hook': S('shovel hook boxing technique', { id: 'B9DdE6DGEgM', t: 'How to throw a shovel hook' }),
-  'Check hook': S('check hook boxing tutorial', { id: '6qOeZv_bRYM', t: 'How to throw a boxing check hook' }),
-  'Spinning backfist': S('spinning backfist tutorial', { id: 'Z9h4PrzaUdk', t: 'Spinning backfist, step by step' }),
-  'Superman punch': S('superman punch tutorial muay thai', { id: 'tFzC5KRMw6Y', t: 'The superman punch' }),
-  'Rear roundhouse — body': STRIKE_VIDEOS.lkick,
-  'Rear roundhouse — low kick (thigh)': STRIKE_VIDEOS.lowkick,
-  'Calf kick': S('calf kick technique tutorial', { id: 'SorktixpbqI', t: 'Calf kick without breaking your shin' }, { id: '_pM8k-UqcO8', t: 'How to do a calf kick in Muay Thai' }),
-  'Rear roundhouse — head kick': STRIKE_VIDEOS.highkick,
-  'Switch kick (lead roundhouse)': STRIKE_VIDEOS.switch,
-  'Teep (push kick)': STRIKE_VIDEOS.teep,
-  'Knees': S('muay thai knee technique clinch', { id: 'usRDlZKFHls', t: 'Basic knees on the bag' }, { id: 'ho1MJIL_DrM', t: 'How to perform a Muay Thai knee' }, { id: 'GcI-sIv7d1Q', t: 'The flying knee' }),
-  'Lead low kick (inside and outside)': S('lead leg inside low kick muay thai', { id: 'Oa0kUWRRULI', t: '3 leg-punishing low kick styles', by: 'Sean Fagan and Paul Banasiak' }),
-  'Side kick': S('side kick kickboxing tutorial', { id: 'CnhBXjGnh4E', t: 'Lead-leg side kick, step by step' }, { id: 'qchpf3drLfU', t: 'Side kick + drills for height, speed and power' }),
-  'Spinning back kick': S('spinning back kick tutorial kickboxing', { id: 'd4j-5FeLLbk', t: 'How to do a spinning back kick', by: 'Rob Zab, Valour Strike' }),
-  'Question mark kick': S('question mark kick tutorial', { id: 'YY_YpTQ1vmw', t: 'Developing a good question mark kick' }),
-  'Axe kick': S('axe kick tutorial', { id: 'HKxHjo_BU2o', t: 'How to do an axe kick' }),
-  'Elbows': STRIKE_VIDEOS.elbow,
-  'Against punches': S('boxing defence slip roll parry', { id: '0VA1Qs9gn0Q', t: 'Boxing head movement basics' }, { id: 'pEYXU8d3EJw', t: 'How to parry in boxing' }, { id: 'VPHjqqLKrEo', t: 'How to roll under a hook' }),
-  'Against kicks': S('muay thai kick defence check catch', { id: 'ux_37AZky4w', t: 'How to check a kick the right way' }, { id: 'OGlU-CyOieE', t: '3 effective low kick counters' }, { id: '_R5Z1c3i2cw', t: 'Catch the body kick and counter' }),
   'Against the clinch and knees': S('muay thai clinch basics beginners', { id: 's7MJv0sPW-s', t: 'Muay Thai clinching for beginners' }, { id: 'RSY2eVP7Qfk', t: '7 basic clinch drills for beginners' }),
   'Hip rotation': S('hip rotation punching power drill boxing', { id: 'Iq-1U8M5GUs', t: 'Hip-turning drill for round kicks' }, { id: 'L0qWplkcPnw', t: 'Using the hip in the roundhouse' }),
   'Movement': S('muay thai footwork step and drag southpaw', { id: 'XgiiwaqnNOo', t: 'Footwork for both stances: step and drag' }, { id: '4ocWQ_ziL1M', t: 'How to move around the heavy bag' }),

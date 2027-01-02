@@ -625,3 +625,52 @@ html[data-look="clean"][data-summit] .home-tile p:last-child { color: #c9cbd2; }
 .smt-day-fig { display: block; width: 100%; height: 116px; margin-top: auto; padding-top: 6px; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .smt-thumb { flex-shrink: 0; display: block; border-radius: 14px; overflow: hidden; background: #0c0e12; border: 1px solid var(--edge); }
 .smt-thumb svg { display: block; width: 100%; height: 100%; }
+
+/* ================= CARDS, SHEETS AND THE 3D FIGHTER (v120) =================
+   components/Deck.tsx, Strikes.tsx, FightView.tsx. Looks the same in every look, with the theme's accent. */
+.deck-sheet { background: #0a0b0e; }
+.deck-bar { background: rgb(10 11 14 / 0.92); }
+.deck-h { font-family: 'Archivo Wide', -apple-system, system-ui, sans-serif; font-stretch: 118%; font-weight: 800; font-size: clamp(26px, 7.6vw, 36px); line-height: 1.04; letter-spacing: -0.01em; color: #fff; text-transform: none; }
+.deck-card, .strike-card, .combo-row { position: relative; display: flex; flex-direction: column; text-align: left; border-radius: 20px; border: 1px solid rgb(255 255 255 / 0.085); background: #14161b; overflow: hidden; transition: transform .15s, border-color .15s; }
+/* Names on strike cards read better in sentence case than the headers' capitals. */
+.strike-card .smt-wide, .combo-row .smt-wide, .deck-sheet .smt-wide { text-transform: none; letter-spacing: -0.005em; }
+.deck-card { min-height: 112px; padding: 13px 14px 14px; }
+.deck-card:active, .strike-card:active, .combo-row:active { transform: scale(.975); border-color: rgb(var(--a-400) / 0.5); }
+@media (hover: hover) { .deck-card:hover, .strike-card:hover, .combo-row:hover { border-color: rgb(var(--a-400) / 0.45); } }
+.deck-mark { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: rgb(var(--a-200)); background: rgb(var(--a-500) / 0.18); }
+.deck-mark:empty { display: none; }
+.deck-title { padding-top: 12px; font-size: 15px; line-height: 1.2; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.deck-tag { margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: #a3a7b3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.deck-card.has-art { padding-bottom: 0; }
+.deck-art { display: flex; justify-content: center; margin-top: auto; padding-top: 6px; }
+.deck-art .strike-pic { width: 138px; }
+.deck-card.col-span-2.has-art { padding-right: 150px; padding-bottom: 14px; min-height: 158px; }
+.deck-card.col-span-2.has-art .deck-art { position: absolute; right: 8px; bottom: 0; }
+.deck-point { border-radius: 16px; background: #15171d; border: 1px solid rgb(255 255 255 / 0.06); padding: 13px 15px; }
+.deck-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; border-radius: 16px; padding: 13px 16px; background: rgb(255 255 255 / 0.06); }
+.strike-card { padding: 13px 12px 0; background: linear-gradient(180deg, #191c23, #101217 75%); align-items: stretch; }
+.strike-pic { position: relative; display: inline-block; aspect-ratio: 340 / 380; }
+.strike-pic > img { display: block; width: 100%; height: 100%; }
+.strike-pic > span { position: absolute; inset: 0; background: rgb(var(--a-500)); opacity: .86; }
+.combo-row { width: 100%; flex-direction: row; align-items: center; gap: 8px; padding: 8px 14px 4px 6px; background: linear-gradient(90deg, #191c23, #101217); }
+.fv-stage { height: min(46vh, 420px); min-height: 280px; margin-top: 4px; background: radial-gradient(60% 55% at 50% 45%, rgb(var(--a-500) / 0.13), transparent 75%); }
+.fv-bar { -webkit-appearance: none; appearance: none; height: 32px; background: transparent; }
+.fv-bar::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.18); }
+.fv-bar::-moz-range-track { height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.18); }
+.fv-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #fff; }
+.fv-bar::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; }
+.fv-step { width: 100%; display: flex; align-items: flex-start; gap: 12px; text-align: left; border-radius: 16px; padding: 11px 13px; border: 1px solid transparent; background: #14161b; transition: background .2s, border-color .2s; }
+.fv-step[aria-current] { background: rgb(var(--a-500) / 0.16); border-color: rgb(var(--a-400) / 0.45); }
+.fv-n { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: rgb(255 255 255 / 0.1); color: #fff; }
+.fv-step[aria-current] .fv-n { background: rgb(var(--a-500)); color: #08090c; }
+.focus-card { position: relative; overflow: hidden; min-height: 236px; border-radius: 22px; padding: 18px; border: 1px solid rgb(var(--a-400) / 0.35); background: radial-gradient(90% 90% at 90% 40%, rgb(var(--a-500) / 0.24), transparent 70%), #12141a; display: flex; flex-direction: column; justify-content: flex-end; }
+.focus-card > :not(.focus-pic) { position: relative; z-index: 1; }
+.focus-pic { position: absolute; right: -14px; bottom: -4px; height: 228px; }
+.deck-art .deck-body { height: 104px; margin-bottom: -2px; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.deck-card.col-span-2.has-art .deck-body { height: 140px; }
+.deck-card.col-span-2:not(.has-art) { min-height: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.deck-card.col-span-2:not(.has-art) > :first-child { width: auto; grid-row: 1 / span 2; align-self: start; }
+.deck-card.col-span-2:not(.has-art) > :first-child > svg { display: none; }
+.deck-card.col-span-2:not(.has-art) .deck-title { margin: 0; padding: 0; align-self: end; }
+.deck-card.col-span-2:not(.has-art) .deck-tag { align-self: start; }
+.deck-card.col-span-2:not(.has-art) .deck-title:last-child { grid-row: 1 / span 2; align-self: center; }

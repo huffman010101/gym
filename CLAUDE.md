@@ -86,8 +86,12 @@ Vite + React 18 + TypeScript SPA, **HashRouter** (required for GitHub Pages), Ta
 - `src/pages/*.tsx` — the sections. Each is self-contained and follows a consistent shape:
   a `type Tab` union, a `TABS` array, a `useSearchParams`-seeded `useState<Tab>`, then one
   `{tab === 'x' && ( … )}` block per tab.
-- **Each page defines its own local `Block` / `Fold` / `Card` helpers.** These are intentionally
-  duplicated per file rather than shared — match the host file's existing helpers. The page *frame* is
+- **Cards, not folds (v120).** Every tab is a `<Deck>` (`src/components/Deck.tsx`) of short cards; a tap opens a full-screen
+  `Sheet` with previous / next. A page's own `Fold` / `Block` / `GFold` / `Card` / `Technique` helper is a card because it has a static
+  `asTopic(props) => TopicProps`; put it directly in a `<Deck>` (maps and fragments are fine), and anything that is not a card takes
+  the full width. "Title — rest" splits into title and line; "Step 3 — …" and "1. …" put the number on the card. Icons and lit-muscle
+  figures come from the title in `topicLook.ts` (first match wins). Never nest a Deck in a card's children (a sheet holds one history
+  entry so the back gesture closes it). Do not bring back long intro paragraphs: `OneThing`, then cards. The page *frame* is
   shared: `SectionHeader`, `TabBar` and `OneThing` (the "If you only read one thing" box that opens
   every tab) live in `src/components/Hud.tsx`.
 - **One J.A.R.V.I.S. palette, switchable.** `tailwind.config.js` remaps cyan/pink/purple/sky/indigo/blue/
@@ -194,7 +198,7 @@ external rotation → `neck_band` → `bag_ankle` (no hops) → `bag_cooldown` s
 switch kicks), each with a brief, "watch all session", and a script for 2 shadow + 6 bag rounds (combos, cue, fault), written
 southpaw (`SOUTHPAW_KEY`). `gymforge_bag_class` = the next class; a bag workout stores `cls` at Start and finishing it moves the
 class on by one (v104: the Finish summary asks Sharp / OK / Sloppy — `rateClass()` logs `gymforge_bag_log` and Sloppy puts the same class back up); `HomeClassCard` (bag card on the Plan, with 1-4 picker; locked at the top of the workout) shows it, each round
-exercise lists its rounds' scripts, and the round timer shows the running round's combos + cue (`roundScript`). v109: `STRIKE_TECH` + `strikesIn()` (homeClass.ts) read each round's combos and give southpaw step-by-step technique for every strike it calls — a "How to throw them" fold on each round script, one-line keys on the running timer. Max 2 a week, skipped in deload
+exercise lists its rounds' scripts, and the round timer shows the running round's combos + cue (`roundScript`). `strikesIn()` reads each round's combos; the strikes it finds show as picture cards ("Learn the moves first", "Show me" per round) that open the 3D sheet over the workout, with one-line keys on the running timer. Max 2 a week, skipped in deload
 weeks, never the day before Legs if done hard (all in its note). The wrist curls dropped out — strikeManual still prescribes them.
 Extras are NOT in `SESSIONS` or `Sess`: `SessId = Sess | 'ankle' | 'bag' | 'neck'`
 is used only by workouts (`sessionById`, `sessName`), and everything that reads "a gym workout was finished" ignores them —
@@ -355,16 +359,29 @@ power lives in Combat → Strength & Power (`/combat?tab=gym`).
 - Checked with 33 rule cases and a 50-week simulation: a heavy test set every 4th week, sets in range 12% → 77%; starting 35% too heavy,
   first 8 weeks at or above the range bottom 37% → 80%; normal training unchanged.
 
+### Strikes in 3D (v120, 2027-01-02)
+
+Owner: "for all the striking things I want the same idea with the cards and maybe generate videos showing how… I like the whole idea the gym section had with the
+body and cards". `src/data/strikes.ts` is the ONE source for all 35 strikes and defences (name, number, steps with times, cue, power, fault, when, drill, `lit`
+muscles) and the 10 `COMBOS`; `STRIKE_TECH` in homeClass.ts is derived from it. `Strikes.tsx` draws the cards and the sheet; `FightView.tsx` is the moving 3D view
+(drag to turn, scrub, slow / half / full, steps in time with the move; a still picture without WebGL).
+- **He is SOUTHPAW: right side leads, left is power. Against a right-hander the liver is on HIS LEFT** (left hook, left kick, left knee); circle right; right foot
+  outside theirs. Everything is written that way. Older text had the liver on the wrong side: check any new striking text against this.
+- Code: `src/lib/fighter/` — `rig.ts` (skeleton, IK), `moves.ts` (key poses and camera per strike), `play.ts` (one strike or a combo), `gl.ts` (a small WebGL
+  renderer, no library), `muscles.ts`. Model: `src/assets/fighter.bin`, baked by `scripts/fighter/bake.py` from the MakeHuman base mesh and rig, which are CC0.
+- Card pictures (`src/assets/strikes/<id>.webp` + `-m.webp`, the muscle mask tinted by the theme) come from `node scripts/fighter/cards.mjs [ids]`. **Re-run it after
+  changing moves.ts or a `lit` list.** A new strike needs: strikes.ts, moves.ts, a picture, a `STRIKE_VIDEOS` set and a line in SearchBar's `STRIKE_INDEX`.
+- `/combat?tab=manual&s=<id>` opens a strike, `&kind=defence|combo|kick|close` a group; both are used once, then taken off the address.
+- It teaches the shape and order of a move; it is an animation, not motion capture. The coach video next to it is the reference.
+
 ### Videos on every move (v117, 2026-12-26)
 
 Owner: "with this home thing it wasn't easy to know how to do some of the things you were saying… a video on how to do this". `src/data/videos.ts` holds a
-`VidSet` (picked videos + a search phrase) per strike (`STRIKE_VIDEOS`, keys = `STRIKE_TECH`), per Every strike group (`MANUAL_VIDEOS`, keys = the group
-title, so renaming a group drops its video), per exercise id (`EX_VIDEOS`; a new exercise needs an entry), shins, power and ski. `components/Video.tsx`
+`VidSet` (picked videos + a search phrase) per strike (`STRIKE_VIDEOS`, keys = ids in `data/strikes.ts`), for four technique cards (`MANUAL_VIDEOS`), per exercise id (`EX_VIDEOS`; a new exercise needs an entry), shins, power and ski. `components/Video.tsx`
 plays them in place on a tap (youtube-nocookie iframe; nothing loads before the tap; "needs signal" offline; Open in YouTube / Find another). They are real
 coaches, not generated video, because a generated clip can show wrong form. **Every id must come from a search result with that title; never invent one.**
-YouTube is blocked from cloud sessions, so none has been watched here: if he reports a dead or poor one, swap it. Shown in: the class card ("Learn the moves
-first" + "Watch how" per round), the ▶ How button on each workout exercise, Plan rows, Combat → Every strike folds.
-`src/data/hitHarder.ts`: `HIT_COURSE` (eight lessons in order, top of Every strike) and `SHIN_WEEKS`/`SHIN_RULES` (12-week shin plan, Combat → Toughness).
+YouTube is blocked from cloud sessions, so none has been watched here: if he reports a dead or poor one, swap it. Shown in: every strike's sheet, the ▶ How button on each workout exercise, Plan rows, the Hit harder lessons.
+`src/data/hitHarder.ts`: `HIT_COURSE` (eight lessons in order, Combat → Hit harder) and `SHIN_WEEKS`/`SHIN_RULES` (12-week shin plan, Combat → Toughness).
 The shin plan is gradual bag kicks only; no rolling, sticks or hard objects (the old "mild rolling" item was removed). `STRIKE_PLAN` lost its week blocks to the course.
 
 ### Skiing — TEMPORARY (v117)
@@ -431,14 +448,12 @@ hair with scissors" fold sits under it (home trims only; fades stay with the bar
 
 ### Combat
 
-Thirteen pages in six tabs (same `GROUPS` pattern as Gym). Striking opens on **Every strike** (`?tab=manual`, data in
-`src/data/strikeManual.ts`): power leaks, the guard, every punch and kick (sequence/power/speed/fault/drill), the
-knee-raise answer per kick, hook wrist pain, speed, cited research, a 6-week plan — plus (2026-12-05) the kickboxing-days picker,
-"1-to-1 + group" (`TWO_SESSIONS`), step-by-step hip rotation + drills (`HIP_ROTATION`, `HIP_DRILLS` — Hips & power links here
-instead of repeating it), footwork (`MOVEMENT`) and power/speed drills (`POWER_SPEED_DRILLS`). v109 ("make sure it covers all sorts of kicks and punches… use my reach… hips more flexible… defend myself… takedowns"): PUNCHES also has body straights, shovel hook, check hook, spinning backfist, superman; KICKS lead low kick, side kick, spinning back kick, question mark, axe; knees a flying knee; `ELBOWS`; `DEFENCE` (principles, vs punches, vs kicks, clinch, drilling, one street line on walking away and UK reasonable force); `REACH` (the how; Strategy keeps the tall-fighter tactics); `HIP_FLEX` (Hips & power tab); `STRIKER_TAKEDOWNS` (Takedowns tab: rules, catch-and-sweep, clinch dump, strike-to-shot, tall fighter's takedowns). **Tips from the greats** (`FROM_THE_GREATS`, v108: "the best tips from people like Bas Rutten"): Rutten's liver shot, breathing and call-out rounds, Dekkers, the Dutch finish-with-a-kick, D'Amato, Lomachenko, the southpaw foot battle, Bruce Lee — paraphrased, never invented quotes, written southpaw. Stance & basics links there instead of
-repeating the punches and kicks. The default tab is **★ This Session**
-(`FightFocus.tsx`): a 17-step kickboxing progression, one focus per class. Rating "nailed it" advances,
-anything else repeats; the log is `gymforge_fight_log`. Tuesday's session on Command links to it.
+Six tabs (`GROUPS`, as in Gym). **★ This Session** (`FightFocus.tsx`, the default): a 17-step kickboxing progression, one focus per class, shown with the strike that
+fits it (`SHOW`); "nailed it" advances, anything else repeats (`gymforge_fight_log`). **Striking**: Every strike (`manual`, above), Hit harder (`striking`: `HIT_COURSE`, then
+technique cards from `strikeManual.ts`: hips, power and speed drills, hip flexibility, hook wrist, Tips from the greats — paraphrased, never invented quotes), Stance &
+range (`fundamentals`: stance, `VS_ORTHODOX`, `REACH`, footwork, clinch, first class). Old ids `hips` and `arts` alias (`MOVED`). Then **Grappling** (takedowns, ground,
+submissions), **Drills**, **Strategy** (by opponent, being the tall one, the street) and Strength & Power / Toughness, both condensed in v120 (the lifting itself is in Gym).
+The shin plan is gradual bag kicks only.
 
 ### Mind → 🔒 Game Plan
 
@@ -504,7 +519,7 @@ silently destroys any content containing a stray `<`, e.g. "PED < 1".
 
 ### Offline / service worker
 
-`public/sw.js` (cache `gymforge-v119`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
+`public/sw.js` (cache `gymforge-v120`) precaches the app shell. **Bump `CACHE` on any release the user must actually receive** — devices pinned to an old build otherwise keep serving stale hashed JS, which has already caused one "you didn't fix it" round trip. Vite content-hashes filenames, so the
 asset list can only be known post-build — `scripts/inject-sw-precache.mjs` injects it into
 `dist/sw.js`. Any change to the build output pipeline needs that script to still run last.
 

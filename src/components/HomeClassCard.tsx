@@ -1,64 +1,48 @@
 import { useState } from 'react';
-import { ChevronDown, Play, Swords } from 'lucide-react';
-import Videos from './Video';
-import { STRIKE_VIDEOS } from '../data/videos';
+import { ChevronDown, Swords } from 'lucide-react';
+import StrikePic from './StrikePic';
+import { useStrikeSheet } from './Strikes';
 import { HOME_CLASSES, SOUTHPAW_KEY, STANCE_NOTE, BAG_SETUP, STRIKE_TECH, strikesIn, currentClass, setClass, type ClassRound, type HomeClass } from '../data/homeClass';
 
-/** One strike: the steps, power, the usual fault, and a coach showing it. */
-function StrikeCard({ k }: { k: string }) {
-  const t = STRIKE_TECH[k];
+/** Strikes as small cards in a row: tap one for the 3D move, the steps and a coach. */
+function MoveRow({ keys }: { keys: string[] }) {
+  const { open, sheet } = useStrikeSheet();
   return (
-    <div className="rounded-xl border border-white/[0.06] px-3 py-2.5" data-testid="strike-card">
-      <p className="text-[14px] font-black text-white">{t.name}</p>
-      <p className="text-[12px] text-gray-400 mb-2">{t.key}</p>
-      <Videos set={STRIKE_VIDEOS[k]} mirror />
-      <ol className="mt-2 space-y-1 list-decimal list-outside pl-4">
-        {t.steps.map(st => <li key={st} className="text-[12.5px] text-gray-300 leading-snug">{st}</li>)}
-      </ol>
-      {t.power !== '—' && <p className="text-[12px] text-gray-400 leading-snug mt-1.5"><span className="text-orange-300/90 font-semibold">Power: </span>{t.power}</p>}
-      <p className="text-[12px] text-gray-400 leading-snug mt-1"><span className="text-amber-300/90 font-semibold">Fault: </span>{t.fault}</p>
+    <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1" data-testid="move-row">
+      {keys.map(k => (
+        <button key={k} onClick={() => open(k)} data-strike={k} className="strike-card flex-shrink-0 w-[112px] !rounded-2xl !p-0 !pt-2">
+          <span className="block px-2 text-[12px] font-semibold text-white leading-tight min-h-[30px]">{STRIKE_TECH[k].name}</span>
+          <StrikePic id={k} className="w-full" />
+        </button>
+      ))}
+      {sheet}
     </div>
   );
 }
 
-/** Every strike in one class, one tap each: learn the moves before the bell, not between rounds. */
+/** Every strike in one class: learn the moves before the bell, not between rounds. */
 function LearnMoves({ c }: { c: HomeClass }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const keys = [...new Set([...c.shadow, ...c.bag].flatMap(strikesIn))];
   return (
     <div className="rounded-xl bg-black/25 px-3 py-2.5" data-testid="learn-moves">
-      <p className="text-[13px] font-bold text-white">Learn the moves first</p>
-      <p className="text-[12px] text-gray-400 leading-snug mt-0.5 mb-2">Tap a move, watch it, then do 5 slow ones in the air. Do this before you start the timer.</p>
-      <div className="flex flex-wrap gap-1.5">
-        {keys.map(k => (
-          <button key={k} onClick={() => setOpen(o => (o === k ? null : k))} aria-expanded={open === k}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold ${open === k ? 'bg-red-500/25 text-white' : 'bg-white/[0.07] text-gray-200'}`}>
-            <Play size={11} fill="currentColor" /> {STRIKE_TECH[k].name.replace(/ \(.*\)$/, '')}
-          </button>
-        ))}
-      </div>
-      {open && <div className="mt-2"><StrikeCard key={open} k={open} /></div>}
+      <p className="text-[14px] font-bold text-white">Learn the moves first</p>
+      <p className="text-[12px] text-gray-400 leading-snug mt-0.5 mb-2">Tap one to see it in 3D with a coach, then do 5 slow ones in the air. Do this before you start the timer.</p>
+      <MoveRow keys={[...new Set([...c.shadow, ...c.bag].flatMap(strikesIn))]} />
     </div>
   );
 }
 
-/** Step-by-step technique for every strike the round calls (southpaw), behind a tap. */
-function RoundTechnique({ r, startOpen = false }: { r: ClassRound; startOpen?: boolean }) {
+/** The strikes one round calls, behind a tap. */
+function RoundTechnique({ r }: { r: ClassRound }) {
   const keys = strikesIn(r);
-  const [open, setOpen] = useState(startOpen);
+  const [open, setOpen] = useState(false);
   if (!keys.length) return null;
   return (
     <div className="mt-2" data-testid="round-technique">
-      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-2 text-left rounded-lg bg-white/[0.05] px-2.5 py-1.5" aria-expanded={open}>
-        <span className="text-[11px] font-bold text-sky-200">Watch how: <span className="font-semibold text-gray-300">{keys.map(k => STRIKE_TECH[k].name.replace(/ \(.*\)$/, '')).join(' · ')}</span></span>
+      <button onClick={() => setOpen(o => !o)} className="w-full min-h-[40px] flex items-center justify-between gap-2 text-left rounded-lg bg-white/[0.05] px-2.5 py-1.5" aria-expanded={open}>
+        <span className="text-[12px] font-bold text-sky-200">Show me: <span className="font-semibold text-gray-300">{keys.map(k => STRIKE_TECH[k].name).join(' · ')}</span></span>
         <ChevronDown size={13} className={`text-sky-200 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
-        <div className="mt-1.5 space-y-2.5">
-          {keys.map(k => <StrikeCard key={k} k={k} />)}
-          <p className="text-[10.5px] text-gray-500">Power, speed and drills for every strike: Combat → Every strike.</p>
-        </div>
-      )}
+      {open && <div className="mt-2"><MoveRow keys={keys} /></div>}
     </div>
   );
 }
@@ -96,7 +80,7 @@ export default function HomeClassCard({ cls, locked, startOpen = false }: { cls?
         <span className="min-w-0 flex-1">
           <span className="block text-[10px] font-black uppercase tracking-wider text-red-200/80">{locked ? 'Tonight\'s class' : 'Next class'} · {pick + 1} of {HOME_CLASSES.length}</span>
           <span className="block font-black text-white leading-snug">{c.name}</span>
-          {!open && <span className="block text-[11px] text-gray-400 mt-0.5">Tap for a video of every move, and each round's combos.</span>}
+          {!open && <span className="block text-[11px] text-gray-400 mt-0.5">Tap for every move in 3D with a coach, and each round's combos.</span>}
         </span>
         <ChevronDown size={16} className={`text-gray-500 flex-shrink-0 mt-1 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>

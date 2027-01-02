@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Target, Check, RotateCcw, ChevronDown } from 'lucide-react';
+import { Check, RotateCcw, ChevronDown, ChevronRight } from 'lucide-react';
+import StrikePic from './StrikePic';
+import { useStrikeSheet } from './Strikes';
+import { strikeById } from '../data/strikes';
 
 /*
  * Combat → ★ This Session. One specific thing to work on in every kickboxing
@@ -33,6 +36,9 @@ export const FOCUSES: Focus[] = [
   { id: 'pace', block: 'Fight IQ', name: 'Pace — last round like the first', say: 'Same output, round three.', cue: 'Start at a pace you can keep. Your last round should look like your first. Gas is a skill: relax, breathe, pick your moments.', check: 'Compare your output in the first and last round. Did your hands drop or your strikes slow?', solo: 'Conditioning: 5 × 3-minute bag rounds at steady output, 1 minute rest.' },
 ];
 
+/** The strike that shows each focus best. */
+const SHOW: Record<string, string> = { hands: 'jab', chin: 'cross', stance: 'check', check: 'check', breathe: 'lkick', jab: 'jab', cross: 'cross', hook: 'rhook', body: 'body', kick: 'lkick', teep: 'teep', finish: 'lowkick', angles: 'checkhook', feint: 'superman', counter: 'slip', ring: 'checkhook', pace: 'rupper' };
+
 type Rating = 'nailed' | 'partly' | 'missed';
 type Entry = { d: string; id: string; rating: Rating; note?: string };
 const K = 'gymforge_fight_log';
@@ -57,6 +63,7 @@ export default function FightFocus() {
 
   const pos = currentFocusIndex(log);
   const f = FOCUSES.find(x => x.id === pick) ?? FOCUSES[pos];
+  const show = SHOW[f.id] ?? 'jab', { open, sheet } = useStrikeSheet();
   const loggedToday = log.find(e => e.d === today());
   const tries = log.filter(e => e.id === f.id).length;
 
@@ -70,19 +77,20 @@ export default function FightFocus() {
 
   return (
     <div className="space-y-3" data-testid="fight-focus">
-      <div className="bg-gradient-to-br from-red-500/15 to-[#111] border border-red-500/35 rounded-2xl p-5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="font-hud text-[10px] font-bold uppercase tracking-[0.3em] text-red-300/80 flex items-center gap-1.5"><Target size={12} /> This session · {f.block}</p>
-          <p className="text-[10px] text-gray-500">{pos + 1}/{FOCUSES.length}{tries ? ` · attempt ${tries + 1}` : ''}</p>
-        </div>
-        <h3 className="font-black text-2xl text-white mt-1">{f.name}</h3>
-        <p className="font-hud text-sm font-bold uppercase tracking-[0.15em] text-red-200 mt-1">Say it before every round: “{f.say}”</p>
-        <p className="text-gray-300 text-sm leading-relaxed mt-3">{f.cue}</p>
-        <div className="mt-3 rounded-xl bg-black/30 px-3 py-2.5 space-y-1.5">
-          <p className="text-xs text-gray-300"><span className="font-bold text-red-200">How you know: </span>{f.check}</p>
-          <p className="text-xs text-gray-400"><span className="font-bold text-gray-300">On your own: </span>{f.solo}</p>
-        </div>
+      <div className="focus-card">
+        <StrikePic id={show} className="focus-pic" />
+        <p className="text-[13px] font-semibold text-cyan-200">This session · {pos + 1} of {FOCUSES.length}{tries ? ` · try ${tries + 1}` : ''}</p>
+        <h3 className="deck-h mt-1 max-w-[62%]">{f.name}</h3>
+        <p className="text-[15px] text-gray-200 leading-snug mt-2 max-w-[58%]">Say it before every round: <span className="font-semibold text-white">“{f.say}”</span></p>
+        <div className="flex gap-1 mt-4 max-w-[58%]" aria-hidden>{FOCUSES.map((x, i) => <span key={x.id} className={`h-1 flex-1 rounded-full ${i < pos ? 'bg-cyan-500' : i === pos ? 'bg-white' : 'bg-white/15'}`} />)}</div>
       </div>
+      <div className="deck-point space-y-2">
+        <p className="text-[15px] text-gray-100 leading-relaxed">{f.cue}</p>
+        <p className="text-[14px] text-gray-300 leading-relaxed"><span className="font-semibold text-white">How you know: </span>{f.check}</p>
+        <p className="text-[14px] text-gray-300 leading-relaxed"><span className="font-semibold text-white">On your own: </span>{f.solo}</p>
+      </div>
+      <button onClick={() => open(show)} className="deck-next w-full"><span className="text-[15px] font-semibold text-white">See it: {strikeById(show)!.name} in 3D, with a coach</span><ChevronRight size={20} className="text-cyan-300 flex-shrink-0" /></button>
+      {sheet}
 
       <div className="bg-[#111] border border-white/8 rounded-2xl p-4 space-y-2.5">
         {loggedToday ? (
